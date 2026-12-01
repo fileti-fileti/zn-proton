@@ -14,4 +14,11 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Method: link to the doc section. Jobs: IDs. Cost: from the ledger
 ```
 
-(Template repo: no claims.)
+### ID-1. How many proton transfers do the legacy PBE-D3 AIMD runs hold? (pending)
+- Rule, fixed before the result: `docs/phase0-event-audit.md`, Part A (fixed 2026-12-01,
+  owner's ok). Descriptive: counts per temperature and type; no verdict, no rate.
+- Numbers: none yet.
+- Reading: none yet.
+- Limits: 10 runs of a few ps at 300/400/500 K, one composition (16:49:17); PBE-D3 only.
+- Evidence: none yet.
+- Method: `docs/phase0-event-audit.md`, Part A. Jobs: none. Cost: none.

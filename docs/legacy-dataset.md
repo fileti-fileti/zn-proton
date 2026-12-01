@@ -31,6 +31,23 @@ Data on neumann: `~/zinco-dados-brutos`, `~/zinco-ml` (ADR-0101).
   with TRAVIS (RDFs, coordination), MSD diffusion, Arrhenius fits.
 - **Test set (S2.1).** Energy RMSE 1.9 meV/atom, force RMSE 31 meV/Å on the 600 test frames.
 
+## Checked in the files (agent, 2026-12-01; `~/zinco-ml/reftraj/`, read-only)
+- **AIMD cell.** All 10 runs (300/set-1..5, 400/set-6..8, 500/set-9..10), first frame of
+  `PRODUCTION-pos-1.xyz`: 491 atoms, Zn16 Cl32 C49 N98 O66 H230, i.e. 16 ZnCl2 + 49 urea
+  + 17 H2O (1 : 3.06 : 1.06); cubic cell 17.8594 Å (`REFTRAJ.inp`).
+- **Starts (owner, 2026-12-01).** Each of the 10 runs starts from a different frame of
+  one long classical MD run: same size and composition, decorrelated starts.
+- **AIMD input (300/set-1, `PRODUCTION.inp`).** PBE-D3 (DFTD3 pair potential), 350/40 Ry,
+  EPS_SCF 1e-6, NVT Nosé (TIMECON 100 fs), timestep 0.5 fs, 300 K. Run with 448 MPI x 1
+  thread on n12; 14.8 s per MD step (mean of the time column of `PRODUCTION-1.ener`).
+- **Label input (300/set-1, `REFTRAJ.inp`).** PBE-D3, 650/65 Ry (the SI gives no relative
+  cutoff for the labels), EPS_SCF 1e-7 (outer 1e-6), snapshots 1001–5999 of
+  `PRODUCTION-pos-1.xyz` with stride 2. Job `script-epyc`: 224 MPI x 2 threads on n12;
+  16.8 s per single point (mean over the 978 evaluations in `REFTRAJ-1.ener`).
+- **Not yet understood.** The set-1 label job (slurm 2954) ended with an MPI rank killed
+  (signal 9) after 978 evaluations; `PRODUCTION-1.ener` has 5034 rows and ends at
+  3000.0 fs. Which frames entered training and test stays open (points 1 and 8).
+
 ## Open points (agent, 2026-11-30)
 Each matters for phase 0 or for any new training; none is checked yet.
 1. **Mapping.** Which directories hold the ten runs, the 650 Ry labels and the test runs?
@@ -38,7 +55,7 @@ Each matters for phase 0 or for any new training; none is checked yet.
    TODO(owner).
 2. **Composition.** One 1:3:1 formula unit has 30 atoms (ZnCl2 3, three urea 24, water 3);
    491 is not a multiple of 30. TODO(owner): the actual numbers of ZnCl2, urea and water
-   in the 491-atom cell.
+   in the 491-atom cell. Answered for the AIMD cell: 16:49:17 (section above).
    Stronger (agent's arithmetic, 2026-12-01): ZnCl2 and H2O add multiples of 3 atoms and
    491 ≡ 2 (mod 3), so the urea count n_u obeys 8 n_u ≡ 2 (mod 3), i.e. n_u ≡ 1 (mod 3).
    n_u is then not a multiple of 3: the cell cannot hold exactly 3 urea per ZnCl2, whatever

@@ -11,15 +11,18 @@ rules and conventions only. Keep it under ~160 lines; history goes to `docs/jour
   does that change with the water content? Answer: free-energy profiles along the transfer
   and an internal proton-transfer constant per composition, checked against DFT above the
   label level.
-- **Phase 0 is a gate** (owner, 2026-11-30): is the H2O -> urea transfer seen in the MLMD of
-  the published model real chemistry or an artefact of that model? If artefact, the project
-  changes course. Out of scope now: Zn metal interface and HER, transport (Onsager,
+- **Phase 0** (owner, 2026-12-01; replaces the 2026-11-30 gate on the published model):
+  (A) audit of the 10 legacy AIMD runs for proton transfers; (B) cluster benchmark of the
+  label level for Zn-OH2 -> urea, water and Cl-, in CP2K (`docs/phase0-event-audit.md`).
+  The project trains a new MACE on an enriched dataset; the published model and its MLMD
+  are not tested. Out of scope now: Zn metal interface and HER, transport (Onsager,
   transference numbers), acetamide eutectics.
 - Legacy, read-only (ADR-0101): neumann `~/zinco-dados-brutos` (AIMD 300/400/500 K) and
   `~/zinco-ml` (trajectories, REFTRAJ labels, labels with dipoles); protocol and open points
-  in `docs/legacy-dataset.md`. Published MACE model and the MLMD with the transfer:
-  TODO(owner): machine and path.
+  in `docs/legacy-dataset.md`. Published MACE model and its MLMD (SDumont; optional seed
+  geometries only): TODO(owner): paths.
 - Machines: CP2K labels and AIMD on neumann; training and MLMD on SDumont (not cloned yet).
+- Quantum code: CP2K only (owner, 2026-12-01).
 - Background: `docs/background/` (scout report, proton-transfer Q&A, literature review);
   the source PDFs sit in `data/background/`, outside git (they hold the funding-proposal
   number).

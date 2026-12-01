@@ -19,8 +19,9 @@ One line per term.
   Zn-OH (-1 HCl: Zn(OH)Cl in place of ZnCl2 + H2O), or both defects as an ion pair.
 - **Olation**: two Zn-OH groups bridging into Zn-OH-Zn; a step toward zinc hydroxide
   chlorides such as simonkolleite.
-- **Phase 0**: the gate of this project: is the H2O -> urea transfer in the published
-  model's MLMD real chemistry or an artefact?
+- **Phase 0**: the first stage of this project (owner, 2026-12-01): audit of the legacy
+  AIMD for proton transfers, and cluster benchmark of the label level. Until 2026-12-01 it
+  meant testing the transfer seen in the published model's MLMD.
 - **Uronium**: protonated urea, [H2N-C(OH)-NH2]+, protonated on the carbonyl O.
 - **ZU-8**: the hydrated eutectic ZnCl2:urea:H2O 1:3:8 of the scout report (Chem. Eng. J.
   493, 152526, 2024); the ratio is still to be confirmed.
