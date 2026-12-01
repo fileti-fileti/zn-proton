@@ -1,6 +1,6 @@
 # Phase 0: proton transfers in the legacy AIMD, and the label level
 
-**Status: Part A rule fixed 2026-12-01; Part B draft.** Phase 0 as redefined by the owner on 2026-12-01: (A)
+**Status: Part A, B and D rules fixed 2026-12-01; Part C (seeds) in preparation.** Phase 0 as redefined by the owner on 2026-12-01: (A)
 audit of the 10 legacy AIMD runs for proton transfers (Q0a); (B) cluster benchmark of the
 label level, in CP2K. The published model and its MLMD are not tested. Each part's reading
 rule is fixed, with the date, at the owner's ok and never changed after its data are seen
@@ -73,9 +73,89 @@ away from its original molecule? Descriptive: no verdict, no rate.
 - Interactive on the neumann headnode; no jobs. Commit recorded, clean tree, output in
   `runs/phase0/q0a/`, registered in `results/phase0-q0a-audit/`.
 
-## Part B. Cluster benchmark of the label level (to be drafted)
-CP2K only (owner, 2026-12-01). Reactions E1–E3 in Zn clusters (reaction energy, barrier
-along δ = d(O_D-H) - d(O_A-H)); a ladder from PBE-D3 (DZVP, TZV2P) through revPBE-D3,
-r2SCAN-D3, ADMM or full hybrids (PBE0-D3, revPBE0-D3, B3LYP-D3) up to RI-MP2 or RPA with
-ccGRB-T/Q; experimental anchors (gas-phase proton affinities, NIST). The tolerance and the
-claim (ID-2) are fixed before any run. Jobs: ask first.
+## Part B. Benchmark of the label level for E1 (rule fixed 2026-12-01)
+Owner's ok to the design, 2026-12-01: "Ok para a parte B." Order (owner): the E1 umbrella
+seeds (Part C) run first; the benchmark uses their E1 frames. CP2K only.
+
+### Question
+Which CP2K level reproduces the reference energy profile of E1 along δ within the
+tolerance, at the lowest cost?
+
+### Frames and systems
+- **Frames.** From the Part C E1 windows: for each δ in {-0.7, -0.5, -0.3, -0.15, 0, +0.15,
+  +0.3, +0.5, +0.7} Å, the last frame of the window centred there (or of the nearest
+  centre) whose δ lies within 0.05 Å of the grid value. 9 frames; ΔE(δ) is measured from
+  the δ = -0.7 frame.
+- **Cluster (main test).** Cut from each frame, same atoms in all 9: the Zn bonded to the
+  donor water with its first shell (Zn-O < 2.47 Å for water, < 2.69 Å for urea O,
+  Zn-Cl < 2.95 Å; the Q0a and exploratory cutoffs), the acceptor urea, and every whole
+  molecule or ion with an atom within 3.0 Å of O_D, H or O_A, chosen in the δ = -0.7 frame.
+  Charge = 2 n_Zn - n_Cl; singlet; non-periodic.
+- **Periodic frame (descriptive).** The full 491-atom frame.
+
+### Levels
+- Cluster: PBE-D3 with DZVP-MOLOPT-SR-GTH (the legacy label level) and with TZV2P-MOLOPT;
+  revPBE-D3, BLYP-D3, r2SCAN-D3; PBE0-D3, revPBE0-D3, B3LYP-D3, each with full HFX and
+  with ADMM. Reference: RI-MP2 with ccGRB-T and ccGRB-Q (two-point extrapolation),
+  cross-checked with RPA.
+- Periodic: PBE-D3 at the legacy label settings vs ADMM PBE0-D3 and ADMM revPBE0-D3;
+  wall time per single point recorded.
+
+### Reading rule
+- Error per frame: e_i = ΔE_i(level) - ΔE_i(reference), kcal/mol.
+- A frame is "reference uncertain" if |ΔE_i(MP2) - ΔE_i(RPA)| > 1.0 kcal/mol; such frames
+  are left out of the test. More than 3 uncertain frames: the benchmark is inconclusive.
+- A level is **adequate** if max |e_i| ≤ **1.0 kcal/mol** over the remaining frames.
+- Result: errors per level, the adequate levels, and the cheapest of them. Choosing the
+  label level is then an ADR with the owner; if no level is adequate, the ADR states the
+  error of the level chosen.
+- Periodic layer: ΔE profiles and costs reported, no pass/fail.
+- Claim: `docs/claims.md` ID-2 (pending).
+
+### Limits
+One pair, one Zn motif, one composition; vertical energies on PBE-D3 geometries; MP2 is
+the top of what CP2K offers (no CCSD(T)). E2 and E3 not tested.
+
+## Part C. Umbrella AIMD seeds for E1, E2, E3 (dataset generation)
+Owner's ok, 2026-12-01: "Ok para umbrella no E1"; E2 and E3 "nos mesmos moldes" (ok, same
+day). The windows are seeds for the new dataset; their free energies serve only Part D.
+Jobs ask first.
+- **Pairs** (0-based atom indices; CP2K uses 1-based). Chosen by fixed rules:
+  - E1: the set-7 event (400 K): donor O 392, H 394, acceptor O 25 (urea not bound to Zn);
+    Zn 457 is [ZnCl2(H2O)2].
+  - E2: the H of a Zn-bound water with the shortest H...O to a free water over the five
+    300 K runs: set-2 frame 2198, donor O 431, H 433, acceptor O 419 (H...O 1.36 Å).
+  - E3: the same rule with Cl: set-3 frame 3425, donor O 440, H 441, acceptor Cl 460
+    (bound to another Zn; H...Cl 1.68 Å).
+- **CV.** δ = d(D-H) - d(A-H): `DISTANCE_FUNCTION`, `COEFFICIENT -1.0`, `INTERMOLECULAR`.
+  Restraint K = 60 kcal/mol/Å^2 in CP2K's K(δ - δ0)^2 (k = 120 in the 1/2 k convention).
+- **Windows.** δ0 = -0.7 to +0.9 Å every 0.1 Å (17 per channel). Start geometry: E1, the
+  set-7 frame (production frames 2757-3956, δ from -0.75 to +0.74 Å) with δ nearest δ0;
+  E2 and E3, in a chain: the window nearest the pair's δ starts from the chosen frame, and
+  each next window (up and down in δ0) starts from the last frame of its neighbour.
+  Velocities: Maxwell-Boltzmann at 300 K, fixed seed per window.
+- **Dynamics.** PBE-D3 (DFTD3), DZVP-MOLOPT-SR-GTH, GTH-PBE, CUTOFF 400 Ry (owner,
+  2026-12-01), REL_CUTOFF 40, EPS_SCF 1e-7, PS extrapolation, NVT Nosé (TIMECON 100 fs),
+  0.5 fs, 300 K, 1000 steps (0.5 ps) per window; positions, forces and velocities every
+  step. No stress tensor (NVT).
+- **Layout.** 112 MPI x 1 thread on n12 (owner: multiples of 112; template: the owner's
+  running AIMD jobs). Up to 4 windows at a time on the node.
+- **Cost.** Time per step at 112 cores: measured by a short test job first (ask first).
+  The legacy AIMD took 14.8 s per step on 448 cores.
+- **Checks.** `cp2k.psmp --check` on every input; δ(t) of each window computed from the
+  positions; windows whose δ histograms do not overlap their neighbours are reported.
+- Run dirs: `runs/umbrella/<E1|E2|E3>/w<δ0>/`, made by `src/umbrella/make_windows.py`;
+  commit recorded, clean tree.
+
+## Part D. Are E2 and E3 minor relative to E1? (rule fixed 2026-12-01)
+Owner's ok, 2026-12-01 ("4. Ok"). Uses the Part C windows; at PBE-D3, composition 16:49:17.
+- **Quantity.** For each channel X, ΔG_X = -kT ln[P(δ > 0) / P(δ < 0)] at 300 K, from the
+  unbiased δ distribution rebuilt by MBAR over its 17 windows; the first 100 fs of each
+  window are discarded.
+- **Error.** σ from block bootstrap: each window split in 4 blocks of 100 fs, 200
+  resamples.
+- **Rule.** X is *minor* if ΔG_X - ΔG_E1 - 2σ > 3 kcal/mol (P ratio below ~1/150 at
+  300 K; σ combined from both channels). X is *not minor* if ΔG_X - ΔG_E1 + 2σ < 3 kcal/mol.
+  Otherwise inconclusive. A gap in window overlap makes that channel inconclusive.
+- **Limits.** One pair per channel, 0.5 ps windows, PBE-D3, one composition; for E2 the
+  answer holds at 16:49:17 only (water-poor). Claim: `docs/claims.md` ID-3 (pending).

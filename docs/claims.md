@@ -22,3 +22,23 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Limits: 10 runs of a few ps at 300/400/500 K, one composition (16:49:17); PBE-D3 only.
 - Evidence: none yet.
 - Method: `docs/phase0-event-audit.md`, Part A. Jobs: none. Cost: none.
+
+### ID-2. Which CP2K level reproduces the RI-MP2 energy profile of E1 within 1 kcal/mol? (pending)
+- Rule, fixed before the result: `docs/phase0-event-audit.md`, Part B (fixed 2026-12-01,
+  owner's ok).
+- Numbers: none yet.
+- Reading: none yet.
+- Limits: one pair and motif, 9 frames from PBE-D3 umbrella windows, cluster model; MP2
+  reference (no CCSD(T) in CP2K).
+- Evidence: none yet.
+- Method: `docs/phase0-event-audit.md`, Part B. Jobs: none. Cost: none.
+
+### ID-3. Are E2 and E3 minor relative to E1 at PBE-D3 in the 16:49:17 cell? (pending)
+- Rule, fixed before the result: `docs/phase0-event-audit.md`, Part D (fixed 2026-12-01,
+  owner's ok). Outcomes per channel: minor / not minor / inconclusive.
+- Numbers: none yet.
+- Reading: none yet.
+- Limits: one pair per channel, 0.5 ps umbrella windows, PBE-D3, one water-poor
+  composition.
+- Evidence: none yet.
+- Method: `docs/phase0-event-audit.md`, Part D. Jobs: none. Cost: none.
