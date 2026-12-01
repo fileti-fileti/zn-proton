@@ -43,12 +43,17 @@ CELL_RE = re.compile(r"MD_INI\| Cell lengths \[ang\]\s+(\S+)\s+(\S+)\s+(\S+)")
 
 
 # ---------------------------------------------------------------- input
-def read_xyz(path):
+def read_xyz(path, by_step=True):
     """CP2K xyz trajectory -> symbols, steps, times, positions, info.
 
-    Frames are ordered by step. A repeated step (restart overlap) keeps the later copy,
-    which belongs to the continued trajectory. A truncated last frame is dropped.
+    by_step=True (MD trajectories): frames are ordered by step; a repeated step (restart
+    overlap) keeps the later copy, which belongs to the continued trajectory.
+    by_step=False (REFTRAJ output, whose step and time labels differ between sets): frames
+    are kept in file order, unchanged; identify them with match_frames.
+    A truncated last frame is dropped.
     """
+    if not by_step:
+        return _read_xyz_in_order(path)
     frames = {}
     symbols = None
     n_read = 0
@@ -91,6 +96,48 @@ def read_xyz(path):
     if len(times) > 1 and not (np.diff(times) > 0).all():
         raise ValueError("%s: time not increasing with step" % path)
     return symbols, steps, times, pos, info
+
+
+def _read_xyz_in_order(path):
+    symbols, pos = None, []
+    truncated = False
+    with open(path) as fh:
+        while True:
+            line = fh.readline()
+            if not line:
+                break
+            if not line.strip():
+                continue
+            n = int(line)
+            fh.readline()
+            parts = [fh.readline().split() for _ in range(n)]
+            if any(len(p) < 4 for p in parts):
+                truncated = True
+                break
+            syms = [p[0] for p in parts]
+            if symbols is None:
+                symbols = syms
+            elif syms != symbols:
+                raise ValueError("%s: atom order changes at frame %d" % (path, len(pos)))
+            pos.append(np.array([p[1:4] for p in parts], dtype=float))
+    if not pos:
+        raise ValueError("%s: no frames" % path)
+    info = {"frames_read": len(pos), "truncated_last_frame": truncated}
+    return symbols, None, None, np.stack(pos), info
+
+
+def match_frames(sub, full, L, tol=1e-5):
+    """Index in `full` of the frame identical (minimum image, within tol Å) to each frame
+    of `sub`; -1 if none."""
+    out = np.full(len(sub), -1)
+    head = full[:, :3, :]
+    for i, x in enumerate(sub):
+        d = np.abs(mic(head - x[None, :3, :], L)).reshape(len(full), -1).max(1)
+        for c in np.flatnonzero(d < tol):
+            if np.abs(mic(full[c] - x, L)).max() < tol:
+                out[i] = c
+                break
+    return out
 
 
 def read_cell(out_path):
@@ -306,11 +353,13 @@ def main(argv=None):
         L = read_cell(files["PRODUCTION.out"])
         sym, steps, times, pos, info = read_xyz(files["PRODUCTION-pos-1.xyz"])
         topo = topology(sym, pos[0], L)
-        lsym, _, _, lpos, linfo = read_xyz(files["REFTRAJ-pos-1.xyz"])
+        lsym, _, _, lpos, linfo = read_xyz(files["REFTRAJ-pos-1.xyz"], by_step=False)
         if lsym != sym:
             raise ValueError("%s: REFTRAJ atom order differs from PRODUCTION" % d)
-        runs.append(dict(dir=d, name=name, T=temp, L=L, times=times, pos=pos, info=info,
-                         topo=topo, lpos=lpos, linfo=linfo, files=files))
+        lmatch = match_frames(lpos, pos, L)
+        runs.append(dict(dir=d, name=name, T=temp, L=L, steps=steps, times=times, pos=pos,
+                         info=info, topo=topo, lpos=lpos, linfo=linfo, lmatch=lmatch,
+                         files=files))
         print("read %s/%s: %d frames, %.1f-%.1f fs, L = %.4f Å"
               % (temp, name, len(times), times[0], times[-1], L), flush=True)
 
@@ -350,19 +399,33 @@ def main(argv=None):
             ev = run_events(host, r["times"], r["topo"], znb, tau, meta)
             events[tau] += ev
             row["events_%dfs" % tau] = len(ev)
-        lhost, _, lflags = scan_frames(r["lpos"], r["topo"], r["L"],
-                                       cut["O_w"]["r_min"], cut["O_u"]["r_min"])
-        row.update(labelled_frames=len(r["lpos"]),
-                   labelled_repeated_steps_replaced=r["linfo"]["repeated_steps_replaced"],
-                   labelled_transferred=int((lhost != ref).any(1).sum()),
-                   labelled_flag_HH=int(lflags["HH"].sum()),
-                   labelled_flag_host_Zn_or_C=int(lflags["host_Zn_or_C"].sum()),
-                   labelled_flag_urea_break=int(lflags["urea_break"].sum()))
+        # labelled frames: REFTRAJ frames identified with PRODUCTION frames by coordinates
+        m = r["lmatch"]
+        lab = np.unique(m[m >= 0])
+        miss = np.flatnonzero(m < 0)
+        transferred = (host != ref).any(1)
+        row.update(labelled_in_file=len(m), labelled_unique=len(lab),
+                   labelled_unmatched=len(miss),
+                   labelled_transferred=int(transferred[lab].sum()),
+                   labelled_flag_HH=int(flags["HH"][lab].sum()),
+                   labelled_flag_host_Zn_or_C=int(flags["host_Zn_or_C"][lab].sum()),
+                   labelled_flag_urea_break=int(flags["urea_break"][lab].sum()))
+        if len(miss):
+            uhost, _, _ = scan_frames(r["lpos"][miss], r["topo"], r["L"],
+                                      cut["O_w"]["r_min"], cut["O_u"]["r_min"])
+            row["unmatched_transferred"] = int((uhost != ref).any(1).sum())
+        write_tsv(os.path.join(args.out, "q0a_labelled_map_%s_%s.tsv" % (r["T"], r["name"])),
+                  [{"reftraj_frame": i, "production_frame": int(p),
+                    "production_step": int(r["steps"][p]) if p >= 0 else None}
+                   for i, p in enumerate(m)],
+                  ["reftraj_frame", "production_frame", "production_step"])
         summary.append(row)
         print("scanned %s/%s: events(100 fs) = %d" % (r["T"], r["name"], row["events_100fs"]),
               flush=True)
 
-    scols = list(summary[0].keys())
+    scols = []
+    for row in summary:
+        scols += [k for k in row if k not in scols]
     write_tsv(os.path.join(args.out, "q0a_summary.tsv"), summary, scols)
     ecols = ["T", "run", "t0_fs", "frame", "H", "donor", "acceptor", "donor_class",
              "acceptor_class", "donor_restored_after_fs", "censored", "run_left_fs"]

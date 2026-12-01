@@ -123,6 +123,30 @@ class TestReader(unittest.TestCase):
         self.assertTrue(info["truncated_last_frame"])
 
 
+class TestLabelledFrames(unittest.TestCase):
+    def test_reftraj_read_in_file_order_with_zero_times(self):
+        fd, path = tempfile.mkstemp(suffix=".xyz")
+        with os.fdopen(fd, "w") as fh:
+            for step, x in ((1001, 3.0), (1002, 1.0), (1002, 2.0)):
+                fh.write("     2\n i =     %d, time =     0.000, E = -1.0\n" % step)
+                fh.write("  O  %.3f 0.0 0.0\n  H  %.3f 0.0 0.0\n" % (x, x + 0.96))
+        self.addCleanup(os.remove, path)
+        _, steps, times, pos, info = q.read_xyz(path, by_step=False)
+        self.assertIsNone(steps)
+        self.assertEqual(pos[:, 0, 0].tolist(), [3.0, 1.0, 2.0])
+        self.assertEqual(info["frames_read"], 3)
+
+    def test_match_frames_by_coordinates_modulo_cell(self):
+        L = 10.0
+        rng = np.random.default_rng(0)
+        full = rng.uniform(0, L, size=(50, 6, 3))
+        sub = full[[7, 3, 7]].copy()
+        sub[1] += np.array([L, 0.0, -L])          # same frame, other periodic image
+        stranger = rng.uniform(0, L, size=(1, 6, 3))
+        m = q.match_frames(np.concatenate([sub, stranger]), full, L)
+        self.assertEqual(m.tolist(), [7, 3, 7, -1])
+
+
 class TestCutoff(unittest.TestCase):
     def test_first_minimum_between_shells(self):
         edges = np.arange(0.0, q.GR_MAX + q.GR_BIN / 2, q.GR_BIN)
