@@ -14,13 +14,24 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Method: link to the doc section. Jobs: IDs. Cost: from the ledger
 ```
 
-### ID-1. How many proton transfers do the legacy PBE-D3 AIMD runs hold? (pending)
+### ID-1. How many proton transfers do the legacy PBE-D3 AIMD runs hold? (final)
 - Rule, fixed before the result: `docs/phase0-event-audit.md`, Part A (fixed 2026-12-01,
   owner's ok). Descriptive: counts per temperature and type; no verdict, no rate.
-- Numbers: none yet.
-- Reading: none yet.
+- Numbers (events at τ_min 50/100/200 fs; per-run rows in `q0a_summary.tsv`, summed here
+  per temperature):
+
+  | T (K) | runs | ps scanned | events | frames with a moved H | labelled (unique) | labelled with a moved H | health flags |
+  |---|---|---|---|---|---|---|---|
+  | 300 | 5 | 12.5 | 0/0/0 | 37 | 4797 | 9 | 0 |
+  | 400 | 3 | 7.5 | 2/2/0 | 781 | 2897 | 111 | 0 |
+  | 500 | 2 | 5.0 | 0/0/0 | 259 | 1876 | 78 | 0 |
+
+  The 2 events: set-7, H 394, O_wZn 392 -> O_u 25 at t0 = 2079.0 fs, back at 2278.5 fs
+  (Zn-OH survival 199.5 fs, hence 0 at 200 fs).
+- Reading: in 25 ps, one E1 transfer (Zn-OH2 -> free urea O) and its reversal, at 400 K;
+  no other donor -> acceptor type; no health flag. "None" = none in the time scanned.
 - Limits: 10 runs of a few ps at 300/400/500 K, one composition (16:49:17); PBE-D3 only.
-- Evidence: none yet.
+- Evidence: `results/phase0-q0a-audit/` (commit 7bd22f0).
 - Method: `docs/phase0-event-audit.md`, Part A. Jobs: none. Cost: none.
 
 ### ID-2. Which CP2K level reproduces the RI-MP2 energy profile of E1 within 1 kcal/mol? (pending)

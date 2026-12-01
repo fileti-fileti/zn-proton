@@ -1,0 +1,5 @@
+tau_fs	T	type	events
+100.0	400	O_u->O_wZn	1
+100.0	400	O_wZn->O_u	1
+50.0	400	O_u->O_wZn	1
+50.0	400	O_wZn->O_u	1

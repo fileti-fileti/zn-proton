@@ -1,0 +1,203 @@
+{
+ "script": "analysis/phase0/q0a_audit.py",
+ "commit": "7bd22f0ec9dace5ec8711836457c351013aafe34",
+ "date": "2026-12-01T08:02:11",
+ "host": "headnode.cluster.neumann.unifesp.br",
+ "python": "3.11.15",
+ "numpy": "2.4.6",
+ "argv": [
+  "analysis/phase0/q0a_audit.py",
+  "--out",
+  "runs/phase0/q0a/2026-12-01",
+  "/home/eudes/zinco-ml/reftraj/300/set-1",
+  "/home/eudes/zinco-ml/reftraj/300/set-2",
+  "/home/eudes/zinco-ml/reftraj/300/set-3",
+  "/home/eudes/zinco-ml/reftraj/300/set-4",
+  "/home/eudes/zinco-ml/reftraj/300/set-5",
+  "/home/eudes/zinco-ml/reftraj/400/set-6",
+  "/home/eudes/zinco-ml/reftraj/400/set-7",
+  "/home/eudes/zinco-ml/reftraj/400/set-8",
+  "/home/eudes/zinco-ml/reftraj/500/set-9",
+  "/home/eudes/zinco-ml/reftraj/500/set-10"
+ ],
+ "rule": "docs/phase0-event-audit.md, Part A (fixed 2026-12-01)",
+ "parameters": {
+  "tau_main_fs": 100.0,
+  "tau_sens_fs": [
+   50.0,
+   200.0
+  ],
+  "hh_min": 1.0,
+  "urea_break": 2.0,
+  "urea_topo": 1.6,
+  "gr_bin": 0.02,
+  "gr_peak": [
+   1.8,
+   2.6
+  ],
+  "gr_search": 1.5,
+  "gr_smooth": 5
+ },
+ "zn_o_cutoffs": {
+  "O_w": {
+   "r_peak": 2.0300000000000002,
+   "r_min": 2.4699999999999998
+  },
+  "O_u": {
+   "r_peak": 1.99,
+   "r_min": 2.6900000000000004
+  }
+ },
+ "inputs": [
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-1/PRODUCTION-pos-1.xyz",
+   "size": 159925000,
+   "sha256": "5813b9e2a3a0b78d8074baee988949f3dd5d645be6431cabf169a6a75ef00774"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-1/PRODUCTION.out",
+   "size": 206538793,
+   "sha256": "ab82db8c54a4be5aba84c3cfe685e737b97ff27bd5f9a3b9efbc9761bf472e6d"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-1/REFTRAJ-pos-1.xyz",
+   "size": 31281330,
+   "sha256": "90ed63017392d7d2a43c0802e4080d38af365d3d1b0a996118e35a23c228a8c0"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-2/PRODUCTION-pos-1.xyz",
+   "size": 159925000,
+   "sha256": "36ce94560bb9aba674400d3f2d7794c3af7b8e9697f0588ce56e5e67e115b090"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-2/PRODUCTION.out",
+   "size": 206565361,
+   "sha256": "b0dfe1e77da1b6cf379c1247bbdcbd86bc36c70d9eb3937ff7979fa8c45d4990"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-2/REFTRAJ-pos-1.xyz",
+   "size": 31025450,
+   "sha256": "04bc7e2f79fb47abb2aca203c3e1b4bc3951da9eef5074fa6275175d8005a152"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-3/PRODUCTION-pos-1.xyz",
+   "size": 159855000,
+   "sha256": "e73109ff38b7184aae61245535c9f45971e0da1d1b1dfc86633b811c5a5ce679"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-3/PRODUCTION.out",
+   "size": 206527772,
+   "sha256": "2da9737f4f6d28dbc924c7c5d18d56db7ac86984ae95b18712c0887eee235b4e"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-3/REFTRAJ-pos-1.xyz",
+   "size": 31345300,
+   "sha256": "8b0094abfa26b363a5d220b5254a5a189bf9d94b544ba9dff6d2ac3a54316646"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-4/PRODUCTION-pos-1.xyz",
+   "size": 159855000,
+   "sha256": "25d08afb65d42f0670ad8966a9d231923942d6cfb68a2c90bbe5c21d8df92ce1"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-4/PRODUCTION.out",
+   "size": 206900013,
+   "sha256": "781bfef134c5f60bf8edbc7ac1565a648a14b330a9b3aad746c38ac09fb9c425"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-4/REFTRAJ-pos-1.xyz",
+   "size": 31121405,
+   "sha256": "475a193912efc37245cfd11b981f5748f79b46f892844ae1ccef0ae0e906a72e"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-5/PRODUCTION-pos-1.xyz",
+   "size": 159855000,
+   "sha256": "aebe10dac91e246ad0546a3d16b5aef771cd5c80c4bf611d0840a137ce33ce42"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-5/PRODUCTION.out",
+   "size": 206539302,
+   "sha256": "ed6525387f16edc35b627886bd8a1071270c8d70af74a828ae59b7d07f38f65e"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/300/set-5/REFTRAJ-pos-1.xyz",
+   "size": 31153390,
+   "sha256": "c94b3fa4dc62ef90ecdd99cf64dbdf1d69d8eccd339dcce2a6cd0b0fc0c712d1"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-6/PRODUCTION-pos-1.xyz",
+   "size": 159855000,
+   "sha256": "5aba2aaa0e038c9900bbc955cf70f41776fd615dd6c908a186e2bdb518b4ba0a"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-6/PRODUCTION.out",
+   "size": 206692188,
+   "sha256": "c00ee351312197db145b98377465ed55927c13ed7d81e453e7d28261f9de7870"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-6/REFTRAJ-pos-1.xyz",
+   "size": 31089420,
+   "sha256": "41077b15cbefdaf8847142a36b54469217c748a38b48d3f664fb4405a3dd5709"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-7/PRODUCTION-pos-1.xyz",
+   "size": 159925000,
+   "sha256": "5760242dc59f79a7240b5377ae26cfdf66d506f66dccb7b3a720f29ba4c18713"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-7/PRODUCTION.out",
+   "size": 206709593,
+   "sha256": "c0c6439c798e25637893ec201a275936e751cf6650395b272b23de9f251cf3a6"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-7/REFTRAJ-pos-1.xyz",
+   "size": 30865525,
+   "sha256": "e4743744ab75a200e21f4e4e834cee90812841df65b8a9168e391272cb223605"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-8/PRODUCTION-pos-1.xyz",
+   "size": 159925000,
+   "sha256": "f38f82b2a22828e29a74b48c72f3881e8391cb57ec1dd78ae653f743b67b0215"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-8/PRODUCTION.out",
+   "size": 206714129,
+   "sha256": "ef505df4d57f83e780fda5bafab94b0bd8de0ff81ee529ceb894a18e7f8e5811"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/400/set-8/REFTRAJ-pos-1.xyz",
+   "size": 30705600,
+   "sha256": "d341cedd0738ca32c784c6c2765879c90c4b9def9d73012f517d6e8b24ef90fb"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/500/set-9/PRODUCTION-pos-1.xyz",
+   "size": 159925000,
+   "sha256": "bfb8a3059b23b9de7e930d2566e9ab253e3b5237467b20db70e73ffe86617a19"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/500/set-9/PRODUCTION.out",
+   "size": 206835577,
+   "sha256": "051cd8ba2d3579a52b97fb6f0f025fcf7bc240e757e69dfdf3fd950d16347950"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/500/set-9/REFTRAJ-pos-1.xyz",
+   "size": 29873990,
+   "sha256": "2c3db2f8bf5a8b95dabc64c69d5a0d87191aa68edfc1dbcab66d9e477b07be15"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/500/set-10/PRODUCTION-pos-1.xyz",
+   "size": 159855000,
+   "sha256": "badbdd1af2c070de6cdff9f56ce4b06eeb01515f3afd8e29891cdb01340ee372"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/500/set-10/PRODUCTION.out",
+   "size": 207210507,
+   "sha256": "6b8637f5b0838c23ea4f93e533d8a0cf6bc1644db6b395522537cddfefa128b4"
+  },
+  {
+   "path": "/home/eudes/zinco-ml/reftraj/500/set-10/REFTRAJ-pos-1.xyz",
+   "size": 30129870,
+   "sha256": "09a851613663a6c5480937c976ae4cc01ffdd00a4760684c56ebbd582411decf"
+  }
+ ]
+}

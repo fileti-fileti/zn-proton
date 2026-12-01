@@ -1,0 +1,11 @@
+T	run	frames	time_first_fs	time_last_fs	repeated_steps_replaced	gaps	step_stride	truncated_last_frame	frames_transferred	flag_HH	flag_host_Zn_or_C	flag_urea_break	events_100fs	events_50fs	events_200fs	labelled_in_file	labelled_unique	labelled_unmatched	labelled_transferred	labelled_flag_HH	labelled_flag_host_Zn_or_C	labelled_flag_urea_break
+300	set-1	5000	500.5	3000.0	0	0	1	False	0	0	0	0	0	0	0	978	978	0	0	0	0	0
+300	set-2	5000	500.5	3000.0	0	0	1	False	0	0	0	0	0	0	0	970	970	0	0	0	0	0
+300	set-3	5000	500.5	3000.0	0	0	1	False	4	0	0	0	0	0	0	980	980	0	0	0	0	0
+300	set-4	5000	500.5	3000.0	0	0	1	False	0	0	0	0	0	0	0	973	895	0	0	0	0	0
+300	set-5	5000	500.5	3000.0	0	0	1	False	33	0	0	0	0	0	0	974	974	0	9	0	0	0
+400	set-6	5000	500.5	3000.0	0	0	1	False	91	0	0	0	0	0	0	972	972	0	22	0	0	0
+400	set-7	5000	500.5	3000.0	0	0	1	False	407	0	0	0	2	2	0	965	965	0	45	0	0	0
+400	set-8	5000	500.5	3000.0	0	0	1	False	283	0	0	0	0	0	0	960	960	0	44	0	0	0
+500	set-9	5000	500.5	3000.0	0	0	1	False	64	0	0	0	0	0	0	934	934	0	17	0	0	0
+500	set-10	5000	500.5	3000.0	0	0	1	False	195	0	0	0	0	0	0	942	942	0	61	0	0	0

@@ -1,0 +1,3 @@
+T	run	t0_fs	frame	H	donor	acceptor	donor_class	acceptor_class	donor_restored_after_fs	censored	run_left_fs
+400	set-7	2079.0	3157	394	392	25	O_wZn	O_u	199.5	False	921.0
+400	set-7	2278.5	3556	394	25	392	O_u	O_wZn	0.5	False	721.5
