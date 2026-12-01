@@ -39,6 +39,15 @@ Each matters for phase 0 or for any new training; none is checked yet.
 2. **Composition.** One 1:3:1 formula unit has 30 atoms (ZnCl2 3, three urea 24, water 3);
    491 is not a multiple of 30. TODO(owner): the actual numbers of ZnCl2, urea and water
    in the 491-atom cell.
+   Stronger (agent's arithmetic, 2026-12-01): ZnCl2 and H2O add multiples of 3 atoms and
+   491 ≡ 2 (mod 3), so the urea count n_u obeys 8 n_u ≡ 2 (mod 3), i.e. n_u ≡ 1 (mod 3).
+   n_u is then not a multiple of 3: the cell cannot hold exactly 3 urea per ZnCl2, whatever
+   the water count, so it is not exactly 1:3:1 (16:49:17 and 17:49:16 both give 491).
+   The same holds for the 982-atom box, where the production
+   MLMD ran (n_u ≡ 2 mod 3), and for the 1964-atom box (n_u ≡ 1 mod 3). These two were
+   built separately with 2x and 4x the atoms of the small one, not replicated (owner,
+   2026-12-01); their edges fit the same number density: 17.9 Å x 2^(1/3) = 22.6 Å,
+   x 4^(1/3) = 28.4 Å (SI: 28.5). TODO(owner): the same counts for those two boxes.
 3. **Frame correlation.** ~1,000 frames from 5 ps of production is a stride of ~5 fs. The
    random 90/10 split then puts near-duplicates of training frames in validation. The
    train/validation agreement therefore does not test overfitting; the held-out test runs do.
@@ -54,3 +63,12 @@ Each matters for phase 0 or for any new training; none is checked yet.
    last ~25 % of epochs. TODO(owner): was it on, and with which weights?
 8. **Mismatch in counts.** "~50,000 generated, ~10,000 selected" (Figure S1) vs "~1,000
    frames per run" (S1.1): check which count the raw directories hold.
+   The scout report (Oct 2026) gives 3,313 labelled frames for this campaign; the SI
+   gives ~2,800 training + 600 test. TODO(owner): which count the label dirs hold.
+9. **Thermal stability at 400 K.** S1.1 says the elevated AIMD temperatures (read as 400
+   and 500 K) lie above the electrolyte's estimated thermal stability range; S1.4 calls
+   300–400 K "the physically accessible liquid range". The two disagree at 400 K, where
+   the MLMD ran. The first answer (`docs/background/proton-qa-2026-11.md`) mentions a
+   reviewer's question on TGA mass loss at 400 K. TODO(owner): the measured stability
+   limit (TGA, if any) and what the reviewer asked. Phase 0 needs it if events appear
+   only at the higher temperatures.

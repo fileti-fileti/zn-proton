@@ -121,4 +121,35 @@ result.
   with metadynamics-driven active learning (Yang, Bonati, Polino & Parrinello, Catal. Today
   2022), is available on Materials Cloud.
 
+## Second reading of the PDF (agent, 2026-12-01)
+- **Arithmetic checked.**
+  - Free H2O -> urea, ΔpKa ~14: 2.303 RT x 14 = 19.1 kcal/mol at 298 K. Matches.
+  - A 2–3 kcal/mol error changes K by exp(ΔΔG/RT) = 29–150x at 300 K
+    (RT = 0.596 kcal/mol). Matches the stated 30–150.
+  - Receptive field 2 x 6 Å = 12 Å. Matches.
+- **Window count (point 3).** -0.7 to +0.9 Å at 0.12 Å gives 14 windows, not 12; 12
+  windows means ~0.145 Å. With CP2K's K(δ - TARGET)^2 and K = 60 kcal/mol/Å^2, the width
+  per window is sqrt(kT/2K) ≈ 0.07 Å at 300 K, so 0.12 Å is ~1.7 widths (agent's
+  arithmetic; holds only where the free energy is flat). Fix spacing and K in the run doc.
+- **HCl path "real at >= 400 K" (point 1)** has no source: front 1 found no
+  HCl-release temperature for liquid ZnCl2 hydrates. A hypothesis.
+- **TRAVIS (point 1).** The answer says TRAVIS fails because it rebuilds molecules every
+  frame. Not supported: the SCM docs say TRAVIS was designed for non-reactive
+  trajectories (search summary only; https://www.scm.com/doc/OldReaxFF/travis.html).
+  TODO(agent): read the TRAVIS manual on how molecules are assigned across frames
+  before reusing any TRAVIS output on frames that hold a transfer.
+- **Reviewer's TGA question.** The donor/acceptor table ties Zn-OH2 -> Cl- to a
+  reviewer's question on TGA mass loss at 400 K. See `docs/legacy-dataset.md`, point 9.
+- **Inputs for the phase-0 draft** (proposals from the answer, not fixed):
+  - Audit criterion: an H farther than 1.25 Å from its donor O, or closer to O(urea) than
+    to O(water). The PNNL speciation analysis used 1.2 Å for intact water.
+  - Mechanism markers per event: does the OH end on Zn or free; was the uronium
+    H-bonded to the Zn-bound water before the transfer? A free OH- points to the
+    unlikely free-water path (~80 kJ/mol, `context-2026-11-30.md` §5).
+  - Checks without DFT: H-H contacts or H2 in the bulk (artefact for sure); energy drift
+    in short NVE runs across an event.
+  - Pre-organised pair for seeding: Zn-OH2...O=C with O...O ≈ 2.5–2.6 Å.
+- **PLUMED CVs named (for later).** n_H(O_urea), a COORDINATION sum with R0 ≈ 1.3 Å;
+  n_H(O_w bound to Zn).
+
 Full citations with DOIs: the final review (to be added here) and `docs/references.bib`.
