@@ -36,7 +36,7 @@ CHANNEL_SEED = {"E1": 1100, "E2": 1200, "E3": 1300}
 GRID = [round(-0.7 + 0.1 * i, 2) for i in range(17)]          # δ0, Å
 KINDS = {"C": "q4", "O": "q6", "N": "q5", "H": "q1", "Zn": "q12", "Cl": "q7"}
 NTASKS, PARTITION, NODE = 112, "EPYC_9734", "n12"              # owner, 2026-12-01
-STEPS = 1000
+STEPS = 1500                                                   # owner, 2026-12-01
 
 INPUT = """&GLOBAL
   PROJECT UMB

@@ -136,24 +136,28 @@ Jobs ask first.
   Velocities: Maxwell-Boltzmann at 300 K, fixed seed per window.
 - **Dynamics.** PBE-D3 (DFTD3), DZVP-MOLOPT-SR-GTH, GTH-PBE, CUTOFF 400 Ry (owner,
   2026-12-01), REL_CUTOFF 40, EPS_SCF 1e-7, PS extrapolation, NVT Nosé (TIMECON 100 fs),
-  0.5 fs, 300 K, 1000 steps (0.5 ps) per window; positions, forces and velocities every
-  step. No stress tensor (NVT).
+  0.5 fs, 300 K, 1500 steps (0.75 ps) per window; positions, forces and velocities every
+  step. No stress tensor (NVT). 1500 steps (owner, 2026-12-01; was 1000): the test job 4436
+  heated to ~340 K within 10 fs when started from a 400 K frame with 300 K velocities.
 - **Layout.** 112 MPI x 1 thread on n12 (owner: multiples of 112; template: the owner's
   running AIMD jobs). Up to 4 windows at a time on the node.
-- **Cost.** Time per step at 112 cores: measured by a short test job first (ask first).
-  The legacy AIMD took 14.8 s per step on 448 cores.
+- **Cost.** 24.0 s per step at 112 MPI x 1 (test job 4436, steps 2-20; the first step,
+  from the atomic guess, took 205 s): 51 x 1500 steps ≈ 510 slot-hours of 112 cores
+  (≈ 57,000 core-hours).
 - **Checks.** `cp2k.psmp --check` on every input; δ(t) of each window computed from the
   positions; windows whose δ histograms do not overlap their neighbours are reported.
-- Run dirs: `runs/umbrella/<E1|E2|E3>/w<δ0>/`, made by `src/umbrella/make_windows.py`;
+- Run dirs: `runs/umbrella/v2/<E1|E2|E3>/w<δ0>/` (v1, 1000 steps, never submitted), made by
+  `src/umbrella/make_windows.py`;
   commit recorded, clean tree.
 
 ## Part D. Are E2 and E3 minor relative to E1? (rule fixed 2026-12-01)
 Owner's ok, 2026-12-01 ("4. Ok"). Uses the Part C windows; at PBE-D3, composition 16:49:17.
 - **Quantity.** For each channel X, ΔG_X = -kT ln[P(δ > 0) / P(δ < 0)] at 300 K, from the
-  unbiased δ distribution rebuilt by MBAR over its 17 windows; the first 100 fs of each
-  window are discarded.
-- **Error.** σ from block bootstrap: each window split in 4 blocks of 100 fs, 200
-  resamples.
+  unbiased δ distribution rebuilt by MBAR over its 17 windows; the first 250 fs of each
+  window are discarded (amended 2026-12-01 with the owner's ok, before any window ran;
+  was 100 fs; reason in Part C, Dynamics).
+- **Error.** σ from block bootstrap: the remaining 500 fs of each window split in 5 blocks
+  of 100 fs, 200 resamples.
 - **Rule.** X is *minor* if ΔG_X - ΔG_E1 - 2σ > 3 kcal/mol (P ratio below ~1/150 at
   300 K; σ combined from both channels). X is *not minor* if ΔG_X - ΔG_E1 + 2σ < 3 kcal/mol.
   Otherwise inconclusive. A gap in window overlap makes that channel inconclusive.
