@@ -22,6 +22,7 @@ own ADRs from 0101, so template and project numbers never collide (ADR-0017).
 | [0011](0011-workflow-and-tasks.md) | Session and task workflow; tasks live in the status block | Accepted |
 | [0012](0012-github-origin-and-sdumont-locations.md) | GitHub as origin; SDumont locations | Accepted |
 | [0017](0017-lighter-decision-process.md) | Lighter decision process: the owner's ok replaces the teach-back | Accepted |
+| [0101](0101-legacy-zncl2-data.md) | Legacy ZnCl2:urea:H2O data stay in place, read-only | Accepted |
 
 ## Template
 

@@ -13,3 +13,14 @@ One line per term.
 - **Status block**: the part of `CLAUDE.md` between the STATUS markers; current state only.
 - **Teach-back**: the owner explains a research decision in their own words before it is
   adopted. Dropped by ADR-0017.
+- **delta (proton-transfer coordinate)**: d(O_D-H) - d(O_A-H); negative on the donor side,
+  zero at the midpoint, positive on the acceptor side.
+- **Neutral defect cell**: a cell kept neutral that holds an excess proton (+1 HCl), a
+  Zn-OH (-1 HCl: Zn(OH)Cl in place of ZnCl2 + H2O), or both defects as an ion pair.
+- **Olation**: two Zn-OH groups bridging into Zn-OH-Zn; a step toward zinc hydroxide
+  chlorides such as simonkolleite.
+- **Phase 0**: the gate of this project: is the H2O -> urea transfer in the published
+  model's MLMD real chemistry or an artefact?
+- **Uronium**: protonated urea, [H2N-C(OH)-NH2]+, protonated on the carbonyl O.
+- **ZU-8**: the hydrated eutectic ZnCl2:urea:H2O 1:3:8 of the scout report (Chem. Eng. J.
+  493, 152526, 2024); the ratio is still to be confirmed.

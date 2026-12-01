@@ -1,16 +1,31 @@
-# CLAUDE.md — lab-template
+# CLAUDE.md — zn-proton
 
 Instructions for the agent working in this repo. Personal preferences (tone, name, execution
 habits) live in `~/.claude/CLAUDE.md` on each machine, not here. This file holds project
 rules and conventions only. Keep it under ~160 lines; history goes to `docs/journal.md`.
 
 ## Project
-- `lab-template` is the template for MLFF research repos (MACE/DeePMD, CP2K, LAMMPS, GROMACS)
-  across two machines: **neumann** (UNIFESP, own cluster) and **sdumont** (LNCC).
-- Projects are created from it by `docs/new-project.md`; each project replaces this
-  section with its research question and data locations.
-- Experiment parts (`docs/<experiment>.md`, `docs/claims.md`) exist here as skeletons only
-  (ADR-0001).
+- **zn-proton** (owner, 2026-11-30): proton transfer, hydrolysis and proton activity in the
+  hydrated Zn eutectic ZnCl2:urea:H2O (1:3:x) by reactive MLMD. Question: does water bound
+  to Zn transfer a proton (to free urea, to water or to Cl-), with what free energy, and how
+  does that change with the water content? Answer: free-energy profiles along the transfer
+  and an internal proton-transfer constant per composition, checked against DFT above the
+  label level.
+- **Phase 0 is a gate** (owner, 2026-11-30): is the H2O -> urea transfer seen in the MLMD of
+  the published model real chemistry or an artefact of that model? If artefact, the project
+  changes course. Out of scope now: Zn metal interface and HER, transport (Onsager,
+  transference numbers), acetamide eutectics.
+- Legacy, read-only (ADR-0101): neumann `~/zinco-dados-brutos` (AIMD 300/400/500 K) and
+  `~/zinco-ml` (trajectories, REFTRAJ labels, labels with dipoles); protocol and open points
+  in `docs/legacy-dataset.md`. Published MACE model and the MLMD with the transfer:
+  TODO(owner): machine and path.
+- Machines: CP2K labels and AIMD on neumann; training and MLMD on SDumont (not cloned yet).
+- Background: `docs/background/` (scout report, proton-transfer Q&A, literature review);
+  the source PDFs sit in `data/background/`, outside git (they hold the funding-proposal
+  number).
+- Unpublished work: private repo; data and results stay on the owner's machines.
+- Started from lab-template `24e4016` (2026-11-30, `docs/new-project.md`); remote
+  `template` = `~/git/lab-template.git` on neumann.
 
 ## Hard rules
 - **Never fabricate** numbers, paths, versions, hyperparameters, job IDs, hashes or
@@ -124,18 +139,26 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-11-18 — neumann
-- State: template skeleton on neumann (layout, hook, scripts with tests, machine YAMLs,
-  repo settings, skills, docs, ADRs 0001-0012 and 0017, all accepted). Not set up on SDumont.
-- Now:
-  - Check the session loop: `/end-session` → new session → `/start-session` (guide step 5).
+- Updated: 2026-11-30 — neumann
+- State: started from lab-template on neumann; origin GitHub `fileti-fileti/zn-proton`;
+  not on SDumont. No runs, no results, no claims.
+- Now (neumann):
+  - Phase 0 reading rule: draft `docs/phase0-event-audit.md` (question, metrics, thresholds,
+    yes/no/inconclusive) and claim ID-1 pending; owner's ok before any data is analysed.
+  - Locate the published model and the MLMD frames with the transfer (owner: paths).
 - Later:
-  - SDumont: setup F3/F4, first project from the bootstrap kit (ADR-0012), ledger merge check.
-  - lab-template on GitHub, so every machine has a `template` remote (ADR-0012).
-  - Toy job on neumann to exercise `cost_ledger.py add` on a real job (needs the owner's ok).
-  - Bring template changes into `~/sandbox` through its `template` remote (ADR-0002 path).
-  - Env records for the Mac and SDumont (ADR-0007).
-- Waiting on owner: SDumont facts for ADR-0004/0005 (TODO(owner)).
-- Last sync — neumann: 2026-11-18, pushed to origin on top of `24a7f02`
+  - Phase 0 checks per the fixed rule (dataset audit, DFT single points on event frames,
+    short AIMD from a post-transfer frame; jobs ask first).
+  - Cluster benchmark of the label functional for Zn-OH2...O=C(urea) proton transfer; ADR
+    on the label level after it.
+  - After phase 0: neutral seed cells (+-HCl; uronium+ with Zn-OH), committee active
+    learning with bias (`docs/background/proton-qa-2026-11.md`).
+  - `docs/references.bib`: verified entries from the literature review (2026-11-30).
+  - SDumont clone and setup (ADR-0012).
+- Waiting on owner:
+  - Paths of the published MACE model and of the MLMD trajectories with the transfer.
+  - Copy the two background PDFs to `~/zn-proton-store/data/background/`.
+  - Citation of the accepted ZnCl2:urea:H2O MLMD paper, when out.
+- Last sync — neumann: 2026-11-30, project-start commit on top of `24e4016`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->
