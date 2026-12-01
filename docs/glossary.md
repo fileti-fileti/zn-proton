@@ -15,6 +15,10 @@ One line per term.
   adopted. Dropped by ADR-0017.
 - **delta (proton-transfer coordinate)**: d(O_D-H) - d(O_A-H); negative on the donor side,
   zero at the midpoint, positive on the acceptor side.
+- **E1–E4**: phase-0 proton-transfer channels from Zn-OH2: E1 to a urea O not bound to Zn,
+  E2 to water, E3 to Cl-, E4 relay onward (`docs/phase0-event-audit.md`).
+- **Host (of an H)**: its nearest heavy atom (O, N, Cl, Zn, C; minimum image); a lasting
+  host change is a Q0a event.
 - **Neutral defect cell**: a cell kept neutral that holds an excess proton (+1 HCl), a
   Zn-OH (-1 HCl: Zn(OH)Cl in place of ZnCl2 + H2O), or both defects as an ion pair.
 - **Olation**: two Zn-OH groups bridging into Zn-OH-Zn; a step toward zinc hydroxide
@@ -22,6 +26,8 @@ One line per term.
 - **Phase 0**: the first stage of this project (owner, 2026-12-01): audit of the legacy
   AIMD for proton transfers, and cluster benchmark of the label level. Until 2026-12-01 it
   meant testing the transfer seen in the published model's MLMD.
+- **Q0a**: phase 0 Part A, the proton-transfer audit of the 10 legacy AIMD runs (claim ID-1).
+- **Umbrella window**: AIMD run restrained at δ0 by K(δ - δ0)^2; 17 per channel in Part C.
 - **Uronium**: protonated urea, [H2N-C(OH)-NH2]+, protonated on the carbonyl O.
 - **ZU-8**: the hydrated eutectic ZnCl2:urea:H2O 1:3:8 of the scout report (Chem. Eng. J.
   493, 152526, 2024); the ratio is still to be confirmed.

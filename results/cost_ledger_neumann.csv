@@ -1,0 +1,2 @@
+machine,job_id,job_name,partition,state,exit_code,start,end,elapsed_s,alloc_cpus,nodelist,workdir,cost,cost_unit,recorded_at
+neumann,4436,E1test-w+0.00,EPYC_9734,COMPLETED,0:0,2026-12-01T08:57:01,2026-12-01T09:08:21,680,112,n12,/home/eudes/zn-proton-store/runs/umbrella/test/test-w+0.00,21.1556,core-hours,2026-12-01T20:19:35+00:00

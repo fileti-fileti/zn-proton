@@ -15,6 +15,42 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-01 — neumann — Phase 0 redefined; Q0a final; umbrella windows submitted
+- Goal: fix the phase-0 reading rules, run Q0a, start the umbrella seeds (Part C). The
+  morning part closed without /end-session; this entry covers the whole day.
+- Done:
+  - Second reading of the background PDFs; FAPESP proposal summary (`7bf0885`).
+  - Phase 0 redefined; Q0a rule fixed; audit script with tests (`4075efc`, fix `7bd22f0`).
+  - Q0a run interactively at `7bd22f0` -> `runs/phase0/q0a/2026-12-01/`; registered as
+    `results/phase0-q0a-audit/` (17 files, check OK); claim ID-1 final (`9882821`).
+  - Exploratory proton-excursion analysis, no claim (`6a1e8f4`).
+  - Parts B and D rules fixed, claims ID-2 and ID-3 pending; window generator
+    `src/umbrella/make_windows.py` (`ea96941`); 1500 steps per window, Part D discards
+    250 fs (`92a4e92`).
+  - Test job 4436 (E1 w+0.00, 20 steps, n12): COMPLETED 0:0.
+  - 51 windows (v2) submitted from `92a4e92` (`runs/umbrella/v2/submitted.log`): E2
+    4437-4453 and E3 4454-4470 in afterok chains, E1 4471-4487. 4437 running.
+  - Benchmark job 4489 on n10 (AMD EPYC 7501), `src/umbrella/bench_amd.sh` (`01d5590`),
+    submitted from `01d5590`: one window at 64 ranks, then two at 32 ranks; running.
+  - Ledger started: 4436, 21.1556 core-hours. Pushed `92a4e92`..`01d5590`.
+- Results: ID-1 final (`docs/claims.md`): in 25 ps of legacy PBE-D3 AIMD, one E1 transfer
+  and its reversal (set-7, 400 K), no other type, no health flag. Test 4436: 24.0 s/step
+  at 112 MPI on n12 (steps 2-20).
+- Decisions (owner's ok, 2026-12-01): phase 0 redefined; rules of Parts A, B, D; Part C
+  umbrella for E1, E2, E3; CUTOFF 400 Ry; 1500 steps; Part D discards 250 fs (all in
+  `docs/phase0-event-audit.md`). Later: ID-1 diff -> final, n10 benchmark to move the E1
+  windows to n09/n10 ("ok pra tudo"); push ("pode ir").
+- Problems:
+  - E1 windows queue behind E2/E3: the owner's 3 m333 jobs (outside the project) hold 3 of
+    the 4 n12 slots, and `scontrol top` is denied to users (priority/basic,
+    SchedulerParameters empty: "Access/permission denied").
+  - `commit_at_start.txt` of jobs 4436 and 4437 says "commit unknown": `git rev-parse`
+    fails on n12 (root cause not checked); the commit is in `submitted.log`.
+  - afterok chains: a failed window leaves the rest of its chain pending forever.
+- Next: read 4489 (mean s/step, steps 2-20, per layout, vs 24.0 on n12); if worth it, E1
+  v3 windows in 10 h parts (diff of `make_windows.py` first), cancel 4471-4487 and
+  resubmit on n09/n10 (ask); Part C checks on 4437 when it ends.
+
 ## 2026-11-30 — neumann — Project start
 - Goal: start zn-proton from lab-template (`docs/new-project.md`).
 - Done:

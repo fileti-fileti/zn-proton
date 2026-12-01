@@ -142,26 +142,26 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-11-30 — neumann
-- State: started from lab-template on neumann; origin GitHub `fileti-fileti/zn-proton`;
-  not on SDumont. No runs, no results, no claims.
+- Updated: 2026-12-01 — neumann
+- State: phase 0 on neumann (`docs/phase0-event-audit.md`): rules A, B, D fixed; ID-1
+  final, ID-2 and ID-3 pending; result `phase0-q0a-audit`. Part C: 51 umbrella windows
+  queued on n12 (E2 4437 running; E3, E1 pending); n10 benchmark 4489 running. Not on SDumont.
 - Now (neumann):
-  - Phase 0 reading rule: draft `docs/phase0-event-audit.md` (question, metrics, thresholds,
-    yes/no/inconclusive) and claim ID-1 pending; owner's ok before any data is analysed.
-  - Locate the published model and the MLMD frames with the transfer (owner: paths).
+  - Read 4489 (s/step per layout vs 24.0 on n12); if worth it, E1 v3 windows in 10 h
+    parts on n09/n10 (diff first; cancel 4471-4487 and resubmit: ask); register timings.
+  - Part C checks per window as they end (δ(t), T, histogram overlap); watch afterok chains.
+  - Job scripts write "commit unknown" (git fails on n12): record the commit at submit.
 - Later:
-  - Phase 0 checks per the fixed rule (dataset audit, DFT single points on event frames,
-    short AIMD from a post-transfer frame; jobs ask first).
-  - Cluster benchmark of the label functional for Zn-OH2...O=C(urea) proton transfer; ADR
-    on the label level after it.
+  - Part D (ΔG of E2, E3 vs E1, MBAR) after the 51 windows; claim ID-3.
+  - Part B: cluster benchmark on 9 E1 frames after the E1 windows; claim ID-2; ADR on the
+    label level after it.
   - After phase 0: neutral seed cells (+-HCl; uronium+ with Zn-OH), committee active
     learning with bias (`docs/background/proton-qa-2026-11.md`).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
-  - Paths of the published MACE model and of the MLMD trajectories with the transfer.
-  - Copy the two background PDFs to `~/zn-proton-store/data/background/`.
+  - Paths of the published MACE model and its MLMD (optional seed geometries only).
   - Citation of the accepted ZnCl2:urea:H2O MLMD paper, when out.
-- Last sync — neumann: 2026-11-30, project-start commit on top of `24e4016`
+- Last sync — neumann: 2026-12-01, end-of-session commit on top of `01d5590`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->
