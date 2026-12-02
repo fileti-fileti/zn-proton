@@ -15,6 +15,13 @@ Atom indices are 0-based (as in the Q0a outputs); the CP2K input gets them 1-bas
   submits them with Slurm dependencies).
 --test-steps N: write only <out>/test-w<δ0>/ with N steps, for the window given by
   --test-window, to check the input and measure the time per step.
+--host amd: the windows run on the old AMD nodes n09/n10 (batch partition) in the owner's
+  layout there, 64 ranks on the physical cores. CP2K stops itself at WALLTIME and the job
+  restarts it from UMB-1.restart (EXT_RESTART) until the last step, moving each stopped
+  part's outputs to part<N>/. A window's trajectory is part1/, part2/, ... and then the
+  files left in the window dir; a step written twice keeps its later copy.
+--walltime S: WALLTIME of each part with --host amd (default 36000 s; smaller only to test
+  the restart).
 The CP2K module and partition come from configs/machines/<machine>.yaml.
 """
 import argparse
@@ -37,11 +44,16 @@ GRID = [round(-0.7 + 0.1 * i, 2) for i in range(17)]          # δ0, Å
 KINDS = {"C": "q4", "O": "q6", "N": "q5", "H": "q1", "Zn": "q12", "Cl": "q7"}
 NTASKS, PARTITION, NODE = 112, "EPYC_9734", "n12"              # owner, 2026-12-01
 STEPS = 1500                                                   # owner, 2026-12-01
+# --host amd (owner, 2026-12-02): n09/n10 only (n01-n08 do not run CP2K; n11 not
+# benchmarked); 64 ranks on cores 0-63 (job 4489: 30.1 s/step); parts of 10 h, as in the
+# owner's ~/Eudes-Jordan/aimd_xgnt.sh (WALL=36000 on n09/n10).
+AMD_PARTITION, AMD_EXCLUDE, AMD_RANKS, AMD_WALL, AMD_MAXPARTS = \
+    "batch", "n[01-08],n11", 64, 36000, 6
 
 INPUT = """&GLOBAL
   PROJECT UMB
   RUN_TYPE MD
-  PRINT_LEVEL LOW
+{walltime}  PRINT_LEVEL LOW
   SEED {seed}
 &END GLOBAL
 
@@ -171,11 +183,60 @@ SUBMIT = """#!/bin/bash
 #SBATCH --error=slurm-%j.err
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
-echo "$(date "+%F %T") job $SLURM_JOB_ID repo {repo} commit $(git -C {repo} rev-parse HEAD 2>/dev/null || echo unknown)" >> commit_at_start.txt
+echo "$(date "+%F %T") job $SLURM_JOB_ID on $(hostname), generated at commit {head}" >> commit_at_start.txt
 module purge
 module load {module}
 export OMP_NUM_THREADS=${{SLURM_CPUS_PER_TASK:-1}}
 {chain}mpirun --mca opal_set_max_sys_limits 1 --mca btl ^openib cp2k.psmp -i UMB.inp -o UMB.out
+"""
+
+SUBMIT_AMD = """#!/bin/bash
+#SBATCH --job-name={name}
+#SBATCH --partition={partition}
+#SBATCH --nodes=1
+#SBATCH --exclude={exclude}
+#SBATCH --exclusive
+#SBATCH --ntasks=128
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=0
+#SBATCH --time={time}
+#SBATCH --output=slurm-%j.out
+#SBATCH --error=slurm-%j.err
+set -euo pipefail
+shopt -s nullglob
+cd "$SLURM_SUBMIT_DIR"
+echo "$(date "+%F %T") job $SLURM_JOB_ID on $(hostname), generated at commit {head}" >> commit_at_start.txt
+module purge
+module load {module}
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 STACKSIZE=1G LIBXSMM_DEFAULT_QUANTIZATION=1
+nc=$(( $(nproc --all) / 2 ))
+sib=$(cat /sys/devices/system/cpu/cpu0/topology/thread_siblings_list)
+[[ $sib == "0,$nc" ]] && (( nc >= {ranks} )) || {{ echo "cpu0 siblings $sib, $nc cores: check the pinning"; exit 1; }}
+{chain}laststep() {{ {{ cat part*/UMB-1.ener UMB-1.ener 2>/dev/null || true; }} | awk '!/^#/ && $1 > s {{s = $1}} END {{print s + 0}}'; }}
+parts=(part*)
+part=${{#parts[@]}}
+while (( $(laststep) < {steps} )); do
+    before=$(laststep)
+    inp=UMB.inp
+    if [[ -f UMB-1.restart ]]; then
+        part=$((part + 1))
+        (( part <= {maxparts} )) || {{ echo "more than {maxparts} parts"; exit 1; }}
+        mkdir part$part
+        for f in UMB.out UMB-1.ener UMB-pos-1.xyz UMB-vel-1.xyz UMB-frc-1.xyz; do
+            if [[ -f $f ]]; then mv $f part$part/; fi
+        done
+        cp UMB-1.restart part$part/
+        sed 's/SCF_GUESS ATOMIC/SCF_GUESS RESTART/' UMB.inp > UMB-part.inp
+        printf '&EXT_RESTART\\n  RESTART_FILE_NAME part%d/UMB-1.restart\\n&END EXT_RESTART\\n' $part >> UMB-part.inp
+        inp=UMB-part.inp
+    fi
+    echo "$(date "+%F %T") from step $before with $inp" >> commit_at_start.txt
+    rc=0
+    taskset -c 0-{lastcore} mpirun -np {ranks} --bind-to none --mca opal_set_max_sys_limits 1 \\
+        --mca btl ^openib cp2k.psmp -i $inp -o UMB.out || rc=$?
+    echo "$(date "+%F %T") cp2k exit $rc, last step $(laststep)" >> commit_at_start.txt
+    (( $(laststep) > before )) || {{ echo "no progress from step $before"; exit 1; }}
+done
 """
 
 CHAIN = """if [[ ! -f COORD.xyz ]]; then
@@ -214,6 +275,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--test-steps", type=int, default=0)
     ap.add_argument("--test-window", type=float, default=0.0)
+    ap.add_argument("--host", choices=["n12", "amd"], default="n12")
+    ap.add_argument("--walltime", type=int, default=AMD_WALL, help="s per part (--host amd)")
     args = ap.parse_args(argv)
 
     head = subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"], text=True).strip()
@@ -222,8 +285,10 @@ def main(argv=None):
     machine = machine_config.detect()
     cfg = machine_config.load(machine)
     module = cfg["modules"]["cp2k"]
-    if PARTITION not in cfg["partitions"]:
-        sys.exit("partition %s not in configs/machines/%s.yaml" % (PARTITION, machine))
+    partition = AMD_PARTITION if args.host == "amd" else PARTITION
+    if partition not in cfg["partitions"]:
+        sys.exit("partition %s not in configs/machines/%s.yaml" % (partition, machine))
+    walltime = "  WALLTIME %d\n" % args.walltime if args.host == "amd" else ""
 
     setdir = os.path.abspath(os.path.expanduser(args.set))
     L = q.read_cell(os.path.join(setdir, "PRODUCTION.out"))
@@ -257,10 +322,11 @@ def main(argv=None):
         seed = CHANNEL_SEED[args.channel] + (99 if args.test_steps else GRID.index(d0))
         with open(os.path.join(wdir, "UMB.inp"), "w") as fh:
             fh.write(INPUT.format(seed=seed, L=L, d=d + 1, h=h + 1, a=a + 1, d0=d0,
-                                  steps=args.test_steps or STEPS, kinds=kinds))
+                                  steps=args.test_steps or STEPS, kinds=kinds,
+                                  walltime=walltime))
         meta = {"channel": args.channel, "delta0": d0, "seed": seed, "set": setdir,
                 "donor": d, "H": h, "acceptor": a, "acceptor_element": sym[a],
-                "commit": head, "argv": sys.argv, "machine": machine,
+                "commit": head, "argv": sys.argv, "machine": machine, "host": args.host,
                 "date": datetime.datetime.now().isoformat(timespec="seconds")}
         chain = ""
         if d0 in start:
@@ -271,18 +337,29 @@ def main(argv=None):
         else:
             meta.update(start_from=tag(neighbour[d0]))
             chain = CHAIN.format(nb=tag(neighbour[d0]), natoms=len(sym))
+        jobname = "%s%s" % (args.channel, name)
+        time = "03:00:00" if args.test_steps else "7-00:00:00"
+        if args.host == "amd":
+            script = SUBMIT_AMD.format(name=jobname, partition=partition, exclude=AMD_EXCLUDE,
+                                       time=time, head=head, module=module, chain=chain,
+                                       ranks=AMD_RANKS, lastcore=AMD_RANKS - 1,
+                                       steps=args.test_steps or STEPS, maxparts=AMD_MAXPARTS)
+        else:
+            script = SUBMIT.format(name=jobname, partition=partition, node=NODE, ntasks=NTASKS,
+                                   head=head, module=module, time=time, chain=chain)
         with open(os.path.join(wdir, "submit.sh"), "w") as fh:
-            fh.write(SUBMIT.format(name="%s%s" % (args.channel, name), partition=PARTITION,
-                                   node=NODE, ntasks=NTASKS, repo=REPO, module=module,
-                                   time="03:00:00" if args.test_steps else "7-00:00:00",
-                                   chain=chain))
+            fh.write(script)
         with open(os.path.join(wdir, "window.json"), "w") as fh:
             json.dump(meta, fh, indent=1)
         made.append(meta)
 
     if not args.test_steps:
         # submission order and dependencies (run only after the owner's ok)
-        lines = ["#!/bin/bash", "set -euo pipefail", 'cd "$(dirname "$0")"', "declare -A J"]
+        lines = ["#!/bin/bash", "set -euo pipefail", 'cd "$(dirname "$0")"', "declare -A J",
+                 '[[ -z "$(git -C %s status --porcelain)" ]] || '
+                 '{ echo "refusing: the repo tree is not clean"; exit 1; }' % REPO,
+                 'echo "# $(date "+%%F %%T") submitted from commit $(git -C %s rev-parse HEAD)"'
+                 % REPO]
         order = sorted(start) + [g for g in GRID if g in neighbour and g > max(start)] \
             + [g for g in reversed(GRID) if g in neighbour and g < min(start)]
         for d0 in order:

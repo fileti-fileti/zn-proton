@@ -149,6 +149,12 @@ Jobs ask first.
 - Run dirs: `runs/umbrella/v2/<E1|E2|E3>/w<δ0>/` (v1, 1000 steps, never submitted), made by
   `src/umbrella/make_windows.py`;
   commit recorded, clean tree.
+- **E1 on n09/n10 (v3; owner, 2026-12-02).** `make_windows.py --host amd`: 64 MPI x 1 on
+  the physical cores 0-63 (owner's n09/n10 layout; job 4489: 30.1 s/step vs 24.0 on n12),
+  one window per node, CP2K in parts of at most 10 h (WALLTIME 36000) restarted with
+  EXT_RESTART. Inputs identical to v2 apart from WALLTIME (checked by diff). Run dirs
+  `runs/umbrella/v3/E1/`; trajectory = part1/, part2/, ..., then the window dir; a step
+  written twice keeps its later copy. Replaces the unstarted v2 E1 jobs 4471-4487.
 
 ## Part D. Are E2 and E3 minor relative to E1? (rule fixed 2026-12-01)
 Owner's ok, 2026-12-01 ("4. Ok"). Uses the Part C windows; at PBE-D3, composition 16:49:17.
