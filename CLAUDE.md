@@ -142,16 +142,18 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-01 — neumann
-- State: phase 0 on neumann (`docs/phase0-event-audit.md`): rules A, B, D fixed; ID-1
-  final, ID-2 and ID-3 pending; result `phase0-q0a-audit`. Part C: 51 umbrella windows
-  queued on n12 (E2 4437 running; E3, E1 pending); n10 benchmark 4489 running. Not on SDumont.
+- Updated: 2026-12-02 — neumann
+- State: phase 0 on neumann (`docs/phase0-event-audit.md`): ID-1 final, ID-2 and ID-3
+  pending; results `phase0-q0a-audit`, `umbrella-timing`. Part C running: E2 v2 chain on
+  n12 (2 of 17 done); E3 v3 chain and E1 v3 on n09-n11 in 10 h parts
+  (`runs/umbrella/v3/submitted.log`). Not on SDumont.
 - Now (neumann):
-  - Read 4489 (s/step per layout vs 24.0 on n12); if worth it, E1 v3 windows in 10 h
-    parts on n09/n10 (diff first; cancel 4471-4487 and resubmit: ask); register timings.
-  - Part C checks per window as they end (δ(t), T, histogram overlap); watch afterok chains.
-  - Job scripts write "commit unknown" (git fails on n12): record the commit at submit.
+  - Part C checks per window as it ends (δ(t), T, overlap, parts continuous); watch the
+    afterok chains of E2 and E3.
+  - First real restart of the AMD windows (part 1 ends ~10 h after start): check it.
+  - n11 s/step from 4513; if much slower than n09/n10, propose keeping E3 off n11.
 - Later:
+  - E2 down-chain (4450-4453) to the AMD nodes once E1 is done (proposal).
   - Part D (ΔG of E2, E3 vs E1, MBAR) after the 51 windows; claim ID-3.
   - Part B: cluster benchmark on 9 E1 frames after the E1 windows; claim ID-2; ADR on the
     label level after it.
@@ -162,6 +164,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 - Waiting on owner:
   - Paths of the published MACE model and its MLMD (optional seed geometries only).
   - Citation of the accepted ZnCl2:urea:H2O MLMD paper, when out.
-- Last sync — neumann: 2026-12-01, end-of-session commit on top of `01d5590`
+- Last sync — neumann: 2026-12-02, end-of-session commit on top of `3326578`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

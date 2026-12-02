@@ -15,6 +15,51 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-02 — neumann — E1 and E3 windows moved to n09-n11 (CP2K in 10 h parts)
+- Goal: use the idle AMD nodes for the Part C umbrella windows, E1 first (Part B needs it).
+- Done:
+  - Part C checks on E2 w-0.30 (4437) and w-0.20 (4438), both COMPLETED 0:0 (Results).
+  - `make_windows.py --host amd`: n09-n11, one rank per physical core, CP2K in parts of
+    at most 10 h restarted with EXT_RESTART; commit recorded at generation, which ends the
+    "commit unknown" of the job scripts (`51d4041`; fixes `f336d99`, `56c7554`,
+    `bda531f`, `3326578`; n11 joins `1b443f5`).
+  - Restart tests on n09 (40 steps, WALLTIME 600): 4491 FAILED, 4493 overshoot, 4494
+    COMPLETED with steps 0-40 in 3 parts, no gap, no duplicate (Problems).
+  - Cancelled the unstarted v2 jobs E3 4454-4470 and E1 4471-4487.
+  - v3 generated at `bda531f`: inputs = v2 + WALLTIME 36000 + restart dump every MD step
+    (diff), `cp2k.psmp --check` 34/34. Submitted (`runs/umbrella/v3/submitted.log`): E3
+    4495-4511 (afterok chain, first), E1 4512-4528. Pending jobs then set to NumTasks =
+    NumCPUs = 96 (`scontrol update`; 4495 and 4512 were running with 128). Running at
+    session end: 4495 n09, 4512 n10, 4513 n11 (48 ranks), E2 4439 n12.
+  - Registered `results/umbrella-timing/` (jobs 4436, 4489). Ledger: +24 ended jobs and
+    the 16 never-started cancelled E3 v2 jobs (cost 0).
+- Results:
+  - Time per step, steps 2-20 (`results/umbrella-timing/`): n12 112 ranks 24.0 s; n10
+    64 ranks 30.1 s; two windows of 32 ranks at once on n10 54.3 and 54.7 s.
+  - Restart fidelity (4494 vs 4489 A-64, same input, seed and layout): steps 0-12
+    identical; steps 13-20 |ΔEpot| ≤ 3.5e-6 Ha. Same input on n09 and n10 gave identical
+    energies (4491 vs A-64, steps 0-12).
+  - Part C checks after 250 fs: E2 w-0.30 δ -0.336 ± 0.078 Å, T 299.0 K; w-0.20 δ -0.260
+    ± 0.051 Å, T 298.9 K; their δ ranges overlap.
+- Decisions (owner's ok, 2026-12-02): AMD layout one window per node, one rank per
+  physical core, 10 h parts ("sim"); n11 in the pool and E3 moved to the AMD nodes,
+  submitted before E1 for FIFO priority ("ok"); each fix and test job ("ok", "ok pra
+  tudo"); wait for the test before submitting ("espera o resultado"). Recorded in
+  `docs/phase0-event-audit.md`, Part C.
+- Problems:
+  - 4491: CP2K writes no restart file at a WALLTIME stop (dump every 100 steps), so the
+    script restarted from step 0 and overwrote part 1; the no-progress guard stopped it.
+    Fixed: restart dump every step on amd; never restart from step 0 over outputs.
+  - 4493: after EXT_RESTART, CP2K counts STEPS from the restart step (ran to 46 with
+    STEPS 40). Fixed: each part asks for the remaining steps.
+  - `--exclude=n[01-08]` names n07, which does not exist ("Invalid node name specified").
+  - `--ntasks=128` kept the jobs off n11 (96 CPUs); `scontrol update` needed NumTasks and
+    NumCPUs both.
+  - `rm` is interactive on neumann (a background command hung): use `/bin/rm`.
+- Next: Part C checks per window as they end; first real restart of the AMD windows
+  (part 1 ends about 10 h after 07:20); n11 s/step from 4513; E2 down-chain (4450-4453)
+  to the AMD nodes once E1 is done (proposal).
+
 ## 2026-12-01 — neumann — Phase 0 redefined; Q0a final; umbrella windows submitted
 - Goal: fix the phase-0 reading rules, run Q0a, start the umbrella seeds (Part C). The
   morning part closed without /end-session; this entry covers the whole day.

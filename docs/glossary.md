@@ -23,6 +23,8 @@ One line per term.
   Zn-OH (-1 HCl: Zn(OH)Cl in place of ZnCl2 + H2O), or both defects as an ion pair.
 - **Olation**: two Zn-OH groups bridging into Zn-OH-Zn; a step toward zinc hydroxide
   chlorides such as simonkolleite.
+- **Part (of an AMD window)**: one CP2K run of at most 10 h (WALLTIME) inside an umbrella
+  window job on n09-n11; its outputs move to part<N>/ and the next part restarts it.
 - **Phase 0**: the first stage of this project (owner, 2026-12-01): audit of the legacy
   AIMD for proton transfers, and cluster benchmark of the label level. Until 2026-12-01 it
   meant testing the transfer seen in the published model's MLMD.

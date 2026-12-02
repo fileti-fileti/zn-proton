@@ -1,0 +1,68 @@
+{
+  "name": "umbrella-timing",
+  "registered_at": "2026-12-02T10:23:51+00:00",
+  "machine": "neumann",
+  "hostname": "headnode.cluster.neumann.unifesp.br",
+  "repo_commit": "332657821d93e1da8e4116483d2927906af6172d",
+  "source_dir": "/home/eudes/zn-proton-store/runs/umbrella",
+  "patterns": [
+    "test/test-w+0.00/UMB-1.ener",
+    "test/test-w+0.00/commit_at_start.txt",
+    "bench-amd/A-64/UMB-1.ener",
+    "bench-amd/B-32a/UMB-1.ener",
+    "bench-amd/B-32b/UMB-1.ener",
+    "bench-amd/slurm-4489.out",
+    "bench-amd/submitted.log"
+  ],
+  "files": [
+    {
+      "path": "bench-amd/A-64/UMB-1.ener",
+      "source": "/home/eudes/zn-proton-store/runs/umbrella/bench-amd/A-64/UMB-1.ener",
+      "sha256": "4a99639db477d0c9f3b71700a2d8b8939745b609f1acd1047b79493065b649b6",
+      "bytes": 2882,
+      "source_mtime": "2026-12-01T20:16:48+00:00"
+    },
+    {
+      "path": "bench-amd/B-32a/UMB-1.ener",
+      "source": "/home/eudes/zn-proton-store/runs/umbrella/bench-amd/B-32a/UMB-1.ener",
+      "sha256": "a48ed810341fde85c85dcdd12f8d9a627990f86dc65db13fb83aba42947a4859",
+      "bytes": 2882,
+      "source_mtime": "2026-12-01T20:40:57+00:00"
+    },
+    {
+      "path": "bench-amd/B-32b/UMB-1.ener",
+      "source": "/home/eudes/zn-proton-store/runs/umbrella/bench-amd/B-32b/UMB-1.ener",
+      "sha256": "f8d47e149a55cc1caba94735cd055d92603461dbc7bc47fae6a946e7efce85f8",
+      "bytes": 2882,
+      "source_mtime": "2026-12-01T20:41:10+00:00"
+    },
+    {
+      "path": "bench-amd/slurm-4489.out",
+      "source": "/home/eudes/zn-proton-store/runs/umbrella/bench-amd/slurm-4489.out",
+      "sha256": "b3087b2211ad099268bbc832fd6e12f33756109debd0a24feedfab1002ec4564",
+      "bytes": 437,
+      "source_mtime": "2026-12-01T20:41:11+00:00"
+    },
+    {
+      "path": "bench-amd/submitted.log",
+      "source": "/home/eudes/zn-proton-store/runs/umbrella/bench-amd/submitted.log",
+      "sha256": "1ad2851586b6d8fb718c19acff76e334b10687d8c3afff1748f277d92452125b",
+      "bytes": 171,
+      "source_mtime": "2026-12-01T20:03:16+00:00"
+    },
+    {
+      "path": "test/test-w+0.00/UMB-1.ener",
+      "source": "/home/eudes/zn-proton-store/runs/umbrella/test/test-w+0.00/UMB-1.ener",
+      "sha256": "47457bb24a6f721743bc3d86142a1c01b4b34dd0c6ac39fa7cd91ea111694bb2",
+      "bytes": 2882,
+      "source_mtime": "2026-12-01T12:08:12+00:00"
+    },
+    {
+      "path": "test/test-w+0.00/commit_at_start.txt",
+      "source": "/home/eudes/zn-proton-store/runs/umbrella/test/test-w+0.00/commit_at_start.txt",
+      "sha256": "e80e0d58597729654d371184fca1c6f3a3150030422901f19ab807e13d5d6605",
+      "bytes": 71,
+      "source_mtime": "2026-12-01T11:57:01+00:00"
+    }
+  ]
+}
