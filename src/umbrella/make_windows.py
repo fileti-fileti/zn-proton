@@ -48,7 +48,7 @@ STEPS = 1500                                                   # owner, 2026-12-
 # benchmarked); 64 ranks on cores 0-63 (job 4489: 30.1 s/step); parts of 10 h, as in the
 # owner's ~/Eudes-Jordan/aimd_xgnt.sh (WALL=36000 on n09/n10).
 AMD_PARTITION, AMD_EXCLUDE, AMD_RANKS, AMD_WALL, AMD_MAXPARTS = \
-    "batch", "n[01-08],n11", 64, 36000, 6
+    "batch", "n[01-06],n08,n11", 64, 36000, 6
 
 INPUT = """&GLOBAL
   PROJECT UMB
