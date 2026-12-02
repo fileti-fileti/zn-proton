@@ -15,8 +15,8 @@ Atom indices are 0-based (as in the Q0a outputs); the CP2K input gets them 1-bas
   submits them with Slurm dependencies).
 --test-steps N: write only <out>/test-w<δ0>/ with N steps, for the window given by
   --test-window, to check the input and measure the time per step.
---host amd: the windows run on the old AMD nodes n09/n10 (batch partition) in the owner's
-  layout there, 64 ranks on the physical cores. CP2K stops itself at WALLTIME and the job
+--host amd: the windows run on the old AMD nodes n09-n11 (batch partition) in the owner's
+  layout there, one rank per physical core. CP2K stops itself at WALLTIME and the job
   restarts it from UMB-1.restart (EXT_RESTART) until the last step, moving each stopped
   part's outputs to part<N>/. A window's trajectory is part1/, part2/, ... and then the
   files left in the window dir; a step written twice keeps its later copy.
@@ -44,11 +44,10 @@ GRID = [round(-0.7 + 0.1 * i, 2) for i in range(17)]          # δ0, Å
 KINDS = {"C": "q4", "O": "q6", "N": "q5", "H": "q1", "Zn": "q12", "Cl": "q7"}
 NTASKS, PARTITION, NODE = 112, "EPYC_9734", "n12"              # owner, 2026-12-01
 STEPS = 1500                                                   # owner, 2026-12-01
-# --host amd (owner, 2026-12-02): n09/n10 only (n01-n08 do not run CP2K; n11 not
-# benchmarked); 64 ranks on cores 0-63 (job 4489: 30.1 s/step); parts of 10 h, as in the
-# owner's ~/Eudes-Jordan/aimd_xgnt.sh (WALL=36000 on n09/n10).
-AMD_PARTITION, AMD_EXCLUDE, AMD_RANKS, AMD_WALL, AMD_MAXPARTS = \
-    "batch", "n[01-06],n08,n11", 64, 36000, 6
+# --host amd (owner, 2026-12-02): n09, n10, n11 (n01-n08 do not run CP2K); one rank per
+# physical core, read on the node (64 on n09/n10, job 4489: 30.1 s/step; 48 on n11, as the
+# owner's job 4358); parts of 10 h, as in ~/Eudes-Jordan/aimd_xgnt.sh (WALL=36000).
+AMD_PARTITION, AMD_EXCLUDE, AMD_WALL, AMD_MAXPARTS = "batch", "n[01-06],n08", 36000, 6
 
 INPUT = """&GLOBAL
   PROJECT UMB
@@ -211,7 +210,7 @@ module load {module}
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 STACKSIZE=1G LIBXSMM_DEFAULT_QUANTIZATION=1
 nc=$(( $(nproc --all) / 2 ))
 sib=$(cat /sys/devices/system/cpu/cpu0/topology/thread_siblings_list)
-[[ $sib == "0,$nc" ]] && (( nc >= {ranks} )) || {{ echo "cpu0 siblings $sib, $nc cores: check the pinning"; exit 1; }}
+[[ $sib == "0,$nc" ]] || {{ echo "cpu0 siblings $sib, $nc cores: check the pinning"; exit 1; }}
 {chain}laststep() {{ {{ cat part*/UMB-1.ener UMB-1.ener 2>/dev/null || true; }} | awk '!/^#/ && $1 > s {{s = $1}} END {{print s + 0}}'; }}
 parts=(part*)
 part=${{#parts[@]}}
@@ -230,9 +229,9 @@ while (( $(laststep) < {steps} )); do
         printf '&EXT_RESTART\\n  RESTART_FILE_NAME part%d/UMB-1.restart\\n&END EXT_RESTART\\n' $part >> UMB-part.inp
         inp=UMB-part.inp
     fi
-    echo "$(date "+%F %T") from step $before with $inp" >> commit_at_start.txt
+    echo "$(date "+%F %T") from step $before with $inp, $nc ranks" >> commit_at_start.txt
     rc=0
-    taskset -c 0-{lastcore} mpirun -np {ranks} --bind-to none --mca opal_set_max_sys_limits 1 \\
+    taskset -c 0-$((nc - 1)) mpirun -np $nc --bind-to none --mca opal_set_max_sys_limits 1 \\
         --mca btl ^openib cp2k.psmp -i $inp -o UMB.out || rc=$?
     echo "$(date "+%F %T") cp2k exit $rc, last step $(laststep)" >> commit_at_start.txt
     (( $(laststep) > before )) || {{ echo "no progress from step $before"; exit 1; }}
@@ -342,7 +341,6 @@ def main(argv=None):
         if args.host == "amd":
             script = SUBMIT_AMD.format(name=jobname, partition=partition, exclude=AMD_EXCLUDE,
                                        time=time, head=head, module=module, chain=chain,
-                                       ranks=AMD_RANKS, lastcore=AMD_RANKS - 1,
                                        steps=args.test_steps or STEPS, maxparts=AMD_MAXPARTS)
         else:
             script = SUBMIT.format(name=jobname, partition=partition, node=NODE, ntasks=NTASKS,
