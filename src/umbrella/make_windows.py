@@ -49,6 +49,8 @@ STEPS = 1500                                                   # owner, 2026-12-
 # physical core, read on the node (64 on n09/n10, job 4489: 30.1 s/step; 48 on n11, as the
 # owner's job 4358); parts of 10 h, as in ~/Eudes-Jordan/aimd_xgnt.sh (WALL=36000).
 AMD_PARTITION, AMD_EXCLUDE, AMD_WALL, AMD_MAXPARTS = "batch", "n[01-06],n08", 36000, 6
+# SUBMIT_AMD asks --ntasks=96: the smallest node of the pool (n11, 96 CPUs; 128 kept the
+# jobs off n11); --exclusive gives the whole node and mpirun uses one rank per core.
 
 INPUT = """&GLOBAL
   PROJECT UMB
@@ -196,7 +198,7 @@ SUBMIT_AMD = """#!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --exclude={exclude}
 #SBATCH --exclusive
-#SBATCH --ntasks=128
+#SBATCH --ntasks=96
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=0
 #SBATCH --time={time}
