@@ -159,6 +159,8 @@ Jobs ask first.
   trajectory = part1/, part2/, ..., then the window dir; a step written twice keeps its
   later copy. Replaces the unstarted v2 jobs E3 4454-4470 and E1 4471-4487; E3 is
   submitted first (FIFO priority: its chain is the critical path). E2 stays on n12 (v2).
+  On restart CP2K counts STEPS from the restart step (test job 4493), so each part asks
+  for the remaining steps only.
 
 ## Part D. Are E2 and E3 minor relative to E1? (rule fixed 2026-12-01)
 Owner's ok, 2026-12-01 ("4. Ok"). Uses the Part C windows; at PBE-D3, composition 16:49:17.

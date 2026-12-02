@@ -226,7 +226,9 @@ while (( $(laststep) < {steps} )); do
             if [[ -f $f ]]; then mv $f part$part/; fi
         done
         cp UMB-1.restart part$part/
-        sed 's/SCF_GUESS ATOMIC/SCF_GUESS RESTART/' UMB.inp > UMB-part.inp
+        # on restart CP2K counts STEPS from the restart step (test job 4493): ask for the rest
+        sed -e 's/SCF_GUESS ATOMIC/SCF_GUESS RESTART/' \\
+            -e "s/^\\( *STEPS\\) .*/\\1 $(( {steps} - before ))/" UMB.inp > UMB-part.inp
         printf '&EXT_RESTART\\n  RESTART_FILE_NAME part%d/UMB-1.restart\\n&END EXT_RESTART\\n' $part >> UMB-part.inp
         inp=UMB-part.inp
     elif (( part > 0 )) || [[ -f UMB-1.ener ]]; then
