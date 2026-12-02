@@ -17,7 +17,8 @@ Atom indices are 0-based (as in the Q0a outputs); the CP2K input gets them 1-bas
   --test-window, to check the input and measure the time per step.
 --host amd: the windows run on the old AMD nodes n09-n11 (batch partition) in the owner's
   layout there, one rank per physical core. CP2K stops itself at WALLTIME and the job
-  restarts it from UMB-1.restart (EXT_RESTART) until the last step, moving each stopped
+  restarts it from UMB-1.restart (EXT_RESTART; dumped every MD step, as CP2K writes none
+  at a WALLTIME stop: test job 4491) until the last step, moving each stopped
   part's outputs to part<N>/. A window's trajectory is part1/, part2/, ... and then the
   files left in the window dir; a step written twice keeps its later copy.
 --walltime S: WALLTIME of each part with --host amd (default 36000 s; smaller only to test
@@ -158,7 +159,7 @@ INPUT = """&GLOBAL
     &RESTART
       BACKUP_COPIES 3
       &EACH
-        MD 100
+        MD {restart_each}
       &END EACH
     &END RESTART
   &END PRINT
@@ -228,6 +229,8 @@ while (( $(laststep) < {steps} )); do
         sed 's/SCF_GUESS ATOMIC/SCF_GUESS RESTART/' UMB.inp > UMB-part.inp
         printf '&EXT_RESTART\\n  RESTART_FILE_NAME part%d/UMB-1.restart\\n&END EXT_RESTART\\n' $part >> UMB-part.inp
         inp=UMB-part.inp
+    elif (( part > 0 )) || [[ -f UMB-1.ener ]]; then
+        echo "outputs present but no UMB-1.restart: not starting again from step 0"; exit 1
     fi
     echo "$(date "+%F %T") from step $before with $inp, $nc ranks" >> commit_at_start.txt
     rc=0
@@ -288,6 +291,8 @@ def main(argv=None):
     if partition not in cfg["partitions"]:
         sys.exit("partition %s not in configs/machines/%s.yaml" % (partition, machine))
     walltime = "  WALLTIME %d\n" % args.walltime if args.host == "amd" else ""
+    # CP2K writes no restart file at a WALLTIME stop (test job 4491): dump every step on amd
+    restart_each = 1 if args.host == "amd" else 100
 
     setdir = os.path.abspath(os.path.expanduser(args.set))
     L = q.read_cell(os.path.join(setdir, "PRODUCTION.out"))
@@ -322,7 +327,7 @@ def main(argv=None):
         with open(os.path.join(wdir, "UMB.inp"), "w") as fh:
             fh.write(INPUT.format(seed=seed, L=L, d=d + 1, h=h + 1, a=a + 1, d0=d0,
                                   steps=args.test_steps or STEPS, kinds=kinds,
-                                  walltime=walltime))
+                                  walltime=walltime, restart_each=restart_each))
         meta = {"channel": args.channel, "delta0": d0, "seed": seed, "set": setdir,
                 "donor": d, "H": h, "acceptor": a, "acceptor_element": sym[a],
                 "commit": head, "argv": sys.argv, "machine": machine, "host": args.host,

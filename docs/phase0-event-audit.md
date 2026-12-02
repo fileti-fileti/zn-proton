@@ -153,7 +153,9 @@ Jobs ask first.
   rank per physical core, 1 thread (64 on n09/n10, owner's layout there, job 4489:
   30.1 s/step vs 24.0 on n12; 48 on n11, as the owner's job 4358), one window per node,
   CP2K in parts of at most 10 h (WALLTIME 36000) restarted with EXT_RESTART. Inputs
-  identical to v2 apart from WALLTIME (checked by diff). Run dirs `runs/umbrella/v3/<E1|E3>/`;
+  identical to v2 apart from WALLTIME and a restart dump every MD step (output only; CP2K
+  writes none at a WALLTIME stop, test job 4491), checked by diff. Run dirs
+  `runs/umbrella/v3/<E1|E3>/`;
   trajectory = part1/, part2/, ..., then the window dir; a step written twice keeps its
   later copy. Replaces the unstarted v2 jobs E3 4454-4470 and E1 4471-4487; E3 is
   submitted first (FIFO priority: its chain is the critical path). E2 stays on n12 (v2).
