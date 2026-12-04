@@ -142,18 +142,18 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-02 — neumann
+- Updated: 2026-12-04 — neumann
 - State: phase 0 on neumann (`docs/phase0-event-audit.md`): ID-1 final, ID-2 and ID-3
-  pending; results `phase0-q0a-audit`, `umbrella-timing`. Part C running: E2 v2 chain on
-  n12 (2 of 17 done); E3 v3 chain and E1 v3 on n09-n11 in 10 h parts
-  (`runs/umbrella/v3/submitted.log`). Not on SDumont.
+  pending; results `phase0-q0a-audit`, `umbrella-timing`. Part C: E1 5/17, E2 7/17, E3
+  0/17 windows complete. After the NODE_FAIL of 2026-12-02 the stopped windows and the E2
+  and E3 chains run on n12 (`submit_n12.sh`, 4546-4577); E1 w+0.00 to w+0.70 on n09-n11
+  (4519-4526). Not on SDumont.
 - Now (neumann):
-  - Part C checks per window as it ends (δ(t), T, overlap, parts continuous); watch the
-    afterok chains of E2 and E3.
-  - First real restart of the AMD windows (part 1 ends ~10 h after start): check it.
-  - n11 s/step from 4513; if much slower than n09/n10, propose keeping E3 off n11.
+  - Part C checks (δ(t), T, overlap, parts continuous) on the 12 complete windows, then
+    on each window as it ends.
+  - Watch the n12 afterok chains (E2 4550-4559, E3 4560-4575): a failed window stalls its
+    chain; resume it with its `submit_n12.sh`.
 - Later:
-  - E2 down-chain (4450-4453) to the AMD nodes once E1 is done (proposal).
   - Part D (ΔG of E2, E3 vs E1, MBAR) after the 51 windows; claim ID-3.
   - Part B: cluster benchmark on 9 E1 frames after the E1 windows; claim ID-2; ADR on the
     label level after it.
@@ -164,6 +164,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 - Waiting on owner:
   - Paths of the published MACE model and its MLMD (optional seed geometries only).
   - Citation of the accepted ZnCl2:urea:H2O MLMD paper, when out.
-- Last sync — neumann: 2026-12-02, end-of-session commit on top of `3326578`
+- Last sync — neumann: 2026-12-04, end-of-session commit on top of `48635f6`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

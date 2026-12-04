@@ -15,6 +15,48 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-04 — neumann — Windows stopped by a NODE_FAIL moved to n12
+- Goal: check the Part C windows; move the stopped ones to the idle n12 (owner's request).
+- Done:
+  - Part C status: E1 5/17 complete (w-0.50 to w-0.10, 4514-4518), E2 7/17 (w-0.70 to
+    w-0.20; 4450-4453 ran on n12, so the Later "E2 down-chain to AMD" is void), E3 0/17.
+    Every complete window has steps 0-1500, no gap, no duplicate.
+  - First real restart of the AMD windows: 4514-4518 each ran in 2 parts, steps continuous
+    (4514: part 1 stopped at step 1171 after 10 h).
+  - `src/umbrella/to_n12.py` (`48635f6`): `submit_n12.sh` = n12 layout (112 MPI) + v3
+    parts loop, restart step from STEP_START_VAL. Checked with a fake CP2K on copies of the
+    real windows (resume, WALLTIME stops, chain, rerun of a finished window, no progress,
+    outputs without restart) and `cp2k.psmp --check` of the E2 part input.
+  - `submit_n12.sh` in 32 windows; cancelled 4440-4449 and 4496-4511 (afterok on failed
+    jobs) and 4527, 4528 (moved); submitted 4546-4577 on n12
+    (`runs/umbrella/submit_n12_2026-12-04.sh`). Running at session end: 4546-4549 n12,
+    4519 n10, 4520 n11, 4521 n09.
+  - Ledger: +15 ended jobs and the 26 never-started cancelled chain jobs (cost 0, added
+    with `--jobs`): 14412.1378 core-hours over 13 jobs, 2304.6355 of them in the 4
+    NODE_FAIL jobs.
+- Results:
+  - Median s/step (steps > 2, complete windows): n11 48 ranks 33.25 s (4517); n09/n10 64
+    ranks 31.61-31.93 s (4514, 4515, 4516, 4518). n11 is not much slower: E3 not kept off.
+  - Mean T after 250 fs of the 12 complete windows: 296.8-303.2 K. δ(t) not computed yet.
+  - Resume on n12: 4546-4549 continue from steps 800, 537, 526, 492; E2 w-0.10 steps
+    801-803 repeat the old Epot within 2e-7 Ha; about 24 s/step with 4 windows on n12.
+- Decisions (owner, 2026-12-04): "Redistribua os calculos parados na n12"; the plan (commit
+  `to_n12.py`, 32 scripts, cancel 28, submit 32, the E2 chain replaced too, E1 4527-4528
+  moved) "ok pra tudo". Recorded in `docs/phase0-event-audit.md`, Part C.
+- Problems:
+  - NODE_FAIL of n09-n12 at 2026-12-02 12:03:36 (the owner's m333 jobs 4425-4427 too):
+    4439, 4495, 4512, 4513 stopped and the afterok chains of E2 and E3 became
+    DependencyNeverSatisfied. Root cause not checked; n12 BootTime 2026-12-02T12:02:37.
+  - v3 scripts cannot run on n12 (AMD pinning check, --exclusive) and v2 scripts have no
+    restart logic: hence `to_n12.py`.
+  - `cost_ledger.py add` (sacct -S) misses jobs that never became eligible (held by a
+    dependency); added with `--jobs`.
+  - Fake-CP2K test: Lmod's `module` is an exported shell function, so a PATH stub needs
+    `env -i`; `module load` inside a pipe is lost (subshell); `rm -rf` is denied by the
+    project settings.
+- Next: Part C checks (δ(t), T, overlap) on the 12 complete windows; watch the n12 chains
+  (a failed window stalls its chain: resume it with `submit_n12.sh`); Part B once E1 ends.
+
 ## 2026-12-02 — neumann — E1 and E3 windows moved to n09-n11 (CP2K in 10 h parts)
 - Goal: use the idle AMD nodes for the Part C umbrella windows, E1 first (Part B needs it).
 - Done:

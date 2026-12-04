@@ -40,3 +40,44 @@ neumann,4467,E3w+0.70,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-02T07:19:16,0
 neumann,4468,E3w+0.80,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-02T07:19:16,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E3/w+0.80,0.0000,core-hours,2026-12-02T10:23:21+00:00
 neumann,4469,E3w+0.90,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-02T07:19:16,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E3/w+0.90,0.0000,core-hours,2026-12-02T10:23:21+00:00
 neumann,4470,E3w-0.70,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-02T07:19:16,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E3/w-0.70,0.0000,core-hours,2026-12-02T10:23:21+00:00
+neumann,4439,E2w-0.10,EPYC_9734,NODE_FAIL,0:0,2026-12-02T06:17:33,2026-12-02T12:03:36,20763,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w-0.10,645.9600,core-hours,2026-12-04T10:14:35+00:00
+neumann,4450,E2w-0.40,EPYC_9734,COMPLETED,0:0,2026-12-02T12:04:02,2026-12-02T21:11:21,32839,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w-0.40,1021.6578,core-hours,2026-12-04T10:14:35+00:00
+neumann,4451,E2w-0.50,EPYC_9734,COMPLETED,0:0,2026-12-02T21:11:21,2026-12-03T06:19:35,32894,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w-0.50,1023.3689,core-hours,2026-12-04T10:14:35+00:00
+neumann,4452,E2w-0.60,EPYC_9734,COMPLETED,0:0,2026-12-03T06:19:35,2026-12-03T16:10:59,35484,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w-0.60,1103.9467,core-hours,2026-12-04T10:14:35+00:00
+neumann,4453,E2w-0.70,EPYC_9734,COMPLETED,0:0,2026-12-03T16:10:59,2026-12-04T01:26:44,33345,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w-0.70,1037.4000,core-hours,2026-12-04T10:14:35+00:00
+neumann,4495,E3w-0.60,batch,NODE_FAIL,0:0,2026-12-02T07:20:25,2026-12-02T12:03:36,16991,128,n09,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w-0.60,604.1244,core-hours,2026-12-04T10:14:35+00:00
+neumann,4512,E1w-0.70,batch,NODE_FAIL,0:0,2026-12-02T07:20:28,2026-12-02T12:03:36,16988,128,n10,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w-0.70,604.0178,core-hours,2026-12-04T10:14:35+00:00
+neumann,4513,E1w-0.60,batch,NODE_FAIL,0:0,2026-12-02T07:22:01,2026-12-02T12:03:36,16895,96,n11,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w-0.60,450.5333,core-hours,2026-12-04T10:14:35+00:00
+neumann,4514,E1w-0.50,batch,COMPLETED,0:0,2026-12-02T12:04:02,2026-12-03T00:53:19,46157,128,n09,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w-0.50,1641.1378,core-hours,2026-12-04T10:14:35+00:00
+neumann,4515,E1w-0.40,batch,COMPLETED,0:0,2026-12-03T00:53:19,2026-12-03T13:49:16,46557,128,n09,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w-0.40,1655.3600,core-hours,2026-12-04T10:14:35+00:00
+neumann,4516,E1w-0.30,batch,COMPLETED,0:0,2026-12-03T06:14:39,2026-12-03T19:12:37,46678,128,n10,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w-0.30,1659.6622,core-hours,2026-12-04T10:14:35+00:00
+neumann,4517,E1w-0.20,batch,COMPLETED,0:0,2026-12-03T06:15:02,2026-12-03T19:45:15,48613,96,n11,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w-0.20,1296.3467,core-hours,2026-12-04T10:14:35+00:00
+neumann,4518,E1w-0.10,batch,COMPLETED,0:0,2026-12-03T13:49:16,2026-12-04T02:51:26,46930,128,n09,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w-0.10,1668.6222,core-hours,2026-12-04T10:14:35+00:00
+neumann,4527,E1w+0.80,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w+0.80,0.0000,core-hours,2026-12-04T10:14:35+00:00
+neumann,4528,E1w+0.90,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E1/w+0.90,0.0000,core-hours,2026-12-04T10:14:35+00:00
+neumann,4440,E2w+0.00,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.00,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4441,E2w+0.10,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.10,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4442,E2w+0.20,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.20,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4443,E2w+0.30,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.30,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4444,E2w+0.40,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.40,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4445,E2w+0.50,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.50,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4446,E2w+0.60,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.60,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4447,E2w+0.70,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.70,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4448,E2w+0.80,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.80,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4449,E2w+0.90,EPYC_9734,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,112,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v2/E2/w+0.90,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4496,E3w-0.50,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w-0.50,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4497,E3w-0.40,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w-0.40,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4498,E3w-0.30,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w-0.30,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4499,E3w-0.20,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w-0.20,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4500,E3w-0.10,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w-0.10,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4501,E3w+0.00,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.00,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4502,E3w+0.10,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.10,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4503,E3w+0.20,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.20,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4504,E3w+0.30,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.30,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4505,E3w+0.40,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.40,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4506,E3w+0.50,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.50,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4507,E3w+0.60,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.60,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4508,E3w+0.70,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.70,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4509,E3w+0.80,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.80,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4510,E3w+0.90,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.90,0.0000,core-hours,2026-12-04T10:14:44+00:00
+neumann,4511,E3w-0.70,batch,CANCELLED by 1004,0:0,None,2026-12-04T07:07:39,0,96,None assigned,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w-0.70,0.0000,core-hours,2026-12-04T10:14:44+00:00

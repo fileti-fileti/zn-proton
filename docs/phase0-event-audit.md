@@ -161,6 +161,18 @@ Jobs ask first.
   submitted first (FIFO priority: its chain is the critical path). E2 stays on n12 (v2).
   On restart CP2K counts STEPS from the restart step (test job 4493), so each part asks
   for the remaining steps only.
+- **Recovery on n12 (owner, 2026-12-04: "Redistribua os calculos parados na n12"; "ok pra
+  tudo").** A NODE_FAIL of n09-n12 (2026-12-02 12:03:36) stopped E2 w-0.10 (4439, step
+  826, restart at 800), E3 w-0.60 (4495, 537), E1 w-0.70 (4512, 526) and E1 w-0.60 (4513,
+  492) and left the afterok chains E2 4440-4449 and E3 4496-4511 unsatisfiable.
+  `src/umbrella/to_n12.py` (`48635f6`) writes `submit_n12.sh` in the window dirs: the n12
+  layout above with the v3 parts loop; the restart step is read from STEP_START_VAL (v2
+  dumps the restart every 100 steps), so E2 w-0.10 writes steps 801-826 twice (later copy
+  kept; steps 801-803 agree within 2e-7 Ha). Inputs unchanged. Checked on copies of the
+  real windows with a fake CP2K (resume, WALLTIME stops, chain, no progress, outputs
+  without restart) and `cp2k.psmp --check` of the E2 part input. Cancelled 4440-4449,
+  4496-4511 and the unstarted E1 4527-4528 (moved to n12); submitted 4546-4577
+  (`runs/umbrella/submit_n12_2026-12-04.sh`; `v2/` and `v3/submitted.log`). E3 runs on n12.
 
 ## Part D. Are E2 and E3 minor relative to E1? (rule fixed 2026-12-01)
 Owner's ok, 2026-12-01 ("4. Ok"). Uses the Part C windows; at PBE-D3, composition 16:49:17.
