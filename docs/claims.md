@@ -46,7 +46,8 @@ result and never changed afterwards; a changed rule makes a new claim.
 
 ### ID-3. Are E2 and E3 minor relative to E1 at PBE-D3 in the 16:49:17 cell? (pending)
 - Rule, fixed before the result: `docs/phase0-event-audit.md`, Part D (fixed 2026-12-01,
-  owner's ok). Outcomes per channel: minor / not minor / inconclusive.
+  owner's ok; gap in window overlap defined 2026-12-07, before any δ was computed).
+  Outcomes per channel: minor / not minor / inconclusive.
 - Numbers: none yet.
 - Reading: none yet.
 - Limits: one pair per channel, 0.5 ps umbrella windows, PBE-D3, one water-poor

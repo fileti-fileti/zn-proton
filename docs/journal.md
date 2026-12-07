@@ -15,6 +15,56 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-07 — neumann — Part C quality checks; gap in window overlap defined
+- Goal: check the jobs and the complete Part C windows; use of the idle n09-n11.
+- Done:
+  - Queue: the 28 project jobs ended since 2026-12-04 are all COMPLETED 0:0 (E1 4519-4526,
+    4548, 4549, 4576, 4577; E2 4546, 4550-4556; E3 4547, 4560-4565, 4575). Windows complete
+    at 2026-12-07 06:07: E1 17/17, E2 14/17, E3 8/17. Running at session end: 4557 (E2
+    w+0.70), 4566 (E3 w+0.10), both n12; pending 4558-4559, 4567-4574.
+  - `analysis/phase0/umbrella_check.py` (`4a2f680`): per complete window, inputs (restraint
+    atoms, target, K, STEPS, TIMESTEP, TEMPERATURE), steps missing or repeated over the
+    parts, continuity at part boundaries, T, conserved-quantity drift, start geometry
+    (step 0 = COORD.xyz; chained: COORD.xyz = neighbour's last frame). No δ, no overlap.
+    Run on all window dirs into `runs/umbrella/check/2026-12-07/` (before the commit, same
+    file: its JSON says commit `7e2225f`, dirty tree). Not registered.
+  - Ledger: +28 rows (since 2026-12-04), 31943.5734 core-hours; 2 jobs outside the project
+    skipped.
+  - Gap amendment (below) applied to `docs/phase0-event-audit.md` Parts C and D and to
+    `docs/claims.md` ID-3; glossary: gap, OVL.
+- Results (QC of the 39 complete windows, `runs/umbrella/check/2026-12-07/`):
+  - Inputs as designed in all 39. Steps 0-1500, none missing. Repeated steps only in E2
+    w-0.10 (26, steps 801-826): copies differ by at most 4.47e-06 Ha and 4.42e-06 Å.
+  - Part boundaries (20 windows): largest per-step atomic displacement 0.0262-0.0358 Å vs
+    0.0369-0.0474 Å inside the parts; conserved-quantity step change 0.0012-0.0215 vs
+    0.0158-0.034 meV/atom. No jump.
+  - Start: step 0 = COORD.xyz in all 39; every chained window starts from its
+    neighbour's last frame.
+  - T after 250 fs: mean 295.5-303.2 K, std 7.6-11.8 K. First 250 fs: E1 325.4-343.6 K
+    (starts from 400 K frames), E2 302.1-307.7 K, E3 300.1-309.2 K.
+  - Conserved-quantity drift, whole window: E1 -0.162 to -0.116, E2 -0.094 to -0.068, E3
+    -0.097 to -0.073 meV/atom/ps; t > 250 fs: E1 -0.105 to -0.066, E2 -0.112 to -0.033,
+    E3 -0.102 to -0.039 (E1's excess is the hot start).
+  - n12 window wall time since 2026-12-05: 8:54:43-9:21:06 (4552-4556, 4562-4565).
+    Estimated end: E2 2026-12-08 about 08-09 h, E3 2026-12-10 about 06-10 h.
+- Decisions (owner, 2026-12-07):
+  - Gap in window overlap (undefined in the Part D rule since 2026-12-01): agent proposed
+    OVL < 0.03; owner asked 0.005 (agent advised against: about 5 shared frames of 1000,
+    at the resolution floor; block-bootstrap resamples could lose the overlap), then
+    "e 0.02? Poderia ser?" and "ok" to the diff: OVL < 0.02 of neighbouring δ histograms
+    (t > 250 fs, 0.01 Å bins). Fixed before any δ was computed.
+  - "vamos fazer tudo quando todos os jobs acabarem": δ and overlap, Part B and Part D wait
+    for the end of the chains. The 2026-12-06 proposals (Part B now on n09-n11; fork the
+    E3 chain, 2 windows per round from the same frame) are therefore not taken.
+- Problems:
+  - The Part D rule said "a gap in window overlap" without a definition; found and fixed
+    before δ was computed.
+  - The chains are geometric (each window starts from its neighbour's last frame), so
+    the idle n09-n11 cannot take E2/E3 windows under the current protocol.
+- Next: watch the chains; after the last E3 window, add δ(t) and OVL to
+  `umbrella_check.py` (with a test), run it on the 51 windows with a clean tree and
+  register; then Part D and Part B.
+
 ## 2026-12-04 — neumann — Windows stopped by a NODE_FAIL moved to n12
 - Goal: check the Part C windows; move the stopped ones to the idle n12 (owner's request).
 - Done:

@@ -145,7 +145,8 @@ Jobs ask first.
   from the atomic guess, took 205 s): 51 x 1500 steps ≈ 510 slot-hours of 112 cores
   (≈ 57,000 core-hours).
 - **Checks.** `cp2k.psmp --check` on every input; δ(t) of each window computed from the
-  positions; windows whose δ histograms do not overlap their neighbours are reported.
+  positions; windows whose δ histograms do not overlap their neighbours (a gap, as defined
+  in Part D) are reported.
 - Run dirs: `runs/umbrella/v2/<E1|E2|E3>/w<δ0>/` (v1, 1000 steps, never submitted), made by
   `src/umbrella/make_windows.py`;
   commit recorded, clean tree.
@@ -184,6 +185,9 @@ Owner's ok, 2026-12-01 ("4. Ok"). Uses the Part C windows; at PBE-D3, compositio
   of 100 fs, 200 resamples.
 - **Rule.** X is *minor* if ΔG_X - ΔG_E1 - 2σ > 3 kcal/mol (P ratio below ~1/150 at
   300 K; σ combined from both channels). X is *not minor* if ΔG_X - ΔG_E1 + 2σ < 3 kcal/mol.
-  Otherwise inconclusive. A gap in window overlap makes that channel inconclusive.
+  Otherwise inconclusive. A gap in window overlap makes that channel inconclusive: a gap is
+  a pair of neighbouring windows whose δ histograms (t > 250 fs, bins of 0.01 Å) have an
+  overlap coefficient Σ min(p, q) below 0.02 (amended 2026-12-07 with the owner's ok,
+  before any δ was computed).
 - **Limits.** One pair per channel, 0.5 ps windows, PBE-D3, one composition; for E2 the
   answer holds at 16:49:17 only (water-poor). Claim: `docs/claims.md` ID-3 (pending).

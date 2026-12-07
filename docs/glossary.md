@@ -17,12 +17,16 @@ One line per term.
   zero at the midpoint, positive on the acceptor side.
 - **E1–E4**: phase-0 proton-transfer channels from Zn-OH2: E1 to a urea O not bound to Zn,
   E2 to water, E3 to Cl-, E4 relay onward (`docs/phase0-event-audit.md`).
+- **Gap (window overlap)**: two neighbouring umbrella windows whose δ histograms (t > 250 fs,
+  0.01 Å bins) have OVL < 0.02; makes a Part D channel inconclusive.
 - **Host (of an H)**: its nearest heavy atom (O, N, Cl, Zn, C; minimum image); a lasting
   host change is a Q0a event.
 - **Neutral defect cell**: a cell kept neutral that holds an excess proton (+1 HCl), a
   Zn-OH (-1 HCl: Zn(OH)Cl in place of ZnCl2 + H2O), or both defects as an ion pair.
 - **Olation**: two Zn-OH groups bridging into Zn-OH-Zn; a step toward zinc hydroxide
   chlorides such as simonkolleite.
+- **OVL (overlap coefficient)**: Σ min(p, q) over the common bins of two normalised
+  histograms; 1 = identical, 0 = disjoint.
 - **Part (of a window)**: one CP2K run inside an umbrella window job (v3 `submit.sh` on
   n09-n11, `submit_n12.sh` on n12), ended by WALLTIME (10 h, v3 inputs) or by a failure;
   its outputs move to part<N>/ and the next part restarts it from UMB-1.restart.

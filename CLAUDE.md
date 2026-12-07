@@ -142,21 +142,21 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-04 — neumann
+- Updated: 2026-12-07 — neumann
 - State: phase 0 on neumann (`docs/phase0-event-audit.md`): ID-1 final, ID-2 and ID-3
-  pending; results `phase0-q0a-audit`, `umbrella-timing`. Part C: E1 5/17, E2 7/17, E3
-  0/17 windows complete. After the NODE_FAIL of 2026-12-02 the stopped windows and the E2
-  and E3 chains run on n12 (`submit_n12.sh`, 4546-4577); E1 w+0.00 to w+0.70 on n09-n11
-  (4519-4526). Not on SDumont.
+  pending; results `phase0-q0a-audit`, `umbrella-timing`. Part C: E1 17/17, E2 14/17, E3
+  8/17 windows complete; E2 and E3 chains on n12, estimated end 2026-12-08 and
+  2026-12-10. QC of the 39 complete windows passed; δ and overlap not computed. Not on
+  SDumont.
 - Now (neumann):
-  - Part C checks (δ(t), T, overlap, parts continuous) on the 12 complete windows, then
-    on each window as it ends.
-  - Watch the n12 afterok chains (E2 4550-4559, E3 4560-4575): a failed window stalls its
+  - Watch the n12 afterok chains (E2 4557-4559, E3 4566-4574): a failed window stalls its
     chain; resume it with its `submit_n12.sh`.
+  - After the last window (owner: everything waits for the chains): add δ(t) and OVL to
+    `umbrella_check.py` (with a test), run it on the 51 windows, clean tree, register.
 - Later:
   - Part D (ΔG of E2, E3 vs E1, MBAR) after the 51 windows; claim ID-3.
-  - Part B: cluster benchmark on 9 E1 frames after the E1 windows; claim ID-2; ADR on the
-    label level after it.
+  - Part B: cluster benchmark on 9 E1 frames (E1 complete; owner: after the chains end);
+    claim ID-2; ADR on the label level after it.
   - After phase 0: neutral seed cells (+-HCl; uronium+ with Zn-OH), committee active
     learning with bias (`docs/background/proton-qa-2026-11.md`).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
@@ -164,6 +164,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 - Waiting on owner:
   - Paths of the published MACE model and its MLMD (optional seed geometries only).
   - Citation of the accepted ZnCl2:urea:H2O MLMD paper, when out.
-- Last sync — neumann: 2026-12-04, end-of-session commit on top of `48635f6`
+- Last sync — neumann: 2026-12-07, end-of-session commit on top of `4a2f680`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->
