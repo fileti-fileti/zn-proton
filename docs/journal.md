@@ -15,6 +15,58 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — neumann — T0 passed; test jobs T1-T3 submitted
+- Goal: check T0 (4581) against the legacy labels; if it passes, make and submit T1-T3
+  (owner's ok).
+- Done:
+  - At start T0 had ended: 4581 COMPLETED 07:32:03-07:46:31, exit 0; `commit_at_start.txt`
+    "frames labelled 5 of 5". Its ledger row (27.0044 core-h) was already appended but not
+    committed; committed at `76c2fe6`.
+  - `check_t0.py` (`61f8add`) on `runs/labels/umbrella-v1/tests/T0` against
+    `~/zinco-ml/reftraj/300/set-1`: PASS (Results).
+  - Independent check of the zero ΔF (interactive, not kept):
+    - the two force files differ (md5) and sit at different paths;
+    - the first 5 legacy force blocks equal the T0 blocks row by row (491 rows each; forces
+      are printed with 8 decimals);
+    - the `.out` energies differ by up to ~4e-12 Ha: two separate calculations, not a copy.
+  - T1-T3 made with `make_label_jobs.py` at `76c2fe6` (clean tree), in
+    `runs/labels/umbrella-v1/jobs/`:
+    - `f0001-0020`, T1-n12 (n12, 112 x 1): frames 1-20 = E1 δ0 -0.70, train;
+    - `f0021-0040`, T2-n10 (n10 exclusive, 64 ranks): frames 21-40 = E1 δ0 -0.60, train;
+    - `f0041-0060`, T3-n11 (n11 exclusive, 48 ranks): frames 41-60 = E1 δ0 -0.50, train.
+    - checks: diff to the legacy input = the five lines only; `COORD.xyz` = frames 1, 21,
+      41 (491 atoms); `submit.sh` loads `cp2k/2024.1-gcc-12.2.0-iy4ur5k`, commit `76c2fe6`.
+  - Submitted at 08:03: 4582 (n12), 4583 (n10), 4584 (n11). `REFTRAJ.out`: 112, 64 and 48
+    ranks, 1 thread, CP2K 2024.1; `slurm-*.err` empty. At 08:04, no frame done yet.
+- Results:
+  - T0 passes the rule (`docs/dataset-umbrella-labels.md`, Jobs), all 5 frames:
+    - |ΔE| = 0 in `.ener` (9 decimals), at most 4.093e-12 Ha in `.out`;
+    - max |ΔF| = 0 (vector norm and component);
+    - positions written by CP2K: max |dx| = 0, elements equal;
+    - 0 "SCF run NOT converged"; no stress tensor printed.
+  - T0 time (`.ener` UsedTime; n12 shared with 4572): frame 1 633.66 s, frames 2-5
+    50.02-65.36 s. These legacy frames are 2 fs apart; the new frames are 25 fs apart, so
+    the cost per frame comes from T1-T3.
+  - Not registered (dataset test, exempt from the reading rule).
+- Decisions (owner, 2026-12-09):
+  - "ok, pode rodar o check_t0"; "ok, pode fazer 1 e 2" (commit the ledger row; make the
+    T1-T3 dirs); "ok, pode submeter os três".
+  - Agent, small: T1-T3 dirs named `fNNNN-NNNN` under `jobs/` (production labels, kept);
+    Slurm names T1-n12, T2-n10, T3-n11.
+- Problems:
+  - The 4581 ledger row was appended at 07:47:47 (its timestamp), after the end-of-session
+    commit (07:40:50), and left uncommitted. Fixed by `76c2fe6`.
+  - Open: no tool yet for the checks on every label job (doc, Jobs); `check_t0.py` only
+    compares with the legacy labels.
+  - Open (2026-12-09): wavefunction extrapolation over 25 fs; T1-T3 measure its cost.
+- Next:
+  - Proposed, no owner answer yet: `src/dataset/check_labels.py` (frames, positions, SCF,
+    stress; synthetic test first).
+  - When 4582-4584 end: per-job checks; time per frame on n12, n10 and n11; ledger.
+  - Then size the batch (jobs for n09-n11 below ~6 h) and ask for each job.
+  - E3 chain: 4572 running (n12), 4573-4574 pending; after 4574 the second selection;
+    δ/OVL code.
+
 ## 2026-12-09 — neumann — Frame selection umbrella-v1 run; test job T0 submitted
 - Goal: run the frame selection and the test job T0 (owner's ok).
 - Done:

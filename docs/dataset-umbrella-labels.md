@@ -1,10 +1,10 @@
 # Umbrella-window frames labelled at the legacy level (dataset generation)
 
 **Status (2026-12-09):** selection done in `runs/labels/umbrella-v1/` (960 frames, the 48
-complete windows; E3 w+0.70 to +0.90 follow); test job T0 submitted (4581); no production
-label job yet. Decisions: ADR-0102 (owner, 2026-12-09). Dataset
-generation is exempt from the reading rule (ADR-0017). Every job needs the owner's ok
-first.
+complete windows; E3 w+0.70 to +0.90 follow); T0 (4581) passed; T1-T3 running (4582-4584,
+`runs/labels/umbrella-v1/jobs/`); no batch job yet. Decisions: ADR-0102 (owner,
+2026-12-09). Dataset generation is exempt from the reading rule (ADR-0017). Every job needs
+the owner's ok first.
 
 ## Selection
 - **Windows.** The 51 Part C windows (`runs/umbrella/v2/E2`, `v3/E1`, `v3/E3`;

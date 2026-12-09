@@ -147,11 +147,11 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   `phase0-q0a-audit`, `umbrella-timing`. Part C: E1 and E2 17/17, E3 14/17 windows complete;
   E3 chain on n12 (4572-4574), end ~2026-12-10 07:30-08:40. Dataset (ADR-0102,
   `docs/dataset-umbrella-labels.md`): selection `runs/labels/umbrella-v1/` (960 frames, 48
-  windows); test job T0 (4581, n12) running. Not on SDumont.
+  windows); T0 passed; T1-T3 running (4582-4584, `umbrella-v1/jobs/`). Not on SDumont.
 - Now (neumann):
-  - When T0 (4581) ends: `src/dataset/check_t0.py` (journal 2026-12-09, Next); pass/fail.
-  - If T0 passes: owner's ok for T1-T3 (n12, n10, n11), then the label batch on n12 and
-    n09-n11 (doc, Jobs; each job ask first).
+  - `src/dataset/check_labels.py` for the per-job checks (proposed; owner's ok pending).
+  - When 4582-4584 end: per-job checks, time per frame per host, ledger; then size the
+    label batch on n12 and n09-n11 (doc, Jobs; each job ask first).
   - Watch the E3 chain (resume a failed window with its `submit_n12.sh`); after 4574, a
     second selection (E3 w+0.70 to +0.90).
   - δ(t) and OVL in `umbrella_check.py` (code and synthetic test may come first, owner ok);
@@ -164,11 +164,11 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
-  - Ok for the test jobs T1-T3 (after T0 passes).
+  - Ok for `check_labels.py` (per-job checks of the label jobs).
   - DFT check on MLMD frames as validation of the trained model: yes or no (ADR-0102).
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-09, end-of-session commit on top of `61f8add`
+- Last sync — neumann: 2026-12-09, end-of-session commit on top of `76c2fe6`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->
