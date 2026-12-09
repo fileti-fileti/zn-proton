@@ -118,3 +118,4 @@ neumann,4568,E3w+0.30,EPYC_9734,COMPLETED,0:0,2026-12-07T16:15:19,2026-12-08T01:
 neumann,4569,E3w+0.40,EPYC_9734,COMPLETED,0:0,2026-12-08T01:46:22,2026-12-08T10:52:07,32745,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.40,1018.7333,core-hours,2026-12-09T10:18:32+00:00
 neumann,4570,E3w+0.50,EPYC_9734,COMPLETED,0:0,2026-12-08T10:52:08,2026-12-08T19:42:10,31802,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.50,989.3956,core-hours,2026-12-09T10:18:32+00:00
 neumann,4571,E3w+0.60,EPYC_9734,COMPLETED,0:0,2026-12-08T19:42:10,2026-12-09T04:58:02,33352,112,n12,/home/eudes/zn-proton-store/runs/umbrella/v3/E3/w+0.60,1037.6178,core-hours,2026-12-09T10:18:32+00:00
+neumann,4581,T0-set1,EPYC_9734,COMPLETED,0:0,2026-12-09T07:32:03,2026-12-09T07:46:31,868,112,n12,/home/eudes/zn-proton-store/runs/labels/umbrella-v1/tests/T0,27.0044,core-hours,2026-12-09T10:47:47+00:00
