@@ -15,6 +15,77 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — neumann — Dataset plan (ADR-0102); frame selection and label tools
+- Goal: check the chains; plan the new dataset after Part C; prepare the frame selection
+  and the labelling.
+- Done:
+  - Queue: the 9 project jobs ended since 2026-12-07 are COMPLETED 0:0, each window at step
+    1500 with "PROGRAM ENDED" (E2 4557-4559; E3 4566-4571). Windows complete: E1 17/17, E2
+    17/17, E3 14/17. At session end 4572 (E3 w+0.70, n12) runs (step 257 at 06:31);
+    4573-4574 pending. 21.11-22.12 s per step (E3 w+0.40 to +0.70, steps 2 on); estimated
+    end of 4574: 2026-12-10 about 07:30-08:40.
+  - Ledger: +9 rows (since 2026-12-07), 9320.3289 core-hours; 6 jobs outside the project
+    skipped (4543-4545 hidrotopia, 4578-4580 c6-c16).
+  - `src/dataset/select_frames.py`, `src/dataset/make_label_jobs.py`, 12 tests in
+    `src/dataset/tests/` (Python 3.6) (`15cc326`). Dry run of the selection on the 48
+    complete windows (scratch, not kept):
+    - 960 frames, 491 atoms, the same atom order in E1, E2 and E3;
+    - 10 sampled frames identical to their sources.
+  - Read-only checks of the legacy data:
+    - The ten `REFTRAJ.inp` are identical.
+    - The legacy labels and the windows ran the same CP2K build (2024.1, compiled
+      2024-02-19).
+    - The local `BASIS_MOLOPT` equals the module's.
+    - Pools `~/zinco-ml/reftraj/data/`: treino_val 3901/1937/934 and teste 974/960/942
+      frames (300/400/500 K). Test runs (matched by frame energies): set-5, set-8, set-10.
+  - Force autocorrelation of E3 w+0.00, to choose the stride (interactive, not
+    registered): table in `docs/dataset-umbrella-labels.md`.
+  - ADR-0102; `docs/dataset-umbrella-labels.md`; `CLAUDE.md` Project narrowed to 1:3:1
+    (`15cc326`). Glossary: label level, leakage, REFTRAJ.
+  - Paper question (owner: does this justify a new article?). Agent's answer in chat: yes,
+    with conditions.
+    - Core analyses:
+      - AIMD reference (ID-1, Part D) and the label-level error (Part B);
+      - reactive validation of the new model;
+      - MLMD event statistics at scale;
+      - MLMD umbrella over many pairs, giving an internal constant and speciation;
+      - dependence on T (300-400 K);
+      - back-check of the published structure and diffusion.
+    - Weak points:
+      - PBE-D3 error on proton transfer (fix: free-energy perturbation to a hybrid);
+      - one composition;
+      - nuclear quantum effects;
+      - long range (test: box size);
+      - the published model's own events;
+      - no experimental anchor.
+- Results: none registered (no experiment ended).
+- Decisions (owner, 2026-12-09; ADR-0102):
+  - No active learning ("força bruta"). Dropped: (b) AIMD from post-transfer frames and
+    (c) neutral defect cells.
+  - Labels at the legacy level, with the legacy input. Part B now measures the error of
+    PBE-D3; its rule is unchanged.
+  - Composition 1:3:1 only; project question rewritten ("pode reescrever a pergunta").
+  - Frames every 25 fs after 250 fs, 20 per window (agent recommended it from the
+    autocorrelation; 12.5 fs was offered). Test split: windows δ0 = ±0.40 ("25 fs, split
+    ok").
+  - Training files merged on SDumont after the labelling.
+  - Labels on every free node, n09-n11 included. Each job still needs the owner's ok
+    first.
+  - δ/OVL code may be written before the chains end, tested on synthetic data ("ok"). Not
+    done this session.
+- Problems:
+  - Not decided: DFT check on MLMD frames as validation of the trained model (proposed
+    2026-12-09; ADR-0102 TODO).
+  - The MACE training files are not in `~/zinco-ml` (on SDumont, owner); the legacy pools
+    hold more frames than the SI's training and test counts (owner: SI counts rounded).
+  - The published article (`acs.jpcb.6c04316.pdf`) is not yet on neumann; the paper answer
+    rests on the SI text in `docs/legacy-dataset.md`.
+- Next:
+  - Owner's ok, then run the selection into `runs/labels/umbrella-v1/` and submit the test
+    jobs T0-T3 (n12, n12, n10, n11).
+  - Then the label batch.
+  - After 4574: second selection (E3 w+0.70 to +0.90), δ/OVL, Part D, Part B.
+
 ## 2026-12-07 — neumann — Part C quality checks; gap in window overlap defined
 - Goal: check the jobs and the complete Part C windows; use of the idle n09-n11.
 - Done:

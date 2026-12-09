@@ -142,28 +142,31 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-07 — neumann
-- State: phase 0 on neumann (`docs/phase0-event-audit.md`): ID-1 final, ID-2 and ID-3
-  pending; results `phase0-q0a-audit`, `umbrella-timing`. Part C: E1 17/17, E2 14/17, E3
-  8/17 windows complete; E2 and E3 chains on n12, estimated end 2026-12-08 and
-  2026-12-10. QC of the 39 complete windows passed; δ and overlap not computed. Not on
-  SDumont.
+- Updated: 2026-12-09 — neumann
+- State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final, ID-2 and ID-3 pending; results
+  `phase0-q0a-audit`, `umbrella-timing`. Part C: E1 and E2 17/17, E3 14/17 windows complete;
+  E3 chain on n12 (4572-4574), end ~2026-12-10 07:30-08:40. Dataset (ADR-0102,
+  `docs/dataset-umbrella-labels.md`): tools ready, no label job yet. Not on SDumont.
 - Now (neumann):
-  - Watch the n12 afterok chains (E2 4557-4559, E3 4566-4574): a failed window stalls its
-    chain; resume it with its `submit_n12.sh`.
-  - After the last window (owner: everything waits for the chains): add δ(t) and OVL to
-    `umbrella_check.py` (with a test), run it on the 51 windows, clean tree, register.
+  - After the owner's ok: selection into `runs/labels/umbrella-v1/` (48 windows), test jobs
+    T0-T3, then the label batch on n12 and n09-n11 (doc, Jobs; each job ask first).
+  - Watch the E3 chain (resume a failed window with its `submit_n12.sh`); after 4574, a
+    second selection (E3 w+0.70 to +0.90).
+  - δ(t) and OVL in `umbrella_check.py` (code and synthetic test may come first, owner ok);
+    after the last window run it on the 51 windows, clean tree, register.
 - Later:
   - Part D (ΔG of E2, E3 vs E1, MBAR) after the 51 windows; claim ID-3.
-  - Part B: cluster benchmark on 9 E1 frames (E1 complete; owner: after the chains end);
-    claim ID-2; ADR on the label level after it.
-  - After phase 0: neutral seed cells (+-HCl; uronium+ with Zn-OH), committee active
-    learning with bias (`docs/background/proton-qa-2026-11.md`).
+  - Part B on 9 E1 frames (owner: after the chains end): error of PBE-D3 (ADR-0102); ID-2.
+  - Labels to extxyz + manifest + sha256; copy neumann → laptop → SDumont; merge there.
+  - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
-  - Paths of the published MACE model and its MLMD (optional seed geometries only).
-  - Citation of the accepted ZnCl2:urea:H2O MLMD paper, when out.
-- Last sync — neumann: 2026-12-07, end-of-session commit on top of `4a2f680`
+  - Ok for the selection run and the test jobs T0-T3.
+  - DFT check on MLMD frames as validation of the trained model: yes or no (ADR-0102).
+  - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
+    the citation of the published paper.
+  - Paths of the published MACE model and its MLMD.
+- Last sync — neumann: 2026-12-09, end-of-session commit on top of `15cc326`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

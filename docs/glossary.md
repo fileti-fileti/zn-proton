@@ -21,6 +21,10 @@ One line per term.
   0.01 Å bins) have OVL < 0.02; makes a Part D channel inconclusive.
 - **Host (of an H)**: its nearest heavy atom (O, N, Cl, Zn, C; minimum image); a lasting
   host change is a Q0a event.
+- **Label level**: the DFT settings of the training labels; here the legacy one: PBE-D3,
+  DZVP-MOLOPT-SR-GTH, GTH-PBE, 650/65 Ry (ADR-0102).
+- **Leakage (train/test)**: test frames correlated with training frames (same run or
+  window), which makes the test error look smaller than it is.
 - **Neutral defect cell**: a cell kept neutral that holds an excess proton (+1 HCl), a
   Zn-OH (-1 HCl: Zn(OH)Cl in place of ZnCl2 + H2O), or both defects as an ion pair.
 - **Olation**: two Zn-OH groups bridging into Zn-OH-Zn; a step toward zinc hydroxide
@@ -34,6 +38,8 @@ One line per term.
   AIMD for proton transfers, and cluster benchmark of the label level. Until 2026-12-01 it
   meant testing the transfer seen in the published model's MLMD.
 - **Q0a**: phase 0 Part A, the proton-transfer audit of the 10 legacy AIMD runs (claim ID-1).
+- **REFTRAJ**: CP2K MD ensemble that computes energy and forces on the frames of a given
+  trajectory, by position in the file (FIRST_SNAPSHOT..LAST_SNAPSHOT); used for labels.
 - **Umbrella window**: AIMD run restrained at δ0 by K(δ - δ0)^2; 17 per channel in Part C.
 - **Uronium**: protonated urea, [H2N-C(OH)-NH2]+, protonated on the carbonyl O.
 - **ZU-8**: the hydrated eutectic ZnCl2:urea:H2O 1:3:8 of the scout report (Chem. Eng. J.
