@@ -40,6 +40,10 @@ One line per term.
 - **Q0a**: phase 0 Part A, the proton-transfer audit of the 10 legacy AIMD runs (claim ID-1).
 - **REFTRAJ**: CP2K MD ensemble that computes energy and forces on the frames of a given
   trajectory, by position in the file (FIRST_SNAPSHOT..LAST_SNAPSHOT); used for labels.
+- **T0-T3**: test jobs before the label batch (`docs/dataset-umbrella-labels.md`, Jobs). T0
+  recomputes 5 legacy set-1 frames and checks them against the legacy labels; T1 (n12),
+  T2 (n10), T3 (n11) label frames 1-20, 21-40, 41-60 of `umbrella-v1` to measure the time
+  per frame on each host, and their labels are kept.
 - **Umbrella window**: AIMD run restrained at δ0 by K(δ - δ0)^2; 17 per channel in Part C.
 - **Uronium**: protonated urea, [H2N-C(OH)-NH2]+, protonated on the carbonyl O.
 - **ZU-8**: the hydrated eutectic ZnCl2:urea:H2O 1:3:8 of the scout report (Chem. Eng. J.

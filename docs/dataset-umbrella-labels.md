@@ -1,7 +1,8 @@
 # Umbrella-window frames labelled at the legacy level (dataset generation)
 
-**Status (2026-12-09):** selection and label tools written and tested; dry run of the
-selection done; no label job submitted. Decisions: ADR-0102 (owner, 2026-12-09). Dataset
+**Status (2026-12-09):** selection done in `runs/labels/umbrella-v1/` (960 frames, the 48
+complete windows; E3 w+0.70 to +0.90 follow); test job T0 submitted (4581); no production
+label job yet. Decisions: ADR-0102 (owner, 2026-12-09). Dataset
 generation is exempt from the reading rule (ADR-0017). Every job needs the owner's ok
 first.
 
@@ -77,14 +78,17 @@ first.
   - **T0 (n12).** Legacy set-1 snapshots 1001-1009, stride 2 (5 frames), compared with the
     legacy `REFTRAJ-1.ener` and `REFTRAJ-frc-1.xyz`. Passes if, for every frame,
     |ΔE| ≤ 1e-5 Ha and max |ΔF| ≤ 1e-4 Ha/bohr. Both limits are far below the model errors
-    (1.8 meV/atom, 25 meV/Å).
+    (1.8 meV/atom, 25 meV/Å). |ΔF| is the per-atom vector norm (agent, 2026-12-09, before
+    T0 ended). Check: `src/dataset/check_t0.py`. Job dir `runs/labels/umbrella-v1/tests/T0`,
+    apart from `jobs/`: these legacy frames are not new labels.
   - **T1 (n12), T2 (n10), T3 (n11).** Frames 1-20, 21-40 and 41-60: time per frame on each
     host. Their labels are production labels and are kept.
   - Checks on every job:
     - frames labelled = frames asked;
     - positions written by CP2K = input frames;
     - no "SCF run NOT converged";
-    - whether the stress tensor is printed.
+    - whether the stress tensor is printed. The legacy `REFTRAJ.out` has none (PRINT_LEVEL
+      LOW, no &PRINT &STRESS_TENSOR): the legacy labels carry no virial, nor will these.
 - **Batch.** The other frames, in ranges over n12 and n09-n11. E3 w+0.70 to +0.90 follow
   when the chain ends.
 - **Cost estimate** (floor, not a result). The legacy labels took 16.8 s per single point

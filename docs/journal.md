@@ -15,6 +15,63 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-09 — neumann — Frame selection umbrella-v1 run; test job T0 submitted
+- Goal: run the frame selection and the test job T0 (owner's ok).
+- Done:
+  - Selection: `select_frames.py` at `7943f3c` (clean tree), on the 51 window dirs with
+    `--skip-incomplete`, into `runs/labels/umbrella-v1/` (17 s):
+    - 960 frames, 491 atoms, 48 windows;
+    - E1 train 300 / test 40; E2 300 / 40; E3 240 / 40;
+    - skipped: E3 w+0.70 (last step 407), w+0.80 and w+0.90 (not started).
+  - Independent check of the selection (scratch script, not kept):
+    - sha256 of the three files = `selection.json`; comment lines 1..960;
+    - 20 steps (550..1500) per window; test windows exactly δ0 = ±0.40 in each channel;
+    - 24 sampled frames (4 test) equal to the last copy of their source step (max |dx|
+      0.0 Å), with the manifest's source file and comment;
+    - `COORD.xyz` = frame 1, headerless (`@INCLUDE` in &COORD, as the legacy one); element
+      order = legacy set-1 `COORD.xyz`; Zn16 Cl32 C49 N98 O66 H230.
+  - T0 made with `make_label_jobs.py` (`7943f3c`) in `runs/labels/umbrella-v1/tests/T0`:
+    - legacy set-1 `PRODUCTION-pos-1.xyz`, positions 1001-1009, stride 2 (5 frames), n12
+      112 x 1;
+    - diff to the legacy input: STEPS 5, TRAJ_FILE_NAME (absolute path), LAST_SNAPSHOT
+      1009; FIRST_SNAPSHOT and STRIDE equal the legacy ones;
+    - `COORD.xyz` = position 1001 = first frame of the legacy `REFTRAJ-pos-1.xyz`.
+  - T0 submitted: job 4581 (n12), started 07:32:03. At 07:38 frame 1 was still in its
+    SCF: 37 OT DIIS iterations, 3.3-3.4 s each.
+  - `src/dataset/check_t0.py` (commit before this log). It applies the T0 rule; |ΔF| is
+    the per-atom vector norm, fixed in the doc before T0 ended. Self-test: the legacy dir
+    against itself gives ΔE = ΔF = Δx = 0 (fails only on the frame count, 978 of 5).
+  - Read-only facts of the legacy labels (set-1):
+    - layout: 224 ranks x 2 threads on n12 (`script-epyc`; its echo "MPI ranks: 56" is
+      hard-coded text);
+    - frame 1: 1155 s, 116 OT DIIS iterations; frames 2-39: 15.47-20.21 s (median 15.55),
+      13-18 iterations;
+    - the legacy input has `FFTW_PLAN_TYPE EXHAUSTIVE`; the window inputs do not;
+    - REFTRAJ counts FIRST_SNAPSHOT by position in the file (position 1 = i 1001). Row 1 of
+      `.ener` is labelled 1001, later rows take the "i =" of the source comment (2003,
+      2005, ...);
+    - `REFTRAJ.out` prints no stress tensor: the legacy labels carry no virial.
+  - Doc `docs/dataset-umbrella-labels.md`: status, T0 norm and check tool, stress note.
+    Glossary: T0-T3.
+- Results: none registered (dataset generation; T0 still running).
+- Decisions (owner, 2026-12-09):
+  - Selection run: "ok, pode rodar a seleção". T0 submission: "ok, pode submeter o T0".
+  - Agent, small: T0 under `umbrella-v1/tests/`, apart from `jobs/`, so that its labels
+    never mix with production. The selection ran on all 51 dirs with `--skip-incomplete`,
+    so the output lists the open windows.
+- Problems:
+  - The first run of the selection check failed on `COORD.xyz`: the checker assumed an
+    xyz header. The file is the headerless &COORD include, like the legacy one. The checker
+    was fixed, not the data.
+  - Open: the new frames are 25 fs apart (legacy 1 fs), so the default wavefunction
+    extrapolation may help little. SCF cost per frame unknown until T1. Changing the guess
+    would change the legacy input beyond the five lines: owner's decision, and T0 again.
+- Next:
+  - When 4581 ends: `python3 -I src/dataset/check_t0.py runs/labels/umbrella-v1/tests/T0
+    ~/zinco-ml/reftraj/300/set-1`; pass or fail by the rule; ledger.
+  - If T0 passes: owner's ok for T1 (n12), T2 (n10), T3 (n11); then the batch.
+  - E3 chain (4572 running; 4573-4574); after 4574 the second selection; δ/OVL code.
+
 ## 2026-12-09 — neumann — Dataset plan (ADR-0102); frame selection and label tools
 - Goal: check the chains; plan the new dataset after Part C; prepare the frame selection
   and the labelling.
