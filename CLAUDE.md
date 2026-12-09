@@ -5,18 +5,18 @@ habits) live in `~/.claude/CLAUDE.md` on each machine, not here. This file holds
 rules and conventions only. Keep it under ~160 lines; history goes to `docs/journal.md`.
 
 ## Project
-- **zn-proton** (owner, 2026-11-30): proton transfer, hydrolysis and proton activity in the
-  hydrated Zn eutectic ZnCl2:urea:H2O (1:3:x) by reactive MLMD. Question: does water bound
-  to Zn transfer a proton (to free urea, to water or to Cl-), with what free energy, and how
-  does that change with the water content? Answer: free-energy profiles along the transfer
-  and an internal proton-transfer constant per composition, checked against DFT above the
-  label level.
+- **zn-proton** (owner, 2026-11-30; narrowed 2026-12-09, ADR-0102): proton transfer,
+  hydrolysis and proton activity in the hydrated Zn eutectic ZnCl2:urea:H2O 1:3:1 (the
+  published composition; AIMD cell 16:49:17) by reactive MLMD. Question: does water bound
+  to Zn transfer a proton (to free urea, to water or to Cl-), and with what free energy?
+  Answer: free-energy profiles along the transfer and an internal proton-transfer constant,
+  checked against DFT above the label level. Other water contents: not in this project now.
 - **Phase 0** (owner, 2026-12-01; replaces the 2026-11-30 gate on the published model):
   (A) audit of the 10 legacy AIMD runs for proton transfers; (B) cluster benchmark of the
   label level for Zn-OH2 -> urea, water and Cl-, in CP2K (`docs/phase0-event-audit.md`).
-  The project trains a new MACE on an enriched dataset; the published model and its MLMD
-  are not tested. Out of scope now: Zn metal interface and HER, transport (Onsager,
-  transference numbers), acetamide eutectics.
+  New MACE: legacy dataset + Part C frames at the legacy label level, no active learning
+  (ADR-0102); the published model and its MLMD are not tested. Out of scope now: Zn metal
+  interface and HER, transport (Onsager, transference numbers), acetamide eutectics.
 - Legacy, read-only (ADR-0101): neumann `~/zinco-dados-brutos` (AIMD 300/400/500 K) and
   `~/zinco-ml` (trajectories, REFTRAJ labels, labels with dipoles); protocol and open points
   in `docs/legacy-dataset.md`. Published MACE model and its MLMD (SDumont; optional seed
