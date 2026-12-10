@@ -97,6 +97,23 @@ the owner's ok first.
     --dependency=singleton`): with T1 beside 4572 the E3 step went from 20.6 to 22.5 s
     (median), and the E3 chain is on the critical path. 100 frames keep an n09 job below
     ~6 h at the T2/T3 times (at most 185 s per frame).
+  - Redistributed (owner's ok, 2026-12-10; n10 and n11 back at 06:00):
+    - 06:17: 4594 (861-960) moved to n10 (`scontrol update`); 4589-4591 cancelled before
+      they ran; 361-460 and 461-560 remade for n11, 561-660 for n10, at `87c68a8`.
+    - 06:23 (owner: fill n12): 4588 and 4598 renamed `lab-n12b` and `lab-n12c`, so three
+      label jobs run beside the E3 window (n12 full, 448 CPUs); 4593, 4596 and 4597
+      cancelled before they ran; 361-460, 561-660 and 761-860 remade for n12 at
+      `87c68a8` (4599-4601). n09, n10 and n11 keep 661-760, 861-960 and 461-560.
+  - **SCF not converged** (owner's rule, 2026-12-10). CP2K 2024.1 aborts the job (no
+    IGNORE_CONVERGENCE_FAILURE). A new job then runs from the failed frame k to the end
+    of its range, so k starts from SCF_GUESS ATOMIC. If k fails again it is dropped and
+    listed here with its channel and δ0, and the rest runs from k+1. The input stays the
+    legacy one. Dropped frames are counted, because frames near the barrier may fail
+    more often.
+    - 4586 (61-160): frame 83 (E1 δ0 -0.30, step 650) not converged (OT stuck at
+      gradient ~9e-7 for 100 inner steps); frames 61-82 kept. Rest: 4598 (83-160).
+  - Ranges overlap after a rerun: the labels of a frame come from the job that converged
+    it.
 - **Cost estimate** (floor, not a result). The legacy labels took 16.8 s per single point
   on 448 cores, about 2.1 core-h per frame. That gives at least about 2,100 core-h for
   1,020 frames. The real number comes from T1-T3.
