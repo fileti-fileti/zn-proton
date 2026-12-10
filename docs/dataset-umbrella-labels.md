@@ -112,6 +112,25 @@ the owner's ok first.
     more often.
     - 4586 (61-160): frame 83 (E1 δ0 -0.30, step 650) not converged (OT stuck at
       gradient ~9e-7 for 100 inner steps); frames 61-82 kept. Rest: 4598 (83-160).
+    - 4592 (661-760): frame 681 (E3 δ0 -0.70, step 550); 4598 (83-160): 143 (E1 +0.00,
+      step 650); 4588 (261-360): 283 (E1 +0.70, 650); 4599 (361-460): 423 (E2 -0.30,
+      650); 4594 (861-960): 923 (E3 +0.50, 650). Frames before each kept: 708 of 960.
+    - Pattern (agent, 2026-12-10; not a result). Windows hold 20 frames from index
+      1 mod 20, so step 650 is a window's third frame. Step-650 frames with an earlier
+      window in the same job: 5 of 27 failed; in a job started in their window: 0 of 12.
+      681 is the first frame after the E2 -> E3 change. The SCF guess is an ASPC
+      extrapolation over the previous frames, so at step 650 it still uses the previous
+      window.
+  - **Reruns and new frames, one window per job** (owner's ok, 2026-12-10). Each job holds
+    one window, or its rest from a failed frame, and starts from SCF_GUESS ATOMIC; input
+    unchanged. A failed frame is rerun from it to the end of its window; if it fails
+    again, it is dropped and listed (rule above).
+    - v1, 252 frames, 13 jobs: 143-160, 283-300, 301-320, 321-340, 341-360, 423-440,
+      441-460, 681-700, 701-720, 721-740, 741-760, 923-940, 941-960.
+    - E3 w+0.70 to +0.90 (complete 2026-12-10): `runs/labels/umbrella-v1b/`, same tool,
+      steps and test split; 60 frames (E3, all train); 3 jobs.
+    - Hosts: n12 four chains (`lab-n12a`-`d`, 10 jobs); n09, n10, n11 one chain each
+      (2 jobs each); `--dependency=singleton`.
   - Ranges overlap after a rerun: the labels of a frame come from the job that converged
     it.
 - **Cost estimate** (floor, not a result). The legacy labels took 16.8 s per single point
