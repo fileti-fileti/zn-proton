@@ -83,7 +83,7 @@ the owner's ok first.
     apart from `jobs/`: these legacy frames are not new labels.
   - **T1 (n12), T2 (n10), T3 (n11).** Frames 1-20, 21-40 and 41-60: time per frame on each
     host. Their labels are production labels and are kept.
-  - Checks on every job:
+  - Checks on every job (`src/dataset/check_labels.py`; synthetic test in `src/dataset/tests/`):
     - frames labelled = frames asked;
     - positions written by CP2K = input frames;
     - no "SCF run NOT converged";
