@@ -144,35 +144,32 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 <!-- BEGIN STATUS -->
 - Updated: 2026-12-10 — neumann
 - State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final, ID-2 and ID-3 pending; results
-  `phase0-q0a-audit`, `umbrella-timing`. Part C: E1 and E2 17/17, E3 15/17 windows complete;
-  E3 w+0.80 4585 (n12, resumed at step 678 after the 2026-12-09 outage), then 4574 (w+0.90),
-  end ~2026-12-10 19:30-20:30. Dataset (ADR-0102, `docs/dataset-umbrella-labels.md`):
-  `runs/labels/umbrella-v1/` (960 frames); 1-60 (T1-T3), 61-82 and 661-680 labelled; batch
-  running in label chains: n12 4587/4588/4598, then 4599-4601; n10 4594; n11 4595. SCF rule
-  in the doc (Batch). Not on SDumont.
+  `phase0-q0a-audit`, `umbrella-timing`. Part C: 51/51 windows complete (last: E3 w+0.90,
+  4574, 2026-12-10 19:41). Dataset (ADR-0102, `docs/dataset-umbrella-labels.md`):
+  `umbrella-v1` 708 of 960 frames labelled; the other 252 and `umbrella-v1b` (60, E3
+  w+0.70 to +0.90) in 16 one-window jobs 4602-4617 (n12 four chains, n09-n11 one each),
+  submitted 20:19, end ~22:45-23:00 (estimate). Not on SDumont.
 - Now (neumann):
-  - Rerun 681-760 (4592 failed on frame 681, SCF); owner's ok pending; n09 is free.
-  - As label jobs end: `check_labels.py`, rerun from a failed frame (rule), ledger.
-  - When all v1 frames are done: a frame → job map (reruns overlap) for the extxyz export.
-  - Watch the E3 chain (resume a failed window with its `submit_n12.sh`); after 4574, a
-    second selection (E3 w+0.70 to +0.90) and its labels.
+  - As 4602-4617 end: `check_labels.py`; a failed frame → rerun to the end of its window
+    (owner's ok); ledger.
+  - When all labels pass: a frame → job map (v1 reruns overlap; v1b) for the extxyz export.
   - δ(t) and OVL in `umbrella_check.py` (code and synthetic test may come first, owner ok);
-    after the last window run it on the 51 windows, clean tree, register.
+    then run it on the 51 windows, clean tree, register.
 - Later:
-  - Part D (ΔG of E2, E3 vs E1, MBAR) after the 51 windows; claim ID-3.
-  - Part B on 9 E1 frames (owner: after the chains end): error of PBE-D3 (ADR-0102); ID-2.
+  - Part D (ΔG of E2, E3 vs E1, MBAR) after δ/OVL; claim ID-3.
+  - Part B on 9 E1 frames (owner: after the chains end; E3 ended, labels end tonight):
+    error of PBE-D3 (ADR-0102); ID-2.
   - Labels to extxyz + manifest + sha256; copy neumann → laptop → SDumont; merge there.
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
-  - Ok to rerun frames 681-760 (n09).
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
     labels (`docs/legacy-dataset.md`, open points 1 and 8).
   - DFT check on MLMD frames as validation of the trained model: yes or no (ADR-0102).
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-10, end-of-session commit on top of `902e33f`
+- Last sync — neumann: 2026-12-10, end-of-session commit on top of `87f9d8b`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

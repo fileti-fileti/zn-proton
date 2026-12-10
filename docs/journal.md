@@ -15,6 +15,74 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-10 — neumann — Batch checked; one-window label jobs submitted (4602-4617)
+- Goal: check the ended label jobs and the E3 chain; see which nodes are free; label every
+  missing frame (owner: "vamos analisar quais nós estão vazios, se tem ainda simulações
+  rodando e por fim submeter todos os frames que precisam ser rotulados").
+- Done:
+  - At start: queue empty. E3 w+0.80 4585 COMPLETED 10:34:12 (`part1/` steps 0-678 from
+    4573, window dir 679-1500); w+0.90 4574 COMPLETED 19:41:46 at step 1500. Part C: 51 of
+    51 windows complete.
+  - `check_labels.py` on the 8 ended batch jobs: PASS 4587 (161-260), 4595 (461-560),
+    4600 (561-660), 4601 (761-860); FAIL on SCF 4598, 4588, 4599, 4594 (Problems).
+  - Nodes at 20:05: n09-n12 idle; n01-n08 idle (no CP2K there); n03 down; 8 held jobs of
+    another user; none of ours.
+  - Ledger +10 rows (4574-4601, 4393.8578 core-h), `b872cd7`.
+  - Doc (Batch): the five failures, the step-650 pattern, the one-window rule and plan,
+    `87f9d8b`.
+  - `runs/labels/umbrella-v1b/` at `87f9d8b` (`select_frames.py`, E3 w+0.70, +0.80, +0.90,
+    test δ0 ±0.40): 60 frames, E3 train 60, none skipped. `frames.xyz`, `COORD.xyz` and
+    `manifest.tsv` byte-equal to a dry run in scratch; frames 1, 22, 24, 25, 40, 41, 60
+    identical to their source steps (w+0.80: step 600 from `part1/`, 700-1500 from the
+    window dir).
+  - 16 job dirs at `87f9d8b` (`make_label_jobs.py`). Checks: `COORD.xyz` = first frame of
+    each (negative control: frame 144 differs from the COORD of 143-160); 5 input lines
+    differ from the legacy input; job name, node and commit as planned; v1: 252 new frames,
+    0 overlap with the 708 labelled, union = 1..960; v1b: 1..60.
+  - Submitted 20:19 with `--dependency=singleton`: 4602-4604 `lab-n12a` (143-160, 301-320,
+    681-700); 4605-4607 `lab-n12b` (283-300, 321-340, 701-720); 4608-4609 `lab-n12c`
+    (341-360, 721-740); 4610-4611 `lab-n12d` (423-440, 741-760); 4612-4613 `lab-n09`
+    (441-460, 923-940); 4614-4615 `lab-n10` (941-960, v1b 1-20); 4616-4617 `lab-n11`
+    (v1b 21-40, 41-60). The first job of each chain started 20:19:13; `REFTRAJ.out`
+    written, `.err` empty.
+- Results:
+  - v1: 708 of 960 frames labelled (the 4 passing jobs, T1-T3, and the frames before each
+    failure). Missing before this submission: 143-160, 283-360, 423-460, 681-760, 923-960.
+  - Time per frame, median of frames 2-N (`check_labels.py`): n12 4600 107.6 s, 4601
+    119.1 s, 4588 113.3 s, 4599 118.1 s (four label jobs or three plus E3 on the node);
+    n11 4595 168.3 s; n10 4594 173.7 s. Frame 1: 674.4-719.5 s on n12, 897.9 s n11,
+    1131.7 s n10.
+  - Step-650 pattern (not a result; doc, Batch): every window holds 20 frames from index
+    1 mod 20 (48 of 48), so step 650 is a window's third frame. Step-650 frames with an
+    earlier window in the same job: 5 of 27 failed; in a job started in their window: 0 of
+    12. The input's SCF guess is ASPC extrapolation over previous frames (in each
+    `REFTRAJ.out`). Hypothesis, not tested: at step 650 the guess still draws on the
+    previous window.
+  - Not registered (dataset generation, exempt from the reading rule).
+- Decisions (owner, 2026-12-10):
+  - "ok, pode fazer tudo e submeter os 16": ledger commit; reruns and new frames in one
+    window per job, from SCF_GUESS ATOMIC, input unchanged (replaces "rerun to the end of
+    the range"); `umbrella-v1b` for E3 w+0.70 to +0.90; 16 jobs, n12 four chains, n09-n11
+    one each. This also settles the pending rerun of 681-760.
+- Problems:
+  - 4598 FAILED 08:50:48, exit 1: frame 143 (E1 δ0 +0.00, step 650) "SCF run NOT
+    converged"; 83-142 kept.
+  - 4588 FAILED 07:23:22: frame 283 (E1 +0.70, 650); 261-282 kept.
+  - 4594 FAILED 09:43:41: frame 923 (E3 +0.50, 650); 861-922 kept.
+  - 4599 FAILED 11:13:17: frame 423 (E2 -0.30, 650); 361-422 kept.
+  - Root cause not established; see the step-650 pattern. With the old rule a rerun ran
+    across windows again: 4598 converged 83 from ATOMIC, then failed at 143.
+  - Cost of one window per job: a slow first frame per job (674-1132 s against 108-174 s).
+  - Agent: the first dry run of `select_frames.py` failed on argument order
+    (`--test-delta0` took the window dirs); the first check script read `COORD.xyz` as
+    xyz (it has no header). Both fixed before any output was used.
+- Next:
+  - ~22:45-23:00 (estimate from today's medians): the 16 jobs end. `check_labels.py` on
+    each; a failed frame is rerun to the end of its window (owner's ok); ledger.
+  - Frame → job map (v1 reruns overlap; v1b) for the extxyz export.
+  - δ(t) and OVL in `umbrella_check.py`; run on the 51 windows; register. Then Part D.
+  - Part B (9 E1 frames): the E3 chain has ended; ask the owner when to start.
+
 ## 2026-12-10 — neumann — Power outage recovered; check_labels.py; label batch running
 - Goal: recover the E3 chain after the NODE_FAIL of 4573; check T1-T3; plan and submit the
   label batch (owner's ok for each step).

@@ -13,6 +13,8 @@ One line per term.
 - **Status block**: the part of `CLAUDE.md` between the STATUS markers; current state only.
 - **Teach-back**: the owner explains a research decision in their own words before it is
   adopted. Dropped by ADR-0017.
+- **ASPC (SCF guess)**: CP2K wavefunction extrapolation over the previous frames, used by the
+  legacy label input (`REFTRAJ.out`: "Extrapolation method: ASPC"); why label jobs hold one window.
 - **delta (proton-transfer coordinate)**: d(O_D-H) - d(O_A-H); negative on the donor side,
   zero at the midpoint, positive on the acceptor side.
 - **E1–E4**: phase-0 proton-transfer channels from Zn-OH2: E1 to a urea O not bound to Zn,
@@ -48,6 +50,8 @@ One line per term.
   T2 (n10), T3 (n11) label frames 1-20, 21-40, 41-60 of `umbrella-v1` to measure the time
   per frame on each host, and their labels are kept.
 - **Umbrella window**: AIMD run restrained at δ0 by K(δ - δ0)^2; 17 per channel in Part C.
+- **umbrella-v1, umbrella-v1b**: label frame selections under `runs/labels/`: v1, 960 frames of
+  the 48 windows complete on 2026-12-09; v1b, 60 frames of E3 w+0.70 to +0.90.
 - **Uronium**: protonated urea, [H2N-C(OH)-NH2]+, protonated on the carbonyl O.
 - **ZU-8**: the hydrated eutectic ZnCl2:urea:H2O 1:3:8 of the scout report (Chem. Eng. J.
   493, 152526, 2024); the ratio is still to be confirmed.
