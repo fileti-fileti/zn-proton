@@ -124,3 +124,5 @@ neumann,4573,E3w+0.80,EPYC_9734,NODE_FAIL,0:0,2026-12-09T13:56:09,2026-12-09T18:
 neumann,4582,T1-n12,EPYC_9734,COMPLETED,0:0,2026-12-09T08:03:36,2026-12-09T08:48:10,2674,112,n12,/home/eudes/zn-proton-store/runs/labels/umbrella-v1/jobs/f0001-0020,83.1911,core-hours,2026-12-10T08:06:43+00:00
 neumann,4583,T2-n10,batch,COMPLETED,0:0,2026-12-09T08:03:36,2026-12-09T09:16:30,4374,128,n10,/home/eudes/zn-proton-store/runs/labels/umbrella-v1/jobs/f0021-0040,155.5200,core-hours,2026-12-10T08:06:43+00:00
 neumann,4584,T3-n11,batch,COMPLETED,0:0,2026-12-09T08:03:36,2026-12-09T09:14:13,4237,96,n11,/home/eudes/zn-proton-store/runs/labels/umbrella-v1/jobs/f0041-0060,112.9867,core-hours,2026-12-10T08:06:43+00:00
+neumann,4586,lab-n12,EPYC_9734,FAILED,1:0,2026-12-10T05:23:38,2026-12-10T06:17:12,3214,112,n12,/home/eudes/zn-proton-store/runs/labels/umbrella-v1/jobs/f0061-0160,99.9911,core-hours,2026-12-10T10:06:19+00:00
+neumann,4592,lab-n09,batch,FAILED,1:0,2026-12-10T05:23:38,2026-12-10T06:44:55,4877,128,n09,/home/eudes/zn-proton-store/runs/labels/umbrella-v1/jobs/f0661-0760,173.4044,core-hours,2026-12-10T10:06:19+00:00

@@ -21,6 +21,9 @@ One line per term.
   0.01 Å bins) have OVL < 0.02; makes a Part D channel inconclusive.
 - **Host (of an H)**: its nearest heavy atom (O, N, Cl, Zn, C; minimum image); a lasting
   host change is a Q0a event.
+- **Label chain (`lab-<node>`)**: Slurm job name shared by label jobs that run one after
+  another (`sbatch --dependency=singleton`); n12 runs three (`lab-n12`, `lab-n12b`,
+  `lab-n12c`) beside the E3 window.
 - **Label level**: the DFT settings of the training labels; here the legacy one: PBE-D3,
   DZVP-MOLOPT-SR-GTH, GTH-PBE, 650/65 Ry (ADR-0102).
 - **Leakage (train/test)**: test frames correlated with training frames (same run or

@@ -15,6 +15,91 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-10 — neumann — Power outage recovered; check_labels.py; label batch running
+- Goal: recover the E3 chain after the NODE_FAIL of 4573; check T1-T3; plan and submit the
+  label batch (owner's ok for each step).
+- Done:
+  - At start: 4572 (E3 w+0.70) COMPLETED at step 1500; 4573 (E3 w+0.80) NODE_FAIL at
+    2026-12-09 18:07:22, step 678; 4574 PENDING, DependencyNeverSatisfied; T1-T3
+    (4582-4584) COMPLETED, "frames labelled 20 of 20" each.
+  - Cause of the NODE_FAIL: a power outage. The headnode booted 2026-12-09 18:04:10 with no
+    shutdown record; n09, n05 and n12 booted 18:05:54-18:06:51. n01, n02, n04, n08, n10
+    and n11 stayed down*: no ping on eth or ib0, no DHCP request.
+  - Nodes (the owner ran xCAT `rpower`): `stat` gave "on" for the six (hung before PXE);
+    `on` changed nothing; after `reset` (~05:56) DHCP 05:57:24-05:57:47, BootTime
+    05:57:03-05:57:24, slurmd 05:59:35-06:00:11, all idle (ReturnToService = 2).
+  - E3 w+0.80 resumed: 4585 (n12) at 05:06:01 from step 678 with its `submit_n12.sh`
+    (outputs to `part1/`, STEPS 822, SCF_GUESS RESTART); step 679 at 05:07:12 (49.5 s);
+    `scontrol update` set 4574 to afterok:4585. Repo clean at `eb5a1b5`. Step 1000 at 07:06.
+  - Ledger: +5 rows (4572, 4573, 4582-4584; 1825.0889 core-h), `754ddac`; at session end
+    +2 rows (4586, 4592; 99.9911 + 173.4044 core-h).
+  - `src/dataset/check_labels.py` and 11 synthetic tests (`45e2f6f`); the 23 dataset tests
+    pass on Python 3.6.8. Run on T1-T3 and T0: all PASS (Results).
+  - Batch: 9 dirs of 100 frames (61-960) made at `45e2f6f`; checks: diff to the legacy
+    input = the five lines, `COORD.xyz` = first frame of each range (negative control on
+    frame 62 differs), `submit.sh` vs T1/T2, coverage 1..960. Submitted 4586-4594 at 05:23
+    with `--dependency=singleton` (n12 `lab-n12`, n09 `lab-n09`). Plan in the doc (`87c68a8`).
+  - 06:17, n10 and n11 back: 4594 (861-960) moved to n10 (`scontrol update`); 4589-4591
+    cancelled before they ran; 361-460 and 461-560 remade for n11, 561-660 for n10 at
+    `87c68a8` (4595-4597). The three unrun dirs were deleted first (`rm` is aliased to
+    `rm -i`; `/bin/rm -f` on their four files).
+  - 4586 failed on frame 83 (Problems); rerun of 83-160 as 4598 (n12) at `87c68a8`.
+  - 06:23, n12 filled (owner): 4588 renamed `lab-n12b`, 4598 `lab-n12c`; 4593, 4596 and
+    4597 cancelled before they ran; 361-460, 561-660 and 761-860 remade for n12 at
+    `87c68a8` (4599-4601). n12 448/448 CPUs: E3 + three label jobs. n10 and n11 keep 4594
+    and 4595.
+  - Doc `docs/dataset-umbrella-labels.md`: tool line (`45e2f6f`), plan (`87c68a8`),
+    redistribution and SCF rule (`902e33f`). Glossary: label chain.
+- Results:
+  - `check_labels.py` on T1-T3 and T0, all PASS: frames 20 of 20 (T0 5 of 5) in `.ener`,
+    forces, positions and `.out`; positions max |dx| = 0; step labels 1..20, 21..40,
+    41..60 (T0 1001..2009); 0 "SCF run NOT converged"; no stress tensor printed.
+  - Time per frame, median of frames 2-20: n12 108.8 s (112 ranks, beside 4572), n10
+    173.8 s (64), n11 176.5 s (48); frame 1: 627.5, 1125.8, 914.3 s. n09 (4592): frame 1
+    1138.8 s, frames 2-4 153.5-159.6 s. n12 (4586): frames 2-6 96.3-107.2 s.
+  - E3 step with one label job beside (4572 around T1): median 20.62 s before, 22.47 s
+    during, 20.71 s after.
+  - Legacy label runs: 0 "SCF run NOT converged" in the 10 `REFTRAJ.out` (934-980 frames
+    each; none has "PROGRAM ENDED").
+  - Not registered (dataset generation, exempt from the reading rule).
+- Decisions (owner, 2026-12-10):
+  - "ok, pode resubmeter o w+0.80 e ajustar o 4574"; "ok, pode commitar o ledger"; "ok,
+    pode fazer o check_labels.py"; "ok, pode aplicar no doc e commitar".
+  - Asked whether the label level was tested for proton transfer: no, that is Part B
+    (claim ID-2, pending). Owner: "mantém o ADR-0102, pode gerar os 9 diretórios"; the
+    batch runs now and Part B gives the error of PBE-D3 afterwards.
+  - "ok, pode submeter os 9 e commitar o doc"; "ok, pode redistribuir o batch assim";
+    "ok, enche o n12 e move os 3 jobs pra ele".
+  - SCF rule (doc, Batch): "ok, aprova a regra e pode submeter o 83-160". A failed frame k
+    is rerun as the first frame of a new job (SCF_GUESS ATOMIC); dropped and listed only if
+    it fails again; no IGNORE_CONVERGENCE_FAILURE; the legacy input is unchanged.
+  - Agent, small: 100-frame jobs (an n09 job below ~6 h at the T2/T3 times); one Slurm
+    name per chain.
+- Problems:
+  - 4573 NODE_FAIL from the power outage; 4574 waited with DependencyNeverSatisfied until
+    re-pointed. 4573 kept its restart, so 678 steps were not lost.
+  - The six nodes were hung "on", not off. The agent first told the owner to use `rpower on`
+    (wrong guess); `reset`, the owner's first plan, fixed it.
+  - 4586 FAILED 06:17:12, exit 1: frame 83 (E1 δ0 -0.30, step 650) "SCF run NOT
+    converged" (`qs_scf.F:605`). OT DIIS stuck at gradient ~9e-7, then OT SD to 100 inner
+    steps; the outer criterion (1e-6) was met, the inner one (1e-7) not, so CP2K aborts.
+    Frames 61-82 kept; rest in 4598.
+  - 4592 FAILED 06:44:55, exit 1: frame 681 (E3 δ0 -0.70, step 550, the first frame after
+    the E2 frames) not converged: gradient 1.4e-7 at inner step 100. Frames 661-680 kept.
+    681-760 not yet rerun (owner's ok pending).
+  - In both failed jobs the ABORT box sits at the top of `REFTRAJ.out` (header
+    overwritten); `check_labels.py` fails such partial jobs by design.
+  - The umbrella frames, 25 fs apart, converge slower than the legacy frames (1 fs apart,
+    equilibrium AIMD); more SCF failures are expected, mostly near the barrier.
+- Next:
+  - Owner's ok: rerun 681-760 (n09 is free).
+  - The full-n12 check (E3 step, label time per frame) was still running at session end.
+  - ~10:00-11:30: 4598, 4587, 4588, 4594, 4595 and 4585 end; `check_labels.py`; reruns for
+    SCF failures; ledger. ~13:30: 4599-4601 end; all v1 labels; partial jobs: which job
+    holds each frame, for the extxyz export.
+  - E3: 4574 after 4585 (~19:30-20:30); then the second selection (E3 w+0.70 to +0.90) and
+    its labels; δ/OVL code.
+
 ## 2026-12-09 — neumann — T0 passed; test jobs T1-T3 submitted
 - Goal: check T0 (4581) against the legacy labels; if it passes, make and submit T1-T3
   (owner's ok).
