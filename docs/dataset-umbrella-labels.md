@@ -91,6 +91,12 @@ the owner's ok first.
       LOW, no &PRINT &STRESS_TENSOR): the legacy labels carry no virial, nor will these.
 - **Batch.** The other frames, in ranges over n12 and n09-n11. E3 w+0.70 to +0.90 follow
   when the chain ends.
+  - Plan (owner's ok, 2026-12-10; n10 and n11 down): 9 jobs of 100 frames, made at
+    `45e2f6f`. n12 (`lab-n12`): 61-160 to 561-660, six jobs; n09 (`lab-n09`, 64 ranks):
+    661-760, 761-860, 861-960. One label job at a time per node (`sbatch
+    --dependency=singleton`): with T1 beside 4572 the E3 step went from 20.6 to 22.5 s
+    (median), and the E3 chain is on the critical path. 100 frames keep an n09 job below
+    ~6 h at the T2/T3 times (at most 185 s per frame).
 - **Cost estimate** (floor, not a result). The legacy labels took 16.8 s per single point
   on 448 cores, about 2.1 core-h per frame. That gives at least about 2,100 core-h for
   1,020 frames. The real number comes from T1-T3.
