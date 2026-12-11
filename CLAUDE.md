@@ -142,34 +142,38 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-10 — neumann
-- State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final, ID-2 and ID-3 pending; results
-  `phase0-q0a-audit`, `umbrella-timing`. Part C: 51/51 windows complete (last: E3 w+0.90,
-  4574, 2026-12-10 19:41). Dataset (ADR-0102, `docs/dataset-umbrella-labels.md`):
-  `umbrella-v1` 708 of 960 frames labelled; the other 252 and `umbrella-v1b` (60, E3
-  w+0.70 to +0.90) in 16 one-window jobs 4602-4617 (n12 four chains, n09-n11 one each),
-  submitted 20:19, end ~22:45-23:00 (estimate). Not on SDumont.
+- Updated: 2026-12-11 — neumann
+- State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-4 pending (ID-2
+  withdrawn 2026-12-11 before any result, replaced by ID-4). Dataset labels complete
+  (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job maps in
+  `runs/labels/*/label_map.tsv`. δ(t) of the 51 windows: `runs/phase0/umbrella-check-2026-12-11/`
+  (not registered). Part B (E1-E3, 2 kcal/mol): 27 frames and 3 clusters in
+  `runs/phase0/partB/`; `src/partb/make_cluster_job.py` makes 14 levels. pB-T1 4621 ended:
+  PBE ok (259 s); RI-MP2 ran (409 s) but its energy is broken (journal 2026-12-11,
+  Problems). Not on SDumont.
 - Now (neumann):
-  - As 4602-4617 end: `check_labels.py`; a failed frame → rerun to the end of its window
-    (owner's ok); ledger.
-  - When all labels pass: a frame → job map (v1 reruns overlap; v1b) for the extxyz export.
-  - δ(t) and OVL in `umbrella_check.py` (code and synthetic test may come first, owner ok);
-    then run it on the 51 windows, clean tree, register.
+  - Diagnose the broken T1 MP2: propose a small job (ERI_METHOD default vs OS; SCF by
+    diagonalization vs OT); owner's ok.
+  - Then propose pB-T2 (cutoff, vacuum, RI size, RPA quadrature on ΔE -0.7 -> +0.7 of E1;
+    ccGRB-Q time; D3 names of PBE0, BLYP, B3LYP); owner's ok.
+  - Then Part B on the 27 frames x levels; claim ID-4.
 - Later:
-  - Part D (ΔG of E2, E3 vs E1, MBAR) after δ/OVL; claim ID-3.
-  - Part B on 9 E1 frames (owner: after the chains end; E3 ended, labels end tonight):
-    error of PBE-D3 (ADR-0102); ID-2.
-  - Labels to extxyz + manifest + sha256; copy neumann → laptop → SDumont; merge there.
+  - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
+    → laptop → SDumont; merge there.
+  - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3 (after Part B).
+  - Part B periodic layer (E1, descriptive).
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
+  - r2SCAN-D3: D3(BJ) parameters of the original paper via D3BJ_SCALING (checked at the
+    source), or drop r2SCAN from Part B.
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
     labels (`docs/legacy-dataset.md`, open points 1 and 8).
   - DFT check on MLMD frames as validation of the trained model: yes or no (ADR-0102).
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-10, end-of-session commit on top of `87f9d8b`
+- Last sync — neumann: 2026-12-11, end-of-session commit on top of `a3bd051`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

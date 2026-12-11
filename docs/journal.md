@@ -15,6 +15,81 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-11 — neumann — Labels complete; Part B amended (2 kcal/mol, E1-E3); frames, clusters, pB-T1
+- Goal: check the 16 label jobs, ledger, frame -> job map; then (owner) confirm the label
+  level before training: Part B first.
+- Done:
+  - `check_labels.py` on 4602-4617: 16 PASS, 0 FAIL (no "SCF run NOT converged").
+  - Ledger +16 rows (4602-4617, 2189.4756 core-h), `ffe2626`.
+  - `src/dataset/label_map.py` + synthetic test, `b948bd9`. Maps at `b948bd9`:
+    `runs/labels/umbrella-v1/label_map.tsv` (960 rows), `umbrella-v1b/label_map.tsv` (60).
+    The 6 failed jobs give their converged frames: 4586 61-82, 4598 83-142, 4588 261-282,
+    4599 361-422, 4592 661-680, 4594 861-922 (248 frames); their kept frames now also pass
+    the per-frame checks (steps, positions, force elements).
+  - Part B amended before any Part B job or result: 2.0 kcal/mol, E2 and E3 added, verdict
+    per channel; ID-4 replaces ID-2 (withdrawn), `b59e736`.
+  - δ(t) in `analysis/phase0/umbrella_check.py` + test, `46413b7`; run on the 51 windows at
+    `46413b7` -> `runs/phase0/umbrella-check-2026-12-11/`. Checks: 51 complete, input ok,
+    no missing steps; step 0 = COORD 51/51; δ step 0 = start_delta 19/19; chained COORD =
+    neighbour's last frame 32/32; 51 δ files, steps 0-1500. Negative control: the test
+    fails on the old code.
+  - `analysis/phase0/partb_frames.py` + test, `ef3e7e8` (negative control: "first" instead
+    of "last" frame fails 2 tests); run -> `runs/phase0/partB/frames/`: 27 of 27 frames,
+    none missing; E3 +0.15 taken from w+0.20 (w+0.10 had none within 0.05 Å). Independent
+    plain-Python δ from the written frames: within 5e-7 Å of the comment.
+  - `analysis/phase0/partb_clusters.py` + test, `0c89866`; run -> `runs/phase0/partB/clusters/`:
+    E1 36 atoms (Zn 457), E2 36 (Zn 445), E3 60 (Zn 457, and Zn 446 of the acceptor Cl 460
+    with its shell); charge 0 in all three; largest interatomic distance 10.46, 12.49,
+    15.71 Å. δ = -0.7 frames: 49 urea, 17 water, 16 Zn, 32 Cl in each.
+  - `src/partb/make_cluster_job.py` + test, `9630ed8`; 14 levels, `a3bd051` (the T1 inputs
+    are byte-identical with the new code; the 14 E3 inputs pass `cp2k.psmp --check`; every
+    basis, AUX_FIT basis and potential name is in its module data file).
+  - pB-T1 4621 submitted 05:59:10 on n12 from `runs/phase0/partB/tests/T1` at `9630ed8`
+    (112 MPI x 2 OpenMP, --mem=0): E1 δ = -0.7 cluster, PBE-D3/DZVP 650/65 then HF + RI-MP2
+    /ccGRB-T 800/60. 4621 COMPLETED 06:10:19, exit 0:0, 00:11:09; ledger +1 row
+    (41.6267 core-h). PBE: exit 0, 259 s. MP2: exit 0, 409 s, but its energy is broken
+    (Problems).
+- Results:
+  - Dataset labels complete: 1020 of 1020 frames (v1 840 train + 120 test, v1b 60 train);
+    none dropped.
+  - Not registered: label maps, δ run (with OVL later), Part B frames and clusters (inputs).
+- Decisions (owner, 2026-12-11):
+  - "ok, pode fazer o ledger e o commit"; "ok, pode fazer o mapa".
+  - Order: "Vamos terminar de gerar todo o dataset, confirmar a precisao do metodo usado na
+    rotulagem para depois fazer 2 e 3" (export and δ/OVL after Part B); 1 kcal/mol too strict.
+  - "ok, 2 kcal/mol e estende para E2 e E3"; "ok, pode aplicar os diffs e commitar".
+  - "ok, pode começar pelo passo 1" (δ), then steps 2, 3, 4; "ok, pode submeter o T1";
+    "ok, pode aplicar, commitar e rodar o /end-session" (levels).
+  - Agent choices in the approved diffs: ±0.15 from w±0.1 then w±0.2; E3 cluster with the
+    acceptor's Zn and its shell; periodic layer E1 only; labels kept only if adequate in
+    all three channels; one basis and pseudopotential (TZV2P-MOLOPT-PBE-GTH, GTH-PBE, UZH)
+    for every non-label functional; D3 zero damping; ADMM2 with admm-tzp, PBEX or BECKE88X;
+    RPA@PBE, minimax 12 points; MP2 with GTH-PBE (no GTH-HF for Cl or Zn in the module).
+    Provisional for T1, to converge in T2: 6 Å vacuum, MP2 cutoff 800/60, RI_AUX LARGE.
+- Problems:
+  - `partb_clusters.py`: the first internal check (pairs closer than L/2 only) missed a
+    broken unwrap (negative control: the E3 test still passed). Fixed before the commit:
+    pairs within 4.0 Å in the periodic frame must keep their distance, and no pair may be
+    closer in the cluster than its minimum image.
+  - r2SCAN-D3: this CP2K build has no D3 parameters for r2SCAN; level not made.
+  - D3 table names for PBE0, BLYP, B3LYP not confirmed in the binary (CP2K aborts if missing).
+  - pB-T1 PBE: the first inner SCF loop from ATOMIC reached 100 steps; the outer loop
+    converged (2 outer iterations, 116 steps).
+  - pB-T1 MP2 (4621, `E1_d-0.70_mp2_ccgrb-t_c800.out`): HF converged (26 inner steps,
+    outer loop in 2 iterations, 0 warnings), then "MP2 Exchange Energy =
+    8273589247.22735595703125" and `****` (format overflow) for the MP2 Coulomb energy, the
+    SO/SS components and the total energy. RI: 2968 auxiliary functions (auto RI_AUX
+    LARGE), 792 basis functions, 61 occupied, 731 virtual; peak 1809 MiB per rank; MP2 part
+    22.2 s. Root cause not established. Candidates to test: ERI_METHOD OS (agent's choice
+    for non-periodic) against the default; virtual-orbital energies after an OT SCF.
+  - Agent: a command with `rm -rf` was denied by the settings; redone without it.
+- Next:
+  - Find why the T1 MP2 energy is broken: propose a small diagnostic job (same input with
+    ERI_METHOD default instead of OS; SCF by diagonalization instead of OT), owner's ok.
+  - Then pB-T2: convergence of ΔE(δ -0.7 -> +0.7) in E1 for cutoff, vacuum, RI size, RPA
+    quadrature; ccGRB-Q time; the D3 names of PBE0, BLYP, B3LYP.
+  - r2SCAN-D3 decision; then Part B on the 27 frames; claim ID-4.
+
 ## 2026-12-10 — neumann — Batch checked; one-window label jobs submitted (4602-4617)
 - Goal: check the ended label jobs and the E3 chain; see which nodes are free; label every
   missing frame (owner: "vamos analisar quais nós estão vazios, se tem ainda simulações

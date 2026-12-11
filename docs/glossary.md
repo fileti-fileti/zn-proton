@@ -55,3 +55,12 @@ One line per term.
 - **Uronium**: protonated urea, [H2N-C(OH)-NH2]+, protonated on the carbonyl O.
 - **ZU-8**: the hydrated eutectic ZnCl2:urea:H2O 1:3:8 of the scout report (Chem. Eng. J.
   493, 152526, 2024); the ratio is still to be confirmed.
+- **ADMM**: auxiliary density matrix method; CP2K computes the HF exchange in a small
+  auxiliary basis (admm-*) plus a GGA exchange correction; Part B runs hybrids with and without it.
+- **ccGRB-T/Q**: triple- and quadruple-zeta Gaussian basis sets for GTH pseudopotentials
+  (`BASIS_ccGRB_UZH`); the Part B MP2 and RPA reference, extrapolated T -> Q.
+- **Label map**: `runs/labels/<set>/label_map.tsv` (`src/dataset/label_map.py`): for each frame,
+  the job dir and output row whose labels count (the job that converged it).
+- **Part B cluster**: the non-periodic cut of one channel, same atoms in its 9 frames
+  (`analysis/phase0/partb_clusters.py`, `runs/phase0/partB/clusters/`).
+- **pB-T<n>**: Part B test jobs (`runs/phase0/partB/tests/T<n>`); not the label tests T0-T3.
