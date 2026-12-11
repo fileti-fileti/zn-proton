@@ -90,6 +90,47 @@ class MakeClusterJob(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.make([("E9", "-0.70", "pbe-d3_dzvp", 650, 65)] * 2)
 
+    def test_levels_listed(self):
+        want = {"pbe-d3_dzvp", "mp2_ccgrb-t", "mp2_ccgrb-q", "rpa_ccgrb-t", "rpa_ccgrb-q"}
+        for f in ("pbe", "revpbe", "blyp", "pbe0", "revpbe0", "b3lyp"):
+            want.add("%s-d3_tzv2p" % f)
+        for f in ("pbe0", "revpbe0", "b3lyp"):
+            want.add("%s-d3_tzv2p_admm" % f)
+        self.assertEqual(set(mk.LEVELS), want)
+
+    def test_dft_levels(self):
+        job = self.make([("E9", "-0.70", lv, 650, 65) for lv in
+                         ("revpbe-d3_tzv2p", "b3lyp-d3_tzv2p", "revpbe0-d3_tzv2p_admm")])
+        rev, b3, admm = [self.read(c["input"]) for c in job["calcs"]]
+        self.assertIn("PARAMETRIZATION REVPBE", rev)
+        self.assertIn("REFERENCE_FUNCTIONAL revPBE\n", rev)
+        self.assertNotIn("&HF", rev)
+        self.assertIn("&KIND Zn\n      BASIS_SET TZV2P-MOLOPT-PBE-GTH-q12\n"
+                      "      POTENTIAL GTH-PBE-q12", rev)
+        self.assertIn("&XC_FUNCTIONAL B3LYP", b3)
+        self.assertIn("FRACTION 0.2\n", b3)
+        self.assertIn("REFERENCE_FUNCTIONAL B3LYP", b3)
+        self.assertNotIn("AUXILIARY_DENSITY_MATRIX_METHOD", b3)
+        self.assertIn("SCALE_X 0.75", admm)
+        self.assertIn("FRACTION 0.25\n", admm)
+        self.assertIn("ADMM_TYPE ADMM2\n      EXCH_CORRECTION_FUNC PBEX", admm)
+        self.assertIn("BASIS_SET_FILE_NAME BASIS_MOLOPT_UZH\n"
+                      "    BASIS_SET_FILE_NAME BASIS_ADMM_UZH", admm)
+        self.assertIn("BASIS_SET AUX_FIT admm-tzp-q7", admm)
+
+    def test_wavefunction_levels(self):
+        job = self.make([("E9", "-0.70", "mp2_ccgrb-q", 800, 60),
+                         ("E9", "-0.70", "rpa_ccgrb-t", 800, 60)])
+        mp2, rpa = [self.read(c["input"]) for c in job["calcs"]]
+        self.assertIn("BASIS_SET ccGRB-Q-q12", mp2)
+        self.assertIn("&RI_MP2", mp2)
+        self.assertIn("&XC_FUNCTIONAL PBE", rpa)
+        self.assertIn("&RI_RPA\n          MINIMAX_QUADRATURE TRUE\n"
+                      "          QUADRATURE_POINTS 12\n"
+                      "          &HF\n            FRACTION 1.0", rpa)
+        self.assertIn("AUTO_BASIS RI_AUX LARGE", rpa)
+        self.assertNotIn("vdW_POTENTIAL", rpa)
+
     def test_parse_calc(self):
         self.assertEqual(mk.parse_calc("E1:-0.70:mp2_ccgrb-t:800:60"),
                          ("E1", "-0.70", "mp2_ccgrb-t", 800, 60))

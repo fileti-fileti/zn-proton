@@ -9,12 +9,23 @@ Each --calc CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF adds one input, run in the orde
   - charge and multiplicity from the cluster file;
   - SCF as the legacy label input (OT DIIS, FULL_KINETIC, EPS_SCF 1e-7, outer 1e-6,
     SCF_GUESS ATOMIC, EPS_DEFAULT 1e-12, NGRIDS 4).
-Levels (LEVELS below):
-  pbe-d3_dzvp  the label level: PBE, DFTD3 pair potential (PBE reference), DZVP-MOLOPT-SR-GTH,
-               GTH-PBE (BASIS_MOLOPT, POTENTIAL), as ~/zinco-ml/reftraj/300/set-1/REFTRAJ.inp;
-  mp2_ccgrb-t  HF + RI-MP2, ccGRB-T (BASIS_ccGRB_UZH) with GTH-PBE (POTENTIAL_UZH; the module
-               has no GTH-HF for Cl or Zn), RI basis AUTO_BASIS RI_AUX LARGE, ERI_METHOD OS
-               (non-periodic), HFX MAX_MEMORY and MP2 MEMORY per MPI rank as below.
+Levels (LEVELS below; the doc's Part B list, r2SCAN-D3 not yet: no D3 parameters for it in
+this CP2K build):
+  pbe-d3_dzvp   the label level: PBE, DFTD3 pair potential (PBE reference), DZVP-MOLOPT-SR-GTH,
+                GTH-PBE (BASIS_MOLOPT, POTENTIAL), as ~/zinco-ml/reftraj/300/set-1/REFTRAJ.inp;
+  <xc>-d3_tzv2p  pbe, revpbe, blyp, pbe0, revpbe0, b3lyp: TZV2P-MOLOPT-PBE-GTH-q* with
+                GTH-PBE-q* (BASIS_MOLOPT_UZH, POTENTIAL_UZH; one basis and pseudopotential for
+                every functional), DFTD3 zero damping as the label level, REFERENCE_FUNCTIONAL
+                = the functional; hybrids with full HFX (FRACTION 0.25, B3LYP 0.20; Coulomb,
+                non-periodic);
+  <hybrid>-d3_tzv2p_admm  the same with ADMM2, AUX_FIT admm-tzp-q* (BASIS_ADMM_UZH),
+                exchange correction PBEX (PBE0, revPBE0) or BECKE88X (B3LYP);
+  mp2_ccgrb-t, mp2_ccgrb-q  HF + RI-MP2, ccGRB-T/Q (BASIS_ccGRB_UZH) with GTH-PBE
+                (POTENTIAL_UZH; the module has no GTH-HF for Cl or Zn), RI basis AUTO_BASIS
+                RI_AUX LARGE, ERI_METHOD OS (non-periodic);
+  rpa_ccgrb-t, rpa_ccgrb-q  RPA@PBE (EXX + RPA correlation), same basis, RI and integrals,
+                minimax quadrature with 12 points.
+HFX MAX_MEMORY and MP2/RPA MEMORY are per MPI rank, as below.
 Host n12: the owner's reference layout (~/prussian-blue/cubo/dataset/cubo222/submit_FM_test.sh):
 112 MPI x 2 OpenMP, --mem=0, EPYC_9734. Inputs run one after another; each start, exit and
 wall time goes to commit_at_start.txt.
@@ -44,40 +55,90 @@ D3 = """      &vdW_POTENTIAL
         &PAIR_POTENTIAL
           TYPE DFTD3
           PARAMETER_FILE_NAME dftd3.dat
-          REFERENCE_FUNCTIONAL PBE
+          REFERENCE_FUNCTIONAL %s
         &END PAIR_POTENTIAL
       &END vdW_POTENTIAL
 """
+SCREEN_MEM = """{pad}  &SCREENING
+{pad}    EPS_SCHWARZ 1.0E-10
+{pad}  &END SCREENING
+{pad}  &MEMORY
+{pad}    MAX_MEMORY %d
+{pad}  &END MEMORY
+""" % HF_MEM_MIB
+# exchange-correlation part of each functional; hybrids: (text, HF fraction)
+FUNCTIONALS = {
+    "pbe": ("      &XC_FUNCTIONAL PBE\n      &END XC_FUNCTIONAL\n", None, "PBE"),
+    "revpbe": ("      &XC_FUNCTIONAL\n        &PBE\n          PARAMETRIZATION REVPBE\n"
+               "        &END PBE\n      &END XC_FUNCTIONAL\n", None, "revPBE"),
+    "blyp": ("      &XC_FUNCTIONAL BLYP\n      &END XC_FUNCTIONAL\n", None, "BLYP"),
+    "pbe0": ("      &XC_FUNCTIONAL PBE0\n      &END XC_FUNCTIONAL\n", 0.25, "PBE0"),
+    "revpbe0": ("      &XC_FUNCTIONAL\n        &PBE\n          PARAMETRIZATION REVPBE\n"
+                "          SCALE_X 0.75\n          SCALE_C 1.0\n        &END PBE\n"
+                "      &END XC_FUNCTIONAL\n", 0.25, "revPBE0"),
+    "b3lyp": ("      &XC_FUNCTIONAL B3LYP\n      &END XC_FUNCTIONAL\n", 0.20, "B3LYP"),
+}
+ADMM_CORR = {"pbe0": "PBEX", "revpbe0": "PBEX", "b3lyp": "BECKE88X"}
+
+
+def hf_section(fraction, pad="      "):
+    return ("%s&HF\n%s  FRACTION %s\n" % (pad, pad, fraction) + SCREEN_MEM.format(pad=pad)
+            + "%s&END HF\n" % pad)
+
+
+def tzv2p(el):
+    return "TZV2P-MOLOPT-PBE-GTH-q%d" % Q[el]
+
+
+def gth_pbe(el):
+    return "GTH-PBE-q%d" % Q[el]
+
+
+def dft_level(name, admm=False):
+    text, frac, ref = FUNCTIONALS[name]
+    xc = text + (hf_section(frac) if frac else "") + D3 % ref
+    extra = ""
+    if admm:
+        extra = ("    &AUXILIARY_DENSITY_MATRIX_METHOD\n      ADMM_TYPE ADMM2\n"
+                 "      EXCH_CORRECTION_FUNC %s\n    &END AUXILIARY_DENSITY_MATRIX_METHOD\n"
+                 % ADMM_CORR[name])
+    return {"basis_files": ["BASIS_MOLOPT_UZH"] + (["BASIS_ADMM_UZH"] if admm else []),
+            "potential_file": "POTENTIAL_UZH", "dft_extra": extra, "basis": tzv2p,
+            "potential": gth_pbe,
+            "aux_fit": (lambda el: "admm-tzp-q%d" % Q[el]) if admm else None, "xc": xc}
+
+
+def wfc_level(kind, zeta):
+    if kind == "mp2":
+        xc = ("      &XC_FUNCTIONAL NONE\n      &END XC_FUNCTIONAL\n" + hf_section(1.0)
+              + "      &WF_CORRELATION\n        MEMORY %d\n        &RI_MP2\n"
+                "        &END RI_MP2\n" % MP2_MEM_MIB)
+    else:
+        xc = ("      &XC_FUNCTIONAL PBE\n      &END XC_FUNCTIONAL\n"
+              "      &WF_CORRELATION\n        MEMORY %d\n        &RI_RPA\n"
+              "          MINIMAX_QUADRATURE TRUE\n          QUADRATURE_POINTS 12\n"
+              % MP2_MEM_MIB + hf_section(1.0, pad="          ") + "        &END RI_RPA\n")
+    xc += ("        &INTEGRALS\n          ERI_METHOD OS\n        &END INTEGRALS\n"
+           "      &END WF_CORRELATION\n")
+    return {"basis_files": ["BASIS_ccGRB_UZH"], "potential_file": "POTENTIAL_UZH",
+            "dft_extra": "    AUTO_BASIS RI_AUX LARGE\n",
+            "basis": lambda el: "ccGRB-%s-q%d" % (zeta, Q[el]), "potential": gth_pbe,
+            "aux_fit": None, "xc": xc}
+
+
 LEVELS = {
     "pbe-d3_dzvp": {
-        "basis_file": "BASIS_MOLOPT", "potential_file": "POTENTIAL", "dft_extra": "",
-        "basis": lambda el: "DZVP-MOLOPT-SR-GTH", "potential": lambda el: "GTH-PBE-q%d" % Q[el],
-        "xc": "      &XC_FUNCTIONAL PBE\n      &END XC_FUNCTIONAL\n" + D3},
-    "mp2_ccgrb-t": {
-        "basis_file": "BASIS_ccGRB_UZH", "potential_file": "POTENTIAL_UZH",
-        "dft_extra": "    AUTO_BASIS RI_AUX LARGE\n",
-        "basis": lambda el: "ccGRB-T-q%d" % Q[el], "potential": lambda el: "GTH-PBE-q%d" % Q[el],
-        "xc": """      &XC_FUNCTIONAL NONE
-      &END XC_FUNCTIONAL
-      &HF
-        FRACTION 1.0
-        &SCREENING
-          EPS_SCHWARZ 1.0E-10
-        &END SCREENING
-        &MEMORY
-          MAX_MEMORY %d
-        &END MEMORY
-      &END HF
-      &WF_CORRELATION
-        MEMORY %d
-        &RI_MP2
-        &END RI_MP2
-        &INTEGRALS
-          ERI_METHOD OS
-        &END INTEGRALS
-      &END WF_CORRELATION
-""" % (HF_MEM_MIB, MP2_MEM_MIB)},
+        "basis_files": ["BASIS_MOLOPT"], "potential_file": "POTENTIAL", "dft_extra": "",
+        "basis": lambda el: "DZVP-MOLOPT-SR-GTH", "potential": gth_pbe, "aux_fit": None,
+        "xc": FUNCTIONALS["pbe"][0] + D3 % "PBE"},
 }
+for _f in FUNCTIONALS:
+    LEVELS["%s-d3_tzv2p" % _f] = dft_level(_f)
+    if FUNCTIONALS[_f][1]:
+        LEVELS["%s-d3_tzv2p_admm" % _f] = dft_level(_f, admm=True)
+for _k in ("mp2", "rpa"):
+    for _z in ("T", "Q"):
+        LEVELS["%s_ccgrb-%s" % (_k, _z.lower())] = wfc_level(_k, _z)
 
 INPUT = """&GLOBAL
   PROJECT {project}
@@ -88,8 +149,7 @@ INPUT = """&GLOBAL
 &FORCE_EVAL
   METHOD Quickstep
   &DFT
-    BASIS_SET_FILE_NAME {basis_file}
-    POTENTIAL_FILE_NAME {potential_file}
+{basis_files}    POTENTIAL_FILE_NAME {potential_file}
 {dft_extra}    CHARGE {charge}
     MULTIPLICITY {multiplicity}
     &MGRID
@@ -195,8 +255,12 @@ def edge(frames, margin):
 
 def kinds(level, elements):
     lv = LEVELS[level]
-    return "".join("    &KIND %s\n      BASIS_SET %s\n      POTENTIAL %s\n    &END KIND\n"
-                   % (el, lv["basis"](el), lv["potential"](el)) for el in elements)
+    out = []
+    for el in elements:
+        aux = ("      BASIS_SET AUX_FIT %s\n" % lv["aux_fit"](el)) if lv["aux_fit"] else ""
+        out.append("    &KIND %s\n      BASIS_SET %s\n%s      POTENTIAL %s\n    &END KIND\n"
+                   % (el, lv["basis"](el), aux, lv["potential"](el)))
+    return "".join(out)
 
 
 def tag(channel, grid):
@@ -227,7 +291,8 @@ def make(clusters, calcs, margin, out, name, commit, walltime):
         lv = LEVELS[level]
         els = sorted({a[0] for a in atoms})
         project = "%s_%s_c%d" % (t, level, cutoff)
-        text = INPUT.format(project=project, basis_file=lv["basis_file"],
+        files = "".join("    BASIS_SET_FILE_NAME %s\n" % f for f in lv["basis_files"])
+        text = INPUT.format(project=project, basis_files=files,
                             potential_file=lv["potential_file"], dft_extra=lv["dft_extra"],
                             charge=int(kv["charge"]), multiplicity=int(kv["multiplicity"]),
                             cutoff=cutoff, rel_cutoff=rel, xc=lv["xc"], edge=edges[ch][0],
