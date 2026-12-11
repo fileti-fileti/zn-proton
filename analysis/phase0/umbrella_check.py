@@ -13,7 +13,10 @@ Per complete window (last step = STEPS of its input):
 - conserved quantity: drift (linear fit over the window), meV/atom/ps;
 - start: step 0 equals COORD.xyz; for a chained window COORD.xyz equals the last frame
   (step STEPS) of its neighbour (window.json start_from).
-The reaction coordinate δ and window overlap are not computed here.
+- reaction coordinate: δ(t) = d(D-H) - d(A-H), minimum image (the CP2K CV; atoms from
+  window.json), every step, in delta/<channel>_<window>.tsv; mean, std, min, max over
+  t > 250 fs; δ at step 0 vs window.json start_delta, where the window has one.
+Window overlap (Part D) is not computed here.
 
 Usage (analysis env), from the repo root:
   source /home/eudes/miniforge3/etc/profile.d/conda.sh && conda activate analysis
@@ -38,12 +41,14 @@ HA_MEV = 27211.386          # meV per Hartree
 DISCARD_FS = 250.0          # Part D: first 250 fs of each window discarded
 DESIGN = {"K": 60.0, "STEPS": 1500, "TIMESTEP": 0.5, "TEMPERATURE": 300.0}   # Part C
 TOL_X = 1e-6                # Å, identity of start geometries (10-decimal text)
+TOL_D = 5.1e-5              # Å, start_delta is rounded to 4 decimals (make_windows.py)
 
 COLS = ["channel", "window", "dir", "status", "last_step", "parts", "missing_steps",
         "repeated_steps", "rep_max_dEpot_Ha", "rep_max_dx_A", "input", "start",
         "disp_max_A", "disp_max_boundary_A", "dcons_max_meV_atom",
         "dcons_max_boundary_meV_atom", "cons_drift_meV_atom_ps", "T_mean_0_250",
-        "T_mean", "T_std", "T_min", "T_max"]
+        "T_mean", "T_std", "T_min", "T_max", "delta0", "delta_step0_A", "delta_mean_A",
+        "delta_std_A", "delta_min_A", "delta_max_A"]
 
 
 def read_input(path):
@@ -159,6 +164,21 @@ def cell_length(wdir):
     return abc[0]
 
 
+def delta(x, d, h, a, L):
+    """δ = d(D-H) - d(A-H), minimum image; x (n, N, 3) -> (n,), Å."""
+    dh = np.sqrt((q.mic(x[:, h] - x[:, d], L) ** 2).sum(-1))
+    ah = np.sqrt((q.mic(x[:, h] - x[:, a], L) ** 2).sum(-1))
+    return dh - ah
+
+
+def write_delta(path, series):
+    steps, t, dlt = series
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as fh:
+        fh.write("step\ttime_fs\tdelta_A\n")
+        fh.writelines("%d\t%.1f\t%.6f\n" % r for r in zip(steps, t, dlt))
+
+
 def fmt(v, f="%.3f"):
     return "" if v is None else (f % v)
 
@@ -172,7 +192,7 @@ def check_window(wdir, meta):
     row["last_step"] = "" if last is None else last
     if last != steps:
         row["status"] = "incomplete"
-        return row, None
+        return row, None, None
     row["status"] = "complete"
     m = merge(sources(wdir))
     n_at = m["pos"].shape[1]
@@ -225,8 +245,21 @@ def check_window(wdir, meta):
     ends = {"first": m["pos"][0] if ps[0] == 0 else None,
             "last": m["pos"][-1] if ps[-1] == steps else None,
             "coord": read_coord(coord) if os.path.exists(coord) else None}
+    # reaction coordinate
+    dlt = delta(m["pos"], meta["donor"], meta["H"], meta["acceptor"], L)
+    tpos = ps * DESIGN["TIMESTEP"]
+    kept_d = dlt[tpos > DISCARD_FS]
+    row["delta0"] = meta["delta0"]
+    row["delta_step0_A"] = fmt(dlt[0] if ps[0] == 0 else None, "%.4f")
+    for k, f in (("mean", np.mean), ("std", np.std), ("min", np.min), ("max", np.max)):
+        row["delta_%s_A" % k] = fmt(f(kept_d) if kept_d.size else None, "%.4f")
+    sd = meta.get("start_delta")
+    if sd is not None and ps[0] == 0:
+        dd = abs(float(dlt[0]) - sd)
+        notes.append("delta step0=start_delta" if dd <= TOL_D
+                     else "delta step0-start_delta %.1e A" % dd)
     row["start"] = ", ".join(notes)
-    return row, ends
+    return row, ends, (ps, tpos, dlt)
 
 
 def git_state():
@@ -249,8 +282,11 @@ def main(argv=None):
         if not os.path.exists(os.path.join(w, "window.json")):
             continue
         meta = json.load(open(os.path.join(w, "window.json")))
-        row, e = check_window(w, meta)
+        row, e, ser = check_window(w, meta)
         rows.append(row)
+        if ser is not None:
+            name = "%s_%s.tsv" % (row["channel"], row["window"])
+            write_delta(os.path.join(a.out, "delta", name), ser)
         metas[w] = meta
         if e is not None:
             ends[w] = e
@@ -276,7 +312,8 @@ def main(argv=None):
     head, dirty = git_state()
     json.dump({"script": os.path.relpath(os.path.abspath(__file__), REPO), "commit": head,
                "dirty_tree": dirty, "date": datetime.datetime.now().isoformat(timespec="seconds"),
-               "argv": sys.argv, "discard_fs": DISCARD_FS, "design": DESIGN},
+               "argv": sys.argv, "discard_fs": DISCARD_FS, "design": DESIGN,
+               "delta": "d(D-H) - d(A-H), minimum image, A; stats over t > discard_fs"},
               open(os.path.join(a.out, "umbrella_check.json"), "w"), indent=1)
     return 0
 
