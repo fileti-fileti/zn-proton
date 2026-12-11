@@ -34,7 +34,9 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Evidence: `results/phase0-q0a-audit/` (commit 7bd22f0).
 - Method: `docs/phase0-event-audit.md`, Part A. Jobs: none. Cost: none.
 
-### ID-2. Which CP2K level reproduces the RI-MP2 energy profile of E1 within 1 kcal/mol? (pending)
+### ID-2. Which CP2K level reproduces the RI-MP2 energy profile of E1 within 1 kcal/mol? (withdrawn)
+- Withdrawn 2026-12-11 (owner), before any Part B job or result: tolerance 2.0 kcal/mol and
+  E2, E3 added. Replaced by ID-4.
 - Rule, fixed before the result: `docs/phase0-event-audit.md`, Part B (fixed 2026-12-01,
   owner's ok).
 - Numbers: none yet.
@@ -54,3 +56,15 @@ result and never changed afterwards; a changed rule makes a new claim.
   composition.
 - Evidence: none yet.
 - Method: `docs/phase0-event-audit.md`, Part D. Jobs: none. Cost: none.
+
+### ID-4. Which CP2K levels match the RI-MP2 profiles of E1, E2, E3 within 2 kcal/mol? (pending)
+- Rule, fixed before the result: `docs/phase0-event-audit.md`, Part B (fixed 2026-12-01;
+  amended 2026-12-11 before any Part B job, owner's ok: 2.0 kcal/mol, E2 and E3 added).
+  Verdict per level and channel: adequate / not adequate / inconclusive; the label level
+  (PBE-D3, DZVP-MOLOPT-SR-GTH) is one of the levels.
+- Numbers: none yet.
+- Reading: none yet.
+- Limits: one pair and Zn motif per channel, 9 frames per channel from PBE-D3 umbrella
+  windows, cluster model; MP2 reference (no CCSD(T) in CP2K).
+- Evidence: none yet.
+- Method: `docs/phase0-event-audit.md`, Part B. Jobs: none. Cost: none.

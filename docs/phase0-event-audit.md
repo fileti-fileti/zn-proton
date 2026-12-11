@@ -73,25 +73,32 @@ away from its original molecule? Descriptive: no verdict, no rate.
 - Interactive on the neumann headnode; no jobs. Commit recorded, clean tree, output in
   `runs/phase0/q0a/`, registered in `results/phase0-q0a-audit/`.
 
-## Part B. Benchmark of the label level for E1 (rule fixed 2026-12-01)
+## Part B. Benchmark of the label level, E1-E3 (rule fixed 2026-12-01; amended 2026-12-11)
 Owner's ok to the design, 2026-12-01: "Ok para a parte B." Order (owner): the E1 umbrella
 seeds (Part C) run first; the benchmark uses their E1 frames. CP2K only.
+Amended 2026-12-11, before any Part B job or result (owner: "ok, 2 kcal/mol e estende para
+E2 e E3"): tolerance 2.0 kcal/mol (was 1.0); E2 and E3 added, with the same frame rule and
+cluster rule and a verdict per channel. Claim ID-4 replaces ID-2.
 
 ### Question
-Which CP2K level reproduces the reference energy profile of E1 along δ within the
-tolerance, at the lowest cost?
+Which CP2K levels reproduce the reference energy profile of each channel (E1, E2, E3)
+along δ within the tolerance, at the lowest cost? Since ADR-0102 the label level is fixed
+(PBE-D3, DZVP-MOLOPT-SR-GTH); the benchmark measures its error.
 
 ### Frames and systems
-- **Frames.** From the Part C E1 windows: for each δ in {-0.7, -0.5, -0.3, -0.15, 0, +0.15,
-  +0.3, +0.5, +0.7} Å, the last frame of the window centred there (or of the nearest
-  centre) whose δ lies within 0.05 Å of the grid value. 9 frames; ΔE(δ) is measured from
-  the δ = -0.7 frame.
-- **Cluster (main test).** Cut from each frame, same atoms in all 9: the Zn bonded to the
-  donor water with its first shell (Zn-O < 2.47 Å for water, < 2.69 Å for urea O,
-  Zn-Cl < 2.95 Å; the Q0a and exploratory cutoffs), the acceptor urea, and every whole
-  molecule or ion with an atom within 3.0 Å of O_D, H or O_A, chosen in the δ = -0.7 frame.
+- **Frames.** For each channel, from its Part C windows: for each δ in {-0.7, -0.5, -0.3,
+  -0.15, 0, +0.15, +0.3, +0.5, +0.7} Å, the last frame of the window centred there (for
+  ±0.15, which have no window: the window at ±0.1, then ±0.2) whose δ lies within 0.05 Å
+  of the grid value; a grid value with no such frame is reported and left out. 9 frames
+  per channel, 27 in all; ΔE(δ) is measured from the channel's δ = -0.7 frame.
+- **Cluster (main test).** Cut from each frame, same atoms in the 9 frames of a channel:
+  the Zn bonded to the donor water with its first shell (Zn-O < 2.47 Å for water,
+  < 2.69 Å for urea O, Zn-Cl < 2.95 Å; the Q0a and exploratory cutoffs), the acceptor
+  (E1 urea, E2 water, E3 Cl-; if it is bound to a Zn, as Cl 460 in E3, that Zn with its
+  first shell, same cutoffs), and every whole molecule or ion with an atom within 3.0 Å
+  of O_D, H or the acceptor atom (O_A; Cl in E3), chosen in the channel's δ = -0.7 frame.
   Charge = 2 n_Zn - n_Cl; singlet; non-periodic.
-- **Periodic frame (descriptive).** The full 491-atom frame.
+- **Periodic frame (descriptive).** The full 491-atom frame, E1 only.
 
 ### Levels
 - Cluster: PBE-D3 with DZVP-MOLOPT-SR-GTH (the legacy label level) and with TZV2P-MOLOPT;
@@ -102,19 +109,23 @@ tolerance, at the lowest cost?
   wall time per single point recorded.
 
 ### Reading rule
-- Error per frame: e_i = ΔE_i(level) - ΔE_i(reference), kcal/mol.
+- Per channel. Error per frame: e_i = ΔE_i(level) - ΔE_i(reference), kcal/mol.
 - A frame is "reference uncertain" if |ΔE_i(MP2) - ΔE_i(RPA)| > 1.0 kcal/mol; such frames
-  are left out of the test. More than 3 uncertain frames: the benchmark is inconclusive.
-- A level is **adequate** if max |e_i| ≤ **1.0 kcal/mol** over the remaining frames.
-- Result: errors per level, the adequate levels, and the cheapest of them. Choosing the
-  label level is then an ADR with the owner; if no level is adequate, the ADR states the
-  error of the level chosen.
+  are left out of the test. More than 3 uncertain frames in a channel: that channel is
+  inconclusive.
+- A level is **adequate** for a channel if max |e_i| ≤ **2.0 kcal/mol** over its remaining
+  frames (amended 2026-12-11; was 1.0). 2.0 kcal/mol ≈ 1.5 pK units at 300 K.
+- Result: errors per level and channel, the adequate levels, and the cheapest of them.
+  The labels are kept if the label level is adequate in all three channels; otherwise
+  (not adequate or inconclusive in any channel) an ADR with the owner decides: relabel,
+  correct (reweighting with a higher level) or report the error.
 - Periodic layer: ΔE profiles and costs reported, no pass/fail.
-- Claim: `docs/claims.md` ID-2 (pending).
+- Claim: `docs/claims.md` ID-4 (pending; replaces ID-2).
 
 ### Limits
-One pair, one Zn motif, one composition; vertical energies on PBE-D3 geometries; MP2 is
-the top of what CP2K offers (no CCSD(T)). E2 and E3 not tested.
+One pair and one Zn motif per channel, one composition; vertical energies on PBE-D3
+geometries; MP2 is the top of what CP2K offers (no CCSD(T)). The periodic layer covers E1
+only.
 
 ## Part C. Umbrella AIMD seeds for E1, E2, E3 (dataset generation)
 Owner's ok, 2026-12-01: "Ok para umbrella no E1"; E2 and E3 "nos mesmos moldes" (ok, same
