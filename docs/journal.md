@@ -15,6 +15,75 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-12 — neumann — pB-T2 partial reading; pB-T2b submitted (4625); pB-T2c approved
+- Goal: `/start-session`; a first look at the running pB-T2 4624 (owner asked); prepare and
+  submit the Part B tests still needed (owner).
+- Done:
+  - `/start-session`: in sync with `origin/main` at `faf0bc4`, tree clean, no mismatches.
+    Idle-node hook: n12 224/448 CPUs free (mixed); n01-n08 idle (no CP2K, owner-reported).
+    Outside the project: 4618-4620 still RUNNING (41 h); 4622 (400k-1-4) COMPLETED on n12.
+  - pB-T2 4624 read at ~17:00 (script in the session scratchpad, not in the repo: ΔE from the
+    last `ENERGY| Total FORCE_EVAL` line, wall from PROGRAM STARTED/ENDED): 36/52 inputs ended,
+    all exit 0, SCF converged, no ABORT; series A, B, C, F complete, D only the default pair,
+    E none. MP2 wgpw 450/50: wall 2380 s and 2404 s (default pair: 1487 s, 1504 s).
+  - Peak memory per rank (`MEMORY| Estimated peak process memory`, E1 δ -0.7, MiB):
+    PBE-D3/TZV2P 779 (margin 6) and 1135 (margin 10); PBE0 full HFX 2328, ADMM 1059;
+    HF/ccGRB-T 1806; RI-MP2/ccGRB-T 3361.
+  - MP2/ccGRB-T timing report (E1 δ -0.7): CP2K 1481.6 s, mp2_main 1100.7 s, of which
+    get_2c_integrals 548.3 s and mp2_ri_gpw_compute_in_loop 538.1 s.
+  - Spherical basis functions (BASIS_ccGRB_UZH of the module; E1/T equals CP2K's 792):
+    E1 T 792, Q 1541; E3 T 1356, Q 2626. Clusters: E1 and E2 36 atoms, E3 60 atoms (2 Zn),
+    all charge 0, all 9 grid frames present.
+  - pB-T2b inputs in `runs/phase0/partB/tests/T2b/` at `faf0bc4` (generator unchanged since
+    `d5056d8`): PBE-D3/TZV2P, δ -0.7 and +0.7 of E1, E2, E3, the pB-T2 choices 600/40 with
+    margin 4 Å (edges 18.0, 20.5, 23.0 Å) and the tight reference 1000/80 with margin 10 Å
+    (edges 30.0, 32.5, 35.0 Å); 12 inputs; `cp2k.psmp --check` 12/12 SUCCESS; E1 coordinates
+    equal to T2's (sha256 `18e44b06110e9ac9...`, `780d5ea30772170c...`); diff against the T2
+    margin-4 input: PROJECT, CUTOFF, REL_CUTOFF only.
+  - pB-T2b 4625 submitted 17:23:57 on n12 (112 MPI x 2 OpenMP, --mem=0, 2-day wall time),
+    CPU_IDs 224-447 (4624: 0-223); n12 FreeMem 1379285 MiB after the start. At 18:10: 5 of
+    12 inputs ended, exit 0.
+  - Ledger: 0 rows added (4624, 4625 running); 1 ended job outside the project skipped.
+  - Glossary: tight reference.
+- Results (pB-T2, preliminary, not registered; complete series read by the pB-T2 rule; the
+  final reading takes the numbers again from the run dir when 4624 ends). ΔE of E1, kcal/mol:
+  - CUTOFF at REL 60: 400 8.0945, 600 7.8831, 800 7.8950, 1000 7.8980 -> 600 (converged).
+  - REL_CUTOFF at 800: 40 7.8948, 60 7.8950, 80 7.8950 -> 40.
+  - Margin at 800/60: 4 Å 7.9002, 6 Å 7.8950, 8 Å 7.8625, 10 Å 7.9027 -> 4 Å (not monotonic;
+    spread 0.040, inside 0.1; wavelet Poisson solver).
+  - HF/ccGRB-T MGRID 600, 800, 1000, 1200: 6.9238 for all -> 600.
+  - RI-MP2/ccGRB-T default: 5.0671 (series incomplete). F (δ -0.7 only, no ΔE): wall about
+    5.3 min GGA, 9.7 min ADMM hybrids, 29 min full HFX.
+- Decisions (owner, 2026-12-12):
+  - "sim, vamos preparar e submeter todos os testes necessários": pB-T2b designed by the agent
+    and submitted (4625).
+  - pB-T2b reading rule (benchmark, fixed before the run): per channel c, d_c = |ΔE_c(600/40,
+    margin 4) - ΔE_c(1000/80, margin 10)|, ΔE = E(δ +0.7) - E(δ -0.7); if d_c ≤ 0.1 kcal/mol
+    for E1, E2 and E3, CUTOFF 600, REL_CUTOFF 40 and margin 4 Å become the TZV2P defaults of
+    every channel; otherwise a new test is proposed (no choice by eye).
+  - "aprovado": pB-T2c, to submit when 4624 ends and pB-T2 is read, at the MP2/RPA settings the
+    pB-T2 rule chooses: E1 ccGRB-Q MP2 and RPA δ ±0.7 (4); E3 ccGRB-T MP2 and RPA δ -0.7 (2);
+    E3 ccGRB-Q MP2 δ -0.7 (1, feasibility); time and memory recorded; whole n12 or one input
+    per socket.
+  - Agent: the ADMM vs full HFX δ +0.7 check (proposed earlier this session) dropped: Part B
+    runs every hybrid with full HFX and with ADMM as separate levels against the reference.
+    Second job on the free socket of n12: Slurm does not count memory there (AllocMem 0); the
+    peak memories above add up well below RealMemory 1547086 MiB.
+  - Agent estimates (from the T2 timings and basis counts, not measured): 4625 about 4 h;
+    4624 ends 2026-12-13 about 01-04 h; pB-T2c 12-20 h with one input per socket; Part B
+    production about 5-8 days of n12, dominated by ccGRB-Q on E3 (pB-T2c replaces this).
+    The basis of the RPA cross-check is not written in the Part B doc (open; after pB-T2c).
+- Problems:
+  - None from jobs. Agent: the ADMM vs full HFX check was first proposed as missing; it was
+    redundant (see Decisions).
+- Next:
+  - 4625 ends: ledger; read by the pB-T2b rule.
+  - 4624 ends: ledger; read D and E by the pB-T2 rule (A, B, C again from the run dir); settings
+    into the generator defaults and the Part B doc; register pB-T1, pB-T1d and pB-T2 together
+    (pB-T2b with them if the owner agrees).
+  - pB-T2c: generate, `--check`, submit (approved). Then Part B on the 27 frames x levels;
+    claim ID-4.
+
 ## 2026-12-12 — neumann — pB-T2 designed and submitted (4624); generator options
 - Goal: status of the calculations; which Part B level tests are done; propose, prepare and
   submit pB-T2 (first Now task).

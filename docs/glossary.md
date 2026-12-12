@@ -71,3 +71,5 @@ One line per term.
   generates from the orbital basis; Part B uses LARGE until pB-T2 fixes the size.
 - **Cluster margin**: vacuum per side of the cubic cluster cell in Part B (Å, `--margin` or
   `margin=` in `make_cluster_job.py`); edge = largest extent over the channel's frames + 2 x margin.
+- **Tight reference (pB-T2b)**: one setting tighter than every value tested in pB-T2 (PBE-D3/TZV2P:
+  CUTOFF 1000, REL_CUTOFF 80, margin 10 Å); the per-parameter choices are checked against it together.

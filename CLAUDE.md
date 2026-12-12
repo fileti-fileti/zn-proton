@@ -152,18 +152,23 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   pB-T2 options (`d5056d8`). pB-T1 4621: PBE ok; RI-MP2 broken. pB-T1d 4623: ERI_METHOD OS
   breaks RI-MP2 in this build, GPW finite; generator uses GPW since `b69bdce`. D3 names of
   revPBE, BLYP, PBE0, revPBE0, B3LYP present in this build. pB-T2 4624 RUNNING on n12
-  (`tests/T2`, 52 inputs, E1 δ ±0.7; rule in journal 2026-12-12). Not on SDumont.
+  (`tests/T2`, 52 inputs, E1 δ ±0.7; rule in journal 2026-12-12): A, B, C complete,
+  preliminary choices 600/40, margin 4 Å, HF MGRID 600 (not registered). pB-T2b 4625 RUNNING
+  on n12's other socket (`tests/T2b`, 12 inputs, choices vs tight reference on E1-E3; rule in
+  journal 2026-12-12, pB-T2b entry). pB-T2c approved (7 inputs). Not on SDumont.
 - Now (neumann):
+  - pB-T2b 4625: when it ends, ledger; read by its 0.1 kcal/mol rule (journal 2026-12-12).
   - pB-T2 4624: when it ends, ledger; read by the 0.1 kcal/mol rule (journal 2026-12-12);
     chosen settings into the generator defaults and the Part B doc.
-  - Register pB-T1, pB-T1d and pB-T2 together (owner, 2026-12-12).
-  - Propose pB-T2b (ccGRB-Q MP2/RPA time and memory on E1; E3 ccGRB-T time and memory).
+  - Register pB-T1, pB-T1d and pB-T2 together (owner, 2026-12-12); pB-T2b too if the owner agrees.
+  - pB-T2c (approved 2026-12-12): generate at the pB-T2 MP2/RPA settings, `--check`, submit.
   - Then Part B on the 27 frames x levels; claim ID-4.
 - Later:
   - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
     → laptop → SDumont; merge there.
   - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3 (after Part B).
   - Part B periodic layer (E1, descriptive).
+  - Part B RPA cross-check basis (ccGRB-T only or T and Q): propose after pB-T2c.
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
@@ -176,6 +181,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-12, end-of-session commit on top of `d5056d8`
+- Last sync — neumann: 2026-12-12, end-of-session commit on top of `faf0bc4`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->
