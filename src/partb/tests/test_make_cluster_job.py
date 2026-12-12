@@ -61,7 +61,8 @@ class MakeClusterJob(unittest.TestCase):
         self.assertIn("&KIND Cl\n      BASIS_SET ccGRB-T-q7\n      POTENTIAL GTH-PBE-q7", mp2)
         self.assertIn("POTENTIAL_FILE_NAME POTENTIAL_UZH", mp2)
         self.assertIn("AUTO_BASIS RI_AUX LARGE", mp2)
-        self.assertIn("ERI_METHOD OS", mp2)
+        self.assertIn("ERI_METHOD GPW", mp2)
+        self.assertNotIn("ERI_METHOD OS", mp2)
         self.assertNotIn("vdW_POTENTIAL", mp2)
         self.assertEqual(len(re.findall(r"&KIND ", mp2)), 4)
         sub = self.read("submit.sh")
@@ -129,6 +130,8 @@ class MakeClusterJob(unittest.TestCase):
                       "          QUADRATURE_POINTS 12\n"
                       "          &HF\n            FRACTION 1.0", rpa)
         self.assertIn("AUTO_BASIS RI_AUX LARGE", rpa)
+        self.assertIn("ERI_METHOD GPW", rpa)
+        self.assertNotIn("ERI_METHOD OS", rpa)
         self.assertNotIn("vdW_POTENTIAL", rpa)
 
     def test_parse_calc(self):

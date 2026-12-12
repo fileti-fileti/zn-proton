@@ -22,7 +22,9 @@ this CP2K build):
                 exchange correction PBEX (PBE0, revPBE0) or BECKE88X (B3LYP);
   mp2_ccgrb-t, mp2_ccgrb-q  HF + RI-MP2, ccGRB-T/Q (BASIS_ccGRB_UZH) with GTH-PBE
                 (POTENTIAL_UZH; the module has no GTH-HF for Cl or Zn), RI basis AUTO_BASIS
-                RI_AUX LARGE, ERI_METHOD OS (non-periodic);
+                RI_AUX LARGE, ERI_METHOD GPW (WFC_GPW defaults); not OS: in this build the
+                RI-MP2 energy with OS is broken, also for a water molecule (RI l <= 5)
+                (pB-T1 4621, pB-T1d 4623, journal 2026-12-12); GPW gives a finite energy;
   rpa_ccgrb-t, rpa_ccgrb-q  RPA@PBE (EXX + RPA correlation), same basis, RI and integrals,
                 minimax quadrature with 12 points.
 HFX MAX_MEMORY and MP2/RPA MEMORY are per MPI rank, as below.
@@ -118,7 +120,7 @@ def wfc_level(kind, zeta):
               "      &WF_CORRELATION\n        MEMORY %d\n        &RI_RPA\n"
               "          MINIMAX_QUADRATURE TRUE\n          QUADRATURE_POINTS 12\n"
               % MP2_MEM_MIB + hf_section(1.0, pad="          ") + "        &END RI_RPA\n")
-    xc += ("        &INTEGRALS\n          ERI_METHOD OS\n        &END INTEGRALS\n"
+    xc += ("        &INTEGRALS\n          ERI_METHOD GPW\n        &END INTEGRALS\n"
            "      &END WF_CORRELATION\n")
     return {"basis_files": ["BASIS_ccGRB_UZH"], "potential_file": "POTENTIAL_UZH",
             "dft_extra": "    AUTO_BASIS RI_AUX LARGE\n",
