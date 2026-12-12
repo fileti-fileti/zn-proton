@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Make one CP2K job dir of Part B cluster single points (docs/phase0-event-audit.md, Part B).
 
-Each --calc CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF adds one input, run in the order given:
+Each --calc CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF[:OPTIONS] adds one input, run in the order
+given; input name <CHANNEL>_d<GRID>_<LEVEL>_c<CUTOFF>-<REL_CUTOFF>[_<options>]:
   - coordinates: that frame of <clusters>/<CHANNEL>.xyz (partb_clusters.py), xyz file;
   - cell: cubic, PERIODIC NONE, wavelet Poisson solver; edge = the largest extent along x, y
     or z over the channel's 9 frames + 2 x margin (Å), rounded up to 0.5 Å; the same edge
-    for every frame of a channel; &CENTER_COORDINATES;
+    for every frame of a channel and margin; &CENTER_COORDINATES;
+  - OPTIONS (for the pB-T2 convergence tests; comma-separated, each replaces one default):
+    margin=<Å> (vacuum per side, default --margin; name _m<Å>), ri=SMALL|MEDIUM|LARGE (MP2
+    and RPA: AUTO_BASIS RI_AUX, default LARGE; _ri<S|M|L>), wgpw=<CUTOFF>/<REL_CUTOFF> (MP2
+    and RPA: &WFC_GPW, default none = CP2K defaults; _w<CUTOFF>-<REL_CUTOFF>), quad=<n> (RPA:
+    QUADRATURE_POINTS, default 12; _q<n>);
   - charge and multiplicity from the cluster file;
   - SCF as the legacy label input (OT DIIS, FULL_KINETIC, EPS_SCF 1e-7, outer 1e-6,
     SCF_GUESS ATOMIC, EPS_DEFAULT 1e-12, NGRIDS 4).
@@ -25,6 +31,8 @@ this CP2K build):
                 RI_AUX LARGE, ERI_METHOD GPW (WFC_GPW defaults); not OS: in this build the
                 RI-MP2 energy with OS is broken, also for a water molecule (RI l <= 5)
                 (pB-T1 4621, pB-T1d 4623, journal 2026-12-12); GPW gives a finite energy;
+  hf_ccgrb-t, hf_ccgrb-q  the HF part of mp2_ccgrb-* alone (no WF_CORRELATION, no RI basis):
+                MGRID convergence of the HF energy (pB-T2);
   rpa_ccgrb-t, rpa_ccgrb-q  RPA@PBE (EXX + RPA correlation), same basis, RI and integrals,
                 minimax quadrature with 12 points.
 HFX MAX_MEMORY and MP2/RPA MEMORY are per MPI rank, as below.
@@ -111,6 +119,11 @@ def dft_level(name, admm=False):
 
 
 def wfc_level(kind, zeta):
+    if kind == "hf":
+        return {"basis_files": ["BASIS_ccGRB_UZH"], "potential_file": "POTENTIAL_UZH",
+                "dft_extra": "", "basis": lambda el: "ccGRB-%s-q%d" % (zeta, Q[el]),
+                "potential": gth_pbe, "aux_fit": None,
+                "xc": "      &XC_FUNCTIONAL NONE\n      &END XC_FUNCTIONAL\n" + hf_section(1.0)}
     if kind == "mp2":
         xc = ("      &XC_FUNCTIONAL NONE\n      &END XC_FUNCTIONAL\n" + hf_section(1.0)
               + "      &WF_CORRELATION\n        MEMORY %d\n        &RI_MP2\n"
@@ -138,9 +151,11 @@ for _f in FUNCTIONALS:
     LEVELS["%s-d3_tzv2p" % _f] = dft_level(_f)
     if FUNCTIONALS[_f][1]:
         LEVELS["%s-d3_tzv2p_admm" % _f] = dft_level(_f, admm=True)
-for _k in ("mp2", "rpa"):
+for _k in ("hf", "mp2", "rpa"):
     for _z in ("T", "Q"):
         LEVELS["%s_ccgrb-%s" % (_k, _z.lower())] = wfc_level(_k, _z)
+OPTION_KEYS = ("margin", "ri", "wgpw", "quad")   # name order
+RI_SIZES = ("SMALL", "MEDIUM", "LARGE")
 
 INPUT = """&GLOBAL
   PROJECT {project}
@@ -269,17 +284,61 @@ def tag(channel, grid):
     return "%s_d%+.2f" % (channel, float(grid))
 
 
+def _swap(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError("cannot apply option: %r not found once" % old)
+    return text.replace(old, new)
+
+
+def level_text(level, opts):
+    """-> (dft_extra, xc) of a level with the options applied."""
+    lv = LEVELS[level]
+    extra, xc = lv["dft_extra"], lv["xc"]
+    for k in opts:
+        if (k in ("ri", "wgpw") and not level.startswith(("mp2_", "rpa_"))
+                or k == "quad" and not level.startswith("rpa_")):
+            raise ValueError("option %s does not apply to level %s" % (k, level))
+    if "ri" in opts:
+        extra = _swap(extra, "RI_AUX LARGE\n", "RI_AUX %s\n" % opts["ri"])
+    if "wgpw" in opts:
+        xc = _swap(xc, "          ERI_METHOD GPW\n",
+                   "          ERI_METHOD GPW\n          &WFC_GPW\n            CUTOFF %d\n"
+                   "            REL_CUTOFF %d\n          &END WFC_GPW\n" % tuple(opts["wgpw"]))
+    if "quad" in opts:
+        xc = _swap(xc, "QUADRATURE_POINTS 12\n", "QUADRATURE_POINTS %d\n" % opts["quad"])
+    return extra, xc
+
+
+def suffix(opts):
+    """Input-name part of the options, in OPTION_KEYS order."""
+    out = ""
+    if "margin" in opts:
+        out += "_m%g" % opts["margin"]
+    if "ri" in opts:
+        out += "_ri%s" % opts["ri"][0]
+    if "wgpw" in opts:
+        out += "_w%d-%d" % tuple(opts["wgpw"])
+    if "quad" in opts:
+        out += "_q%d" % opts["quad"]
+    return out
+
+
 def make(clusters, calcs, margin, out, name, commit, walltime):
-    """Write the job dir; -> job.json dict. calcs: [(channel, grid, level, cutoff, rel)]."""
+    """Write the job dir; -> job.json dict.
+    calcs: [(channel, grid, level, cutoff, rel[, options dict])]."""
     os.makedirs(out)
     edges, inputs, coords, meta = {}, [], {}, []
-    for ch, grid, level, cutoff, rel in calcs:
+    for c in calcs:
+        ch, grid, level, cutoff, rel = c[:5]
+        opts = c[5] if len(c) > 5 else {}
         if level not in LEVELS:
             raise ValueError("unknown level %s" % level)
+        extra, xc = level_text(level, opts)
+        m = opts.get("margin", margin)
         path = os.path.join(clusters, ch + ".xyz")
         frames = read_frames(path)
-        if ch not in edges:
-            edges[ch] = edge(frames, margin)
+        if (ch, m) not in edges:
+            edges[(ch, m)] = edge(frames, m)
         hit = [f for f in frames if abs(float(f[0]["grid"]) - float(grid)) < 1e-9]
         if len(hit) != 1:
             raise ValueError("%s: %d frames with grid %s" % (path, len(hit), grid))
@@ -292,12 +351,12 @@ def make(clusters, calcs, margin, out, name, commit, walltime):
                 fh.writelines("%s %.10f %.10f %.10f\n" % a for a in atoms)
         lv = LEVELS[level]
         els = sorted({a[0] for a in atoms})
-        project = "%s_%s_c%d" % (t, level, cutoff)
+        project = "%s_%s_c%d-%d%s" % (t, level, cutoff, rel, suffix(opts))
         files = "".join("    BASIS_SET_FILE_NAME %s\n" % f for f in lv["basis_files"])
         text = INPUT.format(project=project, basis_files=files,
-                            potential_file=lv["potential_file"], dft_extra=lv["dft_extra"],
+                            potential_file=lv["potential_file"], dft_extra=extra,
                             charge=int(kv["charge"]), multiplicity=int(kv["multiplicity"]),
-                            cutoff=cutoff, rel_cutoff=rel, xc=lv["xc"], edge=edges[ch][0],
+                            cutoff=cutoff, rel_cutoff=rel, xc=xc, edge=edges[(ch, m)][0],
                             coord=coords[t], kinds=kinds(level, els))
         inp = project + ".inp"
         if inp in inputs:
@@ -306,8 +365,9 @@ def make(clusters, calcs, margin, out, name, commit, walltime):
             fh.write(text)
         inputs.append(inp)
         meta.append({"input": inp, "channel": ch, "grid": float(grid), "level": level,
-                     "cutoff_Ry": cutoff, "rel_cutoff_Ry": rel, "edge_A": edges[ch][0],
-                     "extent_A": round(edges[ch][1], 4), "charge": int(kv["charge"]),
+                     "cutoff_Ry": cutoff, "rel_cutoff_Ry": rel, "options": opts,
+                     "margin_A": m, "edge_A": edges[(ch, m)][0],
+                     "extent_A": round(edges[(ch, m)][1], 4), "charge": int(kv["charge"]),
                      "multiplicity": int(kv["multiplicity"]), "natoms": len(atoms),
                      "window": kv["window"], "step": int(kv["step"])})
     with open(os.path.join(out, "submit.sh"), "w") as fh:
@@ -324,11 +384,40 @@ def make(clusters, calcs, margin, out, name, commit, walltime):
     return job
 
 
+def parse_options(s):
+    """'margin=8,ri=MEDIUM,wgpw=450/50,quad=16' -> dict; ValueError if malformed."""
+    opts = {}
+    for item in s.split(","):
+        k, sep, v = item.partition("=")
+        if not sep or k not in OPTION_KEYS or k in opts:
+            raise ValueError("bad option %r (keys %s, each once)" % (item, ", ".join(OPTION_KEYS)))
+        if k == "margin":
+            opts[k] = float(v)
+            ok = opts[k] > 0
+        elif k == "ri":
+            opts[k] = v
+            ok = v in RI_SIZES
+        elif k == "wgpw":
+            opts[k] = [int(x) for x in v.split("/")]
+            ok = len(opts[k]) == 2 and min(opts[k]) > 0
+        else:
+            opts[k] = int(v)
+            ok = opts[k] > 0
+        if not ok:
+            raise ValueError("bad option %r" % item)
+    return opts
+
+
 def parse_calc(s):
     p = s.split(":")
-    if len(p) != 5:
-        raise argparse.ArgumentTypeError("CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF, got %s" % s)
-    return p[0], p[1], p[2], int(p[3]), int(p[4])
+    if len(p) not in (5, 6):
+        raise argparse.ArgumentTypeError(
+            "CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF[:OPTIONS], got %s" % s)
+    try:
+        opts = parse_options(p[5]) if len(p) == 6 else {}
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e))
+    return p[0], p[1], p[2], int(p[3]), int(p[4]), opts
 
 
 def git_state():
@@ -347,7 +436,7 @@ def main(argv=None):
     ap.add_argument("--margin", type=float, required=True, help="vacuum per side, Å")
     ap.add_argument("--walltime", default="2-00:00:00")
     ap.add_argument("--calc", type=parse_calc, action="append", required=True,
-                    help="CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF (repeat)")
+                    help="CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF[:OPTIONS] (repeat)")
     a = ap.parse_args(argv)
     commit, dirty = git_state()
     if dirty:

@@ -2,6 +2,7 @@
 
 Run: python3 -I -m unittest discover -s src/partb/tests
 """
+import argparse
 import json
 import os
 import re
@@ -47,7 +48,7 @@ class MakeClusterJob(unittest.TestCase):
         job = self.make([("E9", "-0.70", "pbe-d3_dzvp", 650, 65),
                          ("E9", "-0.70", "mp2_ccgrb-t", 800, 60)])
         a, b = [c["input"] for c in job["calcs"]]
-        self.assertEqual(a, "E9_d-0.70_pbe-d3_dzvp_c650.inp")
+        self.assertEqual(a, "E9_d-0.70_pbe-d3_dzvp_c650-65.inp")
         # largest per-frame extent: x -2.5..2.25 = 4.75 Å; 4.75 + 2 x 6 = 16.75 -> 17.0
         self.assertEqual(job["calcs"][0]["edge_A"], 17.0)
         pbe, mp2 = self.read(a), self.read(b)
@@ -92,7 +93,8 @@ class MakeClusterJob(unittest.TestCase):
                 self.make([("E9", "-0.70", "pbe-d3_dzvp", 650, 65)] * 2)
 
     def test_levels_listed(self):
-        want = {"pbe-d3_dzvp", "mp2_ccgrb-t", "mp2_ccgrb-q", "rpa_ccgrb-t", "rpa_ccgrb-q"}
+        want = {"pbe-d3_dzvp", "mp2_ccgrb-t", "mp2_ccgrb-q", "rpa_ccgrb-t", "rpa_ccgrb-q",
+                "hf_ccgrb-t", "hf_ccgrb-q"}
         for f in ("pbe", "revpbe", "blyp", "pbe0", "revpbe0", "b3lyp"):
             want.add("%s-d3_tzv2p" % f)
         for f in ("pbe0", "revpbe0", "b3lyp"):
@@ -136,7 +138,58 @@ class MakeClusterJob(unittest.TestCase):
 
     def test_parse_calc(self):
         self.assertEqual(mk.parse_calc("E1:-0.70:mp2_ccgrb-t:800:60"),
-                         ("E1", "-0.70", "mp2_ccgrb-t", 800, 60))
+                         ("E1", "-0.70", "mp2_ccgrb-t", 800, 60, {}))
+        self.assertEqual(mk.parse_calc("E1:-0.70:rpa_ccgrb-t:800:60:margin=8,ri=MEDIUM,"
+                                       "wgpw=450/50,quad=16")[5],
+                         {"margin": 8.0, "ri": "MEDIUM", "wgpw": [450, 50], "quad": 16})
+        for bad in ("E1:-0.70:mp2_ccgrb-t:800:60:ri=HUGE", "E1:-0.70:mp2_ccgrb-t:800:60:wgpw=450",
+                    "E1:-0.70:mp2_ccgrb-t:800:60:foo=1", "E1:-0.70:mp2_ccgrb-t:800:60:quad=0",
+                    "E1:-0.70:mp2_ccgrb-t:800:60:quad=8,quad=12", "E1:-0.70:mp2_ccgrb-t:800"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                mk.parse_calc(bad)
+
+    def test_hf_level(self):
+        job = self.make([("E9", "-0.70", "hf_ccgrb-t", 800, 60)])
+        hf = self.read(job["calcs"][0]["input"])
+        self.assertIn("&XC_FUNCTIONAL NONE", hf)
+        self.assertIn("&HF\n        FRACTION 1.0", hf)
+        self.assertIn("BASIS_SET ccGRB-T-q12", hf)
+        for s in ("WF_CORRELATION", "AUTO_BASIS", "vdW_POTENTIAL"):
+            self.assertNotIn(s, hf)
+
+    def test_options(self):
+        job = self.make([("E9", "-0.70", "pbe-d3_tzv2p", 800, 60, {"margin": 8.0}),
+                         ("E9", "-0.70", "mp2_ccgrb-t", 800, 60),
+                         ("E9", "-0.70", "mp2_ccgrb-t", 800, 60,
+                          {"ri": "MEDIUM", "wgpw": [450, 50]}),
+                         ("E9", "-0.70", "rpa_ccgrb-t", 800, 60, {"quad": 16})])
+        names = [c["input"] for c in job["calcs"]]
+        self.assertEqual(names, ["E9_d-0.70_pbe-d3_tzv2p_c800-60_m8.inp",
+                                 "E9_d-0.70_mp2_ccgrb-t_c800-60.inp",
+                                 "E9_d-0.70_mp2_ccgrb-t_c800-60_riM_w450-50.inp",
+                                 "E9_d-0.70_rpa_ccgrb-t_c800-60_q16.inp"])
+        # 4.75 + 2 x 8 = 20.75 -> 21.0; the default margin (6) keeps 17.0
+        self.assertEqual([c["edge_A"] for c in job["calcs"]], [21.0, 17.0, 17.0, 17.0])
+        self.assertEqual([c["margin_A"] for c in job["calcs"]], [8.0, 6.0, 6.0, 6.0])
+        m8, plain, opt, rpa = [self.read(n) for n in names]
+        self.assertIn("ABC 21.0 21.0 21.0", m8)
+        self.assertNotIn("WFC_GPW", plain)
+        self.assertEqual(plain.replace("_c800-60\n", "_c800-60_riM_w450-50\n")
+                         .replace("RI_AUX LARGE", "RI_AUX MEDIUM")
+                         .replace("ERI_METHOD GPW\n", "ERI_METHOD GPW\n          &WFC_GPW\n"
+                                  "            CUTOFF 450\n            REL_CUTOFF 50\n"
+                                  "          &END WFC_GPW\n"), opt)
+        self.assertIn("QUADRATURE_POINTS 16\n", rpa)
+        self.assertNotIn("QUADRATURE_POINTS 12", rpa)
+
+    def test_option_errors(self):
+        for calc in (("E9", "-0.70", "mp2_ccgrb-t", 800, 60, {"quad": 16}),
+                     ("E9", "-0.70", "pbe-d3_tzv2p", 800, 60, {"ri": "SMALL"}),
+                     ("E9", "-0.70", "hf_ccgrb-t", 800, 60, {"wgpw": [300, 50]})):
+            with tempfile.TemporaryDirectory() as t:
+                self.out = os.path.join(t, "j")
+                with self.assertRaises(ValueError):
+                    self.make([calc])
 
 
 if __name__ == "__main__":
