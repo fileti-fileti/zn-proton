@@ -15,6 +15,70 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-12 — neumann — pB-T1d: ERI_METHOD OS breaks RI-MP2; generator moved to GPW
+- Goal: find why the pB-T1 RI-MP2 energy is broken (first Now task).
+- Done:
+  - Start: in sync with `origin`, nothing pulled. Owner asked if all frames are labelled:
+    label maps re-read, `umbrella-v1` 960 rows, `umbrella-v1b` 60, frames unique, no empty
+    job ID.
+  - pB-T1d inputs in `runs/phase0/partB/tests/T1-mp2diag/` by `make_inputs.py` (kept in the
+    run dir, not in git) at `47d0e19`: the T1 MP2 input in 4 variants, ERI_METHOD OS | GPW x
+    SCF OT | diagonalization (ADDED_MOS -1); all 4 restart from a copy of the T1 HF wavefunction
+    and print the overlap condition number and the MO eigenvalues. Checks: `cp2k.psmp --check`
+    4/4 SUCCESS; wfn and coord sha256 equal to T1's; `submit.sh` as T1's except name, 4 h
+    wall time, commit and inputs.
+  - pB-T1d 4623 submitted 05:56:13 on n12 (112 MPI x 2 OpenMP, --mem=0), the 4 variants in
+    sequence; COMPLETED 06:38:37, exit 0:0, 00:42:24; ledger +1 row (158.2933 core-h). Wall:
+    os_ot 88 s, gpw_ot 1165 s, os_diag 106 s, gpw_diag 1183 s; 0 warnings in each.
+  - Headnode probes (serial, scratch dir, no Slurm): Zn atom HF + RI-MP2 with OS, ccGRB-T,
+    AUTO_BASIS RI_AUX SMALL, MEDIUM, LARGE: MP2 Exchange 2.73e9 in all three; the Zn RI basis
+    reaches i (l = 6) at every level and also with ccGRB-D; Zn ccGRB-D with OS: segfault (rc
+    139) in the MP2 part. Water, ccGRB-T, OS (RI basis up to h for O, g for H): MP2 Exchange
+    511428674.05 and `****` (clean rerun `h2oT_os2`).
+  - Fix `b69bdce`: `make_cluster_job.py` MP2 and RPA levels use ERI_METHOD GPW (explicit:
+    DEFAULT is OS for RPA on molecules); test updated (negative control: 2 failures on the
+    old code). The new code's T1 MP2 input differs from T1's only in the ERI_METHOD line.
+  - Glossary: ERI_METHOD GPW / OS.
+- Results (pB-T1d, E1 δ = -0.7 cluster, ccGRB-T, RI_AUX LARGE; not registered):
+  - OS broken with OT and with diagonalization (MP2 Exchange 8273589402.4 and
+    8273589488.2, `****` for Coulomb and total); GPW finite with both: E(2) -3.93730271640
+    (OT) and -3.93730264282 Ha (diag), difference 7.4e-8 Ha; E(2) = 2 x Coulomb + Exchange
+    holds (-2.93186461219416, 1.92642650798803).
+  - HF: -267.69727943595 (OT) and -267.69727943620 Ha (diag); T1: -267.6972794358.
+    HOMO -0.369807, LUMO +0.034537 Ha. Overlap: smallest eigenvalue 1.130e-3, 2-norm condition
+    number 6.462e3 (no severe linear dependence).
+  - MP2 step: OS about 22 s, GPW about 1100 s, on 224 cores.
+  - Cause: ERI_METHOD OS in this build (cp2k 2024.1 spack, lmax=5; libint 2.6.0
+    `cp2k-lmax-5`). The agent's hypothesis that the Zn i functions (l = 6 > lmax) cause it is
+    refuted by the water probe (RI l <= 5, still broken). Deeper cause not established.
+- Decisions (owner, 2026-12-12):
+  - "ok, pode preparar os inputs do diagnóstico MP2"; "Submete o job pB-T1d (as 4 variantes
+    do MP2 em sequência) no n12."; "ok, sigamos com sua proposta" (OS -> GPW diff; test (b)).
+  - At /end-session: pB-T1d not registered now, register with pB-T2; apply and commit the
+    OS -> GPW diff.
+  - Agent choices: restart from the T1 HF wavefunction; GPW written explicitly; WFC_GPW at its
+    defaults (CUTOFF 300, REL_CUTOFF 50) until T2; variants in sequence; test (b) (OS with the
+    Zn RI basis limited to l <= 5) dropped: AUTO_BASIS cannot do it, and the water probe
+    refuted its premise.
+- Problems:
+  - ERI_METHOD OS: RI-MP2 energy broken (above); no CP2K warning, exit 0.
+  - Agent: proposed running 2 variants in parallel to fill n12; withdrawn before submission
+    (two mpirun in one job bind the same cores; two --mem=0 jobs block each other).
+  - Agent: headnode GPW probes used an 8 Å cell (CP2K: "Density non-zero on the edges of the
+    unit cell: wrong results in WAVELET solver"); not used, loop stopped. The loop was still
+    alive when the water OS probe was rerun by hand: both wrote `h2oT_os.out`; rerun clean as
+    `h2oT_os2`.
+  - Agent: `module load cp2k/...` in the agent's shell does not put `cp2k.psmp` on PATH; the
+    module's bin and lib64 paths were set explicitly (`--xml`, `--check`, probes).
+  - Agent: `make_inputs.py` first failed (`runs/` is a symlink out of the repo; git run from
+    the repo root instead); a scratch diff script had a wrong search string (aborted, redone);
+    `rm -rf` denied by the settings (redone without it).
+- Next:
+  - Propose pB-T2: convergence of ΔE(δ -0.7 -> +0.7) in E1 for cutoff, vacuum, RI size, RPA
+    quadrature and now the WFC_GPW cutoff; ccGRB-Q time with GPW; the D3 names of PBE0, BLYP,
+    B3LYP. Cost reference: GPW MP2 step about 1100 s per frame at ccGRB-T on 224 cores.
+  - Register pB-T1 and pB-T1d with pB-T2; then Part B on the 27 frames; claim ID-4.
+
 ## 2026-12-11 — neumann — Labels complete; Part B amended (2 kcal/mol, E1-E3); frames, clusters, pB-T1
 - Goal: check the 16 label jobs, ledger, frame -> job map; then (owner) confirm the label
   level before training: Part B first.

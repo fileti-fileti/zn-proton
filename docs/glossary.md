@@ -64,3 +64,6 @@ One line per term.
 - **Part B cluster**: the non-periodic cut of one channel, same atoms in its 9 frames
   (`analysis/phase0/partb_clusters.py`, `runs/phase0/partB/clusters/`).
 - **pB-T<n>**: Part B test jobs (`runs/phase0/partB/tests/T<n>`); not the label tests T0-T3.
+- **ERI_METHOD GPW / OS**: how CP2K computes the RI integrals of MP2 and RPA: GPW (on a plane-wave
+  grid, own WFC_GPW cutoff) or OS (analytic Obara-Saika). OS gives broken RI-MP2 energies in the
+  neumann build (journal 2026-12-12); Part B uses GPW. pB-T1d: the 2026-12-12 diagnostic of this.
