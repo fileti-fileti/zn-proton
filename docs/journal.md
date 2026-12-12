@@ -15,6 +15,67 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-12 — neumann — pB-T2 designed and submitted (4624); generator options
+- Goal: status of the calculations; which Part B level tests are done; propose, prepare and
+  submit pB-T2 (first Now task).
+- Done:
+  - Start: session opened without `/start-session` (facts by hand: squeue, sacct, journal).
+    `origin/main` at `47d0e19`: `b69bdce` and `e8c4eed` had not been pushed.
+  - Queue at start: no project job running; last one pB-T1d 4623 COMPLETED. Outside the
+    project: 4618-4620 (seed-1-1, -1-4, -1-8; `~/dmim-proton-store/runs/phase0b-seeds/`)
+    RUNNING since 2026-12-10 23:35 on n10, n09, n11; 4619 on n09 past the owner-reported
+    11-13 h kill (outputs not read: outside the repo). Idle-node hook: n12 448/448 idle.
+  - Part B inventory (owner asked): run so far only E1 δ = -0.7, PBE-D3/DZVP (pB-T1) and
+    RI-MP2/ccGRB-T with OS (pB-T1) and GPW (pB-T1d); the other levels never run; r2SCAN-D3 not
+    made; periodic layer has no generator.
+  - Headnode D3 probe (serial, water, PBE/DZVP, scratch dir, no Slurm): REFERENCE_FUNCTIONAL
+    PBE, revPBE, BLYP, PBE0, revPBE0, B3LYP all resolve (rc 0, zero damping).
+  - `d5056d8`: `make_cluster_job.py` optional 6th `--calc` field (margin, ri, wgpw, quad),
+    edge per (channel, margin), levels `hf_ccgrb-t/q`, input names carry REL_CUTOFF. Checks:
+    10 tests pass (new tests on the old code: 3 failures, 2 errors); the 84 inputs of the 14
+    levels x E1-E3 x δ ±0.7 equal the old code's except the PROJECT line (coords and
+    `submit.sh` equal except input names); `cp2k.psmp --check` SUCCESS on 5 option variants;
+    repo tests 52 OK.
+  - pB-T2 inputs in `runs/phase0/partB/tests/T2/` at `d5056d8`, E1 δ -0.7 and +0.7, in this
+    order: A PBE-D3/TZV2P CUTOFF 400/600/800/1000 (REL 60) and REL 40/80 at 800 (12);
+    B the same at 800/60 with margin 4/8/10 Å (6; edges 18/26/30 Å, default 6 Å -> 22 Å);
+    F revPBE, BLYP, PBE0, revPBE0, B3LYP at 800/60, hybrids full HFX and ADMM, δ -0.7 only (8);
+    C HF/ccGRB-T MGRID 600/800/1000/1200 (REL 60) (8); D RI-MP2/ccGRB-T 800/60: default
+    (RI LARGE, WFC_GPW defaults), wgpw 450/50 and 600/50, ri SMALL and MEDIUM, margin 8 (12);
+    E RPA@PBE/ccGRB-T 800/60, quadrature 8/12/16 (6). 52 inputs; `cp2k.psmp --check` 52/52
+    SUCCESS; `coord_E1_d-0.70.xyz` sha256 starts `18e44b06110e9ac9`, as T1's.
+  - pB-T2 4624 submitted 10:47:37 on n12 (112 MPI x 2 OpenMP, --mem=0, 2-day wall time),
+    RUNNING; first input started 10:47:39.
+  - Ledger: 0 rows added (4624 running); 1 ended job outside the project skipped.
+  - Glossary: AUTO_BASIS RI_AUX; cluster margin.
+- Results (headnode D3 probe, not registered; values printed by CP2K, not checked against
+  the original D3 table): s6 = 1.0000 for all; sr6 / s8: PBE 1.2170 / 0.7220, revPBE
+  0.9230 / 1.0100, BLYP 1.0940 / 1.6820, PBE0 1.2870 / 0.9280, revPBE0 0.9490 / 0.7920,
+  B3LYP 1.2610 / 1.7030.
+- Decisions (owner, 2026-12-12):
+  - "sim, monte a proposta"; "siga" (pB-T2 design, 52 inputs, criterion below; generator
+    diff; headnode D3 probe); "aplica o diff e faça o commit"; "submete" (pB-T2 on n12).
+  - pB-T2 reading rule (benchmark, fixed before the run): per parameter, the chosen value is
+    the cheapest whose ΔE = E(δ +0.7) - E(δ -0.7) of E1 lies within 0.1 kcal/mol of the ΔE at
+    the tightest value tested; if the next-to-tightest value is already off by more than
+    0.1, the series is not converged and is extended in a new job. Each level is converged
+    against itself, never by agreement with the reference.
+  - Agent choices: PBE-D3/DZVP stays at the label settings 650/65 (only the margin is chosen
+    for it); HF-only level for the MGRID of the HF part; base of the MP2/RPA series RI LARGE,
+    WFC_GPW defaults; inputs from cheap to expensive; one job. Proposed for later (own ok):
+    pB-T2b, ccGRB-Q MP2 and RPA time and memory (E1) and E3 ccGRB-T time and memory, at the
+    T2 settings. Not tested: the margin for ccGRB-Q.
+- Problems:
+  - `b69bdce` and `e8c4eed` were not pushed at the previous end-of-session (cause unknown).
+  - Agent: a scratch test used a wrong replace string (the PROJECT line has no "."); test
+    fixed, generator unchanged. A compound command with `rm -rf` denied by the settings;
+    redone in new scratch dirs.
+- Next:
+  - When 4624 ends: ledger; read pB-T2 by the rule above; chosen settings into the generator
+    defaults and the Part B section of `docs/phase0-event-audit.md`; register pB-T1, pB-T1d
+    and pB-T2 together.
+  - Propose pB-T2b (above); then Part B on the 27 frames x levels; claim ID-4.
+
 ## 2026-12-12 — neumann — pB-T1d: ERI_METHOD OS breaks RI-MP2; generator moved to GPW
 - Goal: find why the pB-T1 RI-MP2 energy is broken (first Now task).
 - Done:

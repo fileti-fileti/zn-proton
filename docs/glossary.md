@@ -67,3 +67,7 @@ One line per term.
 - **ERI_METHOD GPW / OS**: how CP2K computes the RI integrals of MP2 and RPA: GPW (on a plane-wave
   grid, own WFC_GPW cutoff) or OS (analytic Obara-Saika). OS gives broken RI-MP2 energies in the
   neumann build (journal 2026-12-12); Part B uses GPW. pB-T1d: the 2026-12-12 diagnostic of this.
+- **AUTO_BASIS RI_AUX SMALL / MEDIUM / LARGE**: the RI auxiliary basis of MP2 and RPA that CP2K
+  generates from the orbital basis; Part B uses LARGE until pB-T2 fixes the size.
+- **Cluster margin**: vacuum per side of the cubic cluster cell in Part B (Å, `--margin` or
+  `margin=` in `make_cluster_job.py`); edge = largest extent over the channel's frames + 2 x margin.

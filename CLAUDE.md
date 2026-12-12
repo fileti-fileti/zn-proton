@@ -148,14 +148,16 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job maps in
   `runs/labels/*/label_map.tsv`. δ(t) of the 51 windows: `runs/phase0/umbrella-check-2026-12-11/`
   (not registered). Part B (E1-E3, 2 kcal/mol): 27 frames and 3 clusters in
-  `runs/phase0/partB/`; `src/partb/make_cluster_job.py` makes 14 levels. pB-T1 4621: PBE ok;
-  RI-MP2 broken. pB-T1d 4623 (`tests/T1-mp2diag`): ERI_METHOD OS breaks RI-MP2 in this
-  build (also for water), GPW gives a finite energy, same with OT and diagonalization;
-  the generator uses GPW since `b69bdce` (journal 2026-12-12). Not on SDumont.
+  `runs/phase0/partB/`; `src/partb/make_cluster_job.py` makes 14 levels + HF-only, with
+  pB-T2 options (`d5056d8`). pB-T1 4621: PBE ok; RI-MP2 broken. pB-T1d 4623: ERI_METHOD OS
+  breaks RI-MP2 in this build, GPW finite; generator uses GPW since `b69bdce`. D3 names of
+  revPBE, BLYP, PBE0, revPBE0, B3LYP present in this build. pB-T2 4624 RUNNING on n12
+  (`tests/T2`, 52 inputs, E1 δ ±0.7; rule in journal 2026-12-12). Not on SDumont.
 - Now (neumann):
-  - Propose pB-T2 (cutoff, vacuum, RI size, RPA quadrature, WFC_GPW cutoff on ΔE -0.7 ->
-    +0.7 of E1; ccGRB-Q time with GPW; D3 names of PBE0, BLYP, B3LYP); owner's ok.
-  - Register pB-T1 and pB-T1d together with pB-T2 (owner, 2026-12-12).
+  - pB-T2 4624: when it ends, ledger; read by the 0.1 kcal/mol rule (journal 2026-12-12);
+    chosen settings into the generator defaults and the Part B doc.
+  - Register pB-T1, pB-T1d and pB-T2 together (owner, 2026-12-12).
+  - Propose pB-T2b (ccGRB-Q MP2/RPA time and memory on E1; E3 ccGRB-T time and memory).
   - Then Part B on the 27 frames x levels; claim ID-4.
 - Later:
   - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
@@ -174,6 +176,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-12, end-of-session commit on top of `b69bdce`
+- Last sync — neumann: 2026-12-12, end-of-session commit on top of `d5056d8`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->
