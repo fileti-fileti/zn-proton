@@ -155,7 +155,8 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   (`tests/T2`, 52 inputs, E1 δ ±0.7; rule in journal 2026-12-12): A, B, C complete,
   preliminary choices 600/40, margin 4 Å, HF MGRID 600 (not registered). pB-T2b 4625 RUNNING
   on n12's other socket (`tests/T2b`, 12 inputs, choices vs tight reference on E1-E3; rule in
-  journal 2026-12-12, pB-T2b entry). pB-T2c approved (7 inputs). Not on SDumont.
+  journal 2026-12-12, pB-T2b entry); its E2 tight pair aborted (wavelet solver, 625-point
+  grid; journal 2026-12-12, last entry). pB-T2c approved (7 inputs). Not on SDumont.
 - Now (neumann):
   - pB-T2b 4625: when it ends, ledger; read by its 0.1 kcal/mol rule (journal 2026-12-12).
   - pB-T2 4624: when it ends, ledger; read by the 0.1 kcal/mol rule (journal 2026-12-12);
@@ -169,10 +170,13 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3 (after Part B).
   - Part B periodic layer (E1, descriptive).
   - Part B RPA cross-check basis (ccGRB-T only or T and Q): propose after pB-T2c.
+  - Before Part B: wavelet-solver setup check with 112 ranks for every (channel, settings) cell.
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
+  - pB-T2b E2 fix: tight reference at margin 11.25 Å (edge 35.0 Å), 2 inputs in `tests/T2b2`,
+    after 4625 (journal 2026-12-12, last entry).
   - r2SCAN-D3: D3(BJ) parameters of the original paper via D3BJ_SCALING (checked at the
     source), or drop r2SCAN from Part B.
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
@@ -181,6 +185,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-12, end-of-session commit on top of `faf0bc4`
+- Last sync — neumann: 2026-12-12, end-of-session commit on top of `a87fbc4`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

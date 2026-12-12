@@ -15,6 +15,35 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-12 — neumann — pB-T2b: E2 tight reference aborted (wavelet grid)
+- Goal: second `/end-session` of the day (after `a87fbc4`).
+- Done:
+  - Ledger: 0 rows added (4624, 4625 running); 1 ended job outside the project skipped.
+  - 4625 at 18:30: E1 and E2 chosen and E1 tight ended exit 0 (6 inputs), E3 chosen ended exit
+    0 (2); E2 tight (2) exit 1; E3 tight δ -0.7 started 18:29:40 and passed the solver setup
+    (SCF WAVEFUNCTION OPTIMIZATION reached). No pB-T2b ΔE read yet.
+- Results: none (no job ended).
+- Decisions: none yet; proposal below waits for the owner.
+- Problems:
+  - 4625, `E2_d-0.70_pbe-d3_tzv2p_c1000-80_m10` and `E2_d+0.70_...` exit 1 after 16-17 s:
+    "[ABORT] Index out of range in wavelet solver. Try decreasing the number of MPI
+    processors, or adjust the PW_CUTOFF or cell size so that 2*(number of RS grid points)
+    matches the allowed FFT dimensions (see ps_wavelet_fft3d.F) exactly."
+    (ps_wavelet_kernel.F:996, in RS_z_slice_distribution). Finest grid 625 points per axis
+    (edge 32.5 Å, CUTOFF 1000). With 112 MPI ranks the same solver took 576 points (E1 tight,
+    30.0 Å) and 675 (E3 tight, 35.0 Å). Root cause: the wavelet solver rejects that grid with
+    112 ranks; `cp2k.psmp --check` does not build the solver, so the check did not catch it.
+  - Proposed fix (owner's ok pending; before any pB-T2b ΔE is seen): E2 tight reference at
+    margin 11.25 Å, edge 35.0 Å at 1000/80, the grid that passed for E3; 2 inputs in a new
+    dir `tests/T2b2`, submitted with `--dependency=afterany:4625`. The pB-T2b rule is unchanged
+    except that E2's tight reference is this one (margin ≥ 10 Å, still tighter than every value
+    tested).
+- Next:
+  - Owner: ok or not for the E2 fix above.
+  - Before Part B: a setup check with 112 ranks for every (channel, level settings) cell, not
+    only `--check`.
+  - As in the entry below (4625, 4624, registration, pB-T2c).
+
 ## 2026-12-12 — neumann — pB-T2 partial reading; pB-T2b submitted (4625); pB-T2c approved
 - Goal: `/start-session`; a first look at the running pB-T2 4624 (owner asked); prepare and
   submit the Part B tests still needed (owner).
