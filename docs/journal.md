@@ -15,6 +15,83 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-13 — neumann — pB-T2 read; pB-T2b fails on E1; 4625 cancelled; wavelet grid limits
+- Goal: `/start-session`; free n12 for another project's urgent jobs (owner); read pB-T2 by its
+  rule, read E1 of pB-T2b, redesign the E2/E3 tight reference (owner: "ok, para 1, 2 e 3!").
+- Done:
+  - `/start-session`: in sync with `origin/main` at `de7b943`, tree clean. Idle-node hook: n12
+    96/448 CPUs free (mixed). 4624 COMPLETED 04:54:00; 4625 RUNNING 16:22:51.
+  - 4625 cancelled by the agent at 09:52:09 (owner's request, below): its E3 tight δ -0.7 was
+    diverging (Problems). n12 idle 0/448 after it; 4626 (outside the project) had ended by itself
+    at 09:51:58, not touched. 4618-4620 (outside the project, n09-n11) not touched.
+  - Ledger: 2 rows added (4624 4055.8311 core-hours, 4625 3689.3422 core-hours); 2 ended jobs
+    outside the project skipped.
+  - pB-T2 read (script in the session scratchpad, not in the repo: last `ENERGY| Total
+    FORCE_EVAL` line, 627.5094740631 kcal/mol per hartree): 52/52 inputs PROGRAM ENDED, SCF
+    converged, no "NOT converged", no ABORT. RPA total = EXX + RPA correlation (checked in output).
+  - RI check: AUTO_BASIS RI_AUX SMALL and MEDIUM give the same RI basis in this build (C 102,
+    O 103, N 102, H 35 spherical functions; LARGE 113, 114, 113, 44) and the same energy.
+  - Wavelet solver source read: `/opt/ohpc/pub/apps/cp2k/2023.2/src/pw/ps_wavelet_*.F`, compared
+    with v2024.1 from GitHub (`ps_wavelet_util.F`, `_kernel.F`, `_fft3d.F`: only 2 comment lines
+    differ each). Scratchpad model (CP2K grid choice = smallest 2,3,5-smooth n ≥ L[bohr]·
+    sqrt(CUTOFF[Ry])/π, fitted; `fourier_dim`, `F_FFT_dimensions`, Free_Kernel bounds, int32
+    product) reproduces all 15 (edge, CUTOFF) cases run so far in T1, T1-mp2diag, T2, T2b
+    (13 ok, the 625 abort, the 675 divergence).
+  - No result registered: what to register waits for the owner (proposal D below).
+- Results (benchmarks, not registered; numbers from the run dirs, read by the agent):
+  - pB-T2, ΔE = E(δ +0.7) - E(δ -0.7) of E1, kcal/mol, by the pB-T2 rule (journal 2026-12-12):
+    A CUTOFF (REL 60) 400 8.0945, 600 7.8831, 800 7.8950, 1000 7.8980 -> 600; REL (800) 40
+    7.8948, 60 7.8950, 80 7.8950 -> 40; B margin (800/60) 4 Å 7.9002, 6 7.8950, 8 7.8625, 10
+    7.9027 -> 4 Å; C HF MGRID 600-1200 6.9238 -> 600; D MP2 WFC_GPW default 5.0671, 450/50
+    5.0671, 600/50 5.0670 -> default; RI S 5.0699, M 5.0699, L 5.0671 -> S = M (tie); margin
+    6 5.0671, 8 5.0673 -> 6 Å; E RPA quadrature 8 4.7048, 12 4.5736, 16 4.5737 -> 12. Every
+    series converged (next-to-tightest within 0.1). RPA MGRID, margin and RI not tested.
+  - pB-T2 cost per input (wall s): MP2 default 1484/1501, w600-50 10028/10050 (8240 MiB/rank),
+    m8 2473/2491 (5028 MiB/rank); F (δ -0.7): GGA 320-321, ADMM 581-583, full HFX 1742-1753.
+  - pB-T2b E1: ΔE(600/40, margin 4) 7.6863, ΔE(1000/80, margin 10) 7.9004; d_E1 = 0.214 > 0.1
+    -> by the pB-T2b rule the choices fail and a new test is proposed. E2 and E3 ΔE not read.
+  - Wavelet solver, free BC, cubic grid of n points (`ps_wavelet_util.F`, `_kernel.F`):
+    (i) abort when 2n is not a `fourier_dim` length and the rank count is high (625: 2n 1250 ->
+    1280; rank 1's kernel slab starts at i03 = 12 - 640 = -628 < -625); (ii) silent wrong
+    Hartree energy when n1·n2·n3 > 2^31 - 1 (`scal = hgrid**3/REAL(n1*n2*n3, KIND=dp)`, int32
+    product; line 178). At CUTOFF 1000, 112 ranks, safe edges are ≤ 31.5 Å and 33.0-33.5 Å;
+    ≥ 34.0 Å overflows at any rank count.
+- Decisions:
+  - Owner: "precisamos liberar a n12 para outros calculos urgentes de outro projeto. Se houver
+    jobs que possam ser cancelados por estarem divergindo; ou se tiver calculos que ainda vao
+    demorar muito, o melhor seria tira-los da fila." -> 4625 cancelled.
+  - Owner: "ok, para 1, 2 e 3!" (read pB-T2; read E1 of pB-T2b; redesign the E2/E3 tight reference).
+  - Agent: E2/E3 ΔE of pB-T2b left unread (the verdict is fixed by E1).
+  - Proposed, owner's ok pending (all before any new run):
+    A. MP2: MGRID 600/60, margin 6 Å, WFC_GPW default, RI MEDIUM (tie-break of S = M: S and M may
+       differ at ccGRB-Q); RPA: quadrature 12, rest at the tested base 800/60, margin 6, RI LARGE;
+       a "Settings" subsection in Part B of `docs/phase0-event-audit.md`.
+    B. Generator defaults unchanged (options explicit per `--calc`); add a check that refuses a
+       grid that the model says aborts or overflows for the job's rank count (replaces the
+       "setup check with 112 ranks" Later task). Diff shown before editing.
+    C. pB-T2d, replaces T2b2: tight reference 1000/80 at edge 30.0 Å for all channels (576
+       points, the E1 tight grid that converged; margins E1 10.1, E2 8.8, E3 7.5 Å; E1 pair
+       reused from T2b); candidates 600/60 m4, 800/40 m4, 800/60 m4 on E1-E3 δ ±0.7; rule:
+       the candidate with the lowest summed wall time of its 6 inputs among those with d_c ≤
+       0.1 kcal/mol for E1, E2 and E3 becomes the TZV2P default; none -> a new test. 22 inputs;
+       agent estimate (not measured) about 4-5 h on one socket. Candidates chosen knowing the E1
+       values of T2 and T2b.
+    D. Registration: `src/partb/read_tests.py` (+ test) writes `summary.tsv` per test dir
+       (energy, SCF, wall, memory, grid, sha256 of each .out); register summary, inputs, job.json,
+       commit_at_start.txt, slurm .err of T1, T1-mp2diag, T2 (and T2b); the .out (about 21 MB,
+       two over 1 MiB) stay in `runs/`, pinned by sha256.
+- Problems:
+  - 4625, `E3_d-0.70_pbe-d3_tzv2p_c1000-80_m10` (35.0 Å, 675 points): SCF diverged from step 1
+    (-1429.5 Ha; -479.84 Ha converged at 600/40), 34 outer SCF loops, RMS gradient about 1.2,
+    from 18:29:40 to the cancel. Root cause: int32 overflow, n1·n2·n3 = 1350·1350·1440 =
+    2,624,400,000. The setup passed, so the 2026-12-12 note was right but not enough; the
+    T2b2 proposal (E2 at 35.0 Å) would have hit the same overflow: withdrawn.
+  - Agent: the 2026-12-12 estimate "4625 about 4 h" was wrong (E3 tight never converged).
+- Next:
+  - Owner: ok or not for A, B, C, D (and T2b in D).
+  - With A ok: Part B doc Settings (diff first); with B: generator check (diff first, tests).
+  - When n12 or another CP2K node is free: pB-T2d (C), then pB-T2c at the A settings.
+
 ## 2026-12-12 — neumann — pB-T2b: E2 tight reference aborted (wavelet grid)
 - Goal: second `/end-session` of the day (after `a87fbc4`).
 - Done:

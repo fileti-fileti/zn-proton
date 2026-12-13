@@ -154,3 +154,5 @@ neumann,4616,lab-n11,batch,COMPLETED,0:0,2026-12-10T20:19:13,2026-12-10T21:26:29
 neumann,4617,lab-n11,batch,COMPLETED,0:0,2026-12-10T21:26:29,2026-12-10T22:34:05,4056,96,n11,/home/eudes/zn-proton-store/runs/labels/umbrella-v1b/jobs/f0041-0060,108.1600,core-hours,2026-12-11T08:03:52+00:00
 neumann,4621,pB-T1,EPYC_9734,COMPLETED,0:0,2026-12-11T05:59:10,2026-12-11T06:10:19,669,224,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1,41.6267,core-hours,2026-12-11T09:11:43+00:00
 neumann,4623,pB-T1d,EPYC_9734,COMPLETED,0:0,2026-12-12T05:56:13,2026-12-12T06:38:37,2544,224,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag,158.2933,core-hours,2026-12-12T09:50:50+00:00
+neumann,4624,pB-T2,EPYC_9734,COMPLETED,0:0,2026-12-12T10:47:37,2026-12-13T04:54:00,65183,224,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2,4055.8311,core-hours,2026-12-13T13:07:48+00:00
+neumann,4625,pB-T2b,EPYC_9734,CANCELLED by 1004,0:0,2026-12-12T17:23:56,2026-12-13T09:52:09,59293,224,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b,3689.3422,core-hours,2026-12-13T13:07:48+00:00

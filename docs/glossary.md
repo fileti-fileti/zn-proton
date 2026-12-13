@@ -73,3 +73,5 @@ One line per term.
   `margin=` in `make_cluster_job.py`); edge = largest extent over the channel's frames + 2 x margin.
 - **Tight reference (pB-T2b)**: one setting tighter than every value tested in pB-T2 (PBE-D3/TZV2P:
   CUTOFF 1000, REL_CUTOFF 80, margin 10 Å); the per-parameter choices are checked against it together.
+- **Wavelet grid limits**: CP2K free-BC wavelet solver, cubic grid of n points: abort if 2n is not
+  a `fourier_dim` length at high rank counts; silent wrong Hartree energy if n1·n2·n3 > 2^31 - 1.

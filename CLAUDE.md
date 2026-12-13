@@ -142,41 +142,38 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-12 — neumann
+- Updated: 2026-12-13 — neumann
 - State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-4 pending (ID-2
   withdrawn 2026-12-11 before any result, replaced by ID-4). Dataset labels complete
   (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job maps in
   `runs/labels/*/label_map.tsv`. δ(t) of the 51 windows: `runs/phase0/umbrella-check-2026-12-11/`
   (not registered). Part B (E1-E3, 2 kcal/mol): 27 frames and 3 clusters in
-  `runs/phase0/partB/`; `src/partb/make_cluster_job.py` makes 14 levels + HF-only, with
-  pB-T2 options (`d5056d8`). pB-T1 4621: PBE ok; RI-MP2 broken. pB-T1d 4623: ERI_METHOD OS
-  breaks RI-MP2 in this build, GPW finite; generator uses GPW since `b69bdce`. D3 names of
-  revPBE, BLYP, PBE0, revPBE0, B3LYP present in this build. pB-T2 4624 RUNNING on n12
-  (`tests/T2`, 52 inputs, E1 δ ±0.7; rule in journal 2026-12-12): A, B, C complete,
-  preliminary choices 600/40, margin 4 Å, HF MGRID 600 (not registered). pB-T2b 4625 RUNNING
-  on n12's other socket (`tests/T2b`, 12 inputs, choices vs tight reference on E1-E3; rule in
-  journal 2026-12-12, pB-T2b entry); its E2 tight pair aborted (wavelet solver, 625-point
-  grid; journal 2026-12-12, last entry). pB-T2c approved (7 inputs). Not on SDumont.
+  `runs/phase0/partB/`; `src/partb/make_cluster_job.py` makes 14 levels + HF-only (`d5056d8`).
+  pB-T1 4621, pB-T1d 4623 (RI-MP2 needs GPW). pB-T2 4624 COMPLETED, read by its rule (journal
+  2026-12-13): TZV2P 600, REL 40, margin 4; HF MGRID 600; MP2 WFC_GPW default, RI S = M, margin 6;
+  RPA quadrature 12. pB-T2b 4625 CANCELLED 2026-12-13: E1 fails its rule (d 0.214 > 0.1), so
+  the TZV2P settings are open; E3 tight hit the wavelet int32 overflow. Wavelet grid limits
+  known (journal 2026-12-13). Nothing registered from Part B yet. n12 lent to another project
+  (owner, 2026-12-13). Not on SDumont.
 - Now (neumann):
-  - pB-T2b 4625: when it ends, ledger; read by its 0.1 kcal/mol rule (journal 2026-12-12).
-  - pB-T2 4624: when it ends, ledger; read by the 0.1 kcal/mol rule (journal 2026-12-12);
-    chosen settings into the generator defaults and the Part B doc.
-  - Register pB-T1, pB-T1d and pB-T2 together (owner, 2026-12-12); pB-T2b too if the owner agrees.
-  - pB-T2c (approved 2026-12-12): generate at the pB-T2 MP2/RPA settings, `--check`, submit.
+  - Owner's answer to A-D (journal 2026-12-13), then apply what is approved (diffs first).
+  - pB-T2d (proposal C): generate, `--check`, submit when a CP2K node is free (ask).
+  - pB-T2c (approved 2026-12-12): at the proposal-A settings, after pB-T2d or alongside (ask).
+  - Register pB-T1, pB-T1d, pB-T2 (and pB-T2b) as proposal D says, once approved.
   - Then Part B on the 27 frames x levels; claim ID-4.
 - Later:
   - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
     → laptop → SDumont; merge there.
   - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3 (after Part B).
-  - Part B periodic layer (E1, descriptive).
+  - Part B periodic layer (E1, descriptive; check its grid against the wavelet limits).
   - Part B RPA cross-check basis (ccGRB-T only or T and Q): propose after pB-T2c.
-  - Before Part B: wavelet-solver setup check with 112 ranks for every (channel, settings) cell.
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
-  - pB-T2b E2 fix: tight reference at margin 11.25 Å (edge 35.0 Å), 2 inputs in `tests/T2b2`,
-    after 4625 (journal 2026-12-12, last entry).
+  - Proposals A (MP2/RPA settings), B (generator grid check), C (pB-T2d), D (registration,
+    T2b included or not): journal 2026-12-13.
+  - When n12 (or another CP2K node) is free again for this project.
   - r2SCAN-D3: D3(BJ) parameters of the original paper via D3BJ_SCALING (checked at the
     source), or drop r2SCAN from Part B.
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
@@ -185,6 +182,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-12, end-of-session commit on top of `a87fbc4`
+- Last sync — neumann: 2026-12-13, end-of-session commit on top of `de7b943`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->
