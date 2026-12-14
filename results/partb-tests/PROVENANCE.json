@@ -1,0 +1,727 @@
+{
+  "name": "partb-tests",
+  "registered_at": "2026-12-14T10:25:21+00:00",
+  "machine": "neumann",
+  "hostname": "headnode.cluster.neumann.unifesp.br",
+  "repo_commit": "fee2063b765c71349d78d64456ef6c93da9fe757",
+  "source_dir": "/home/eudes/zn-proton-store/runs/phase0/partB/tests",
+  "patterns": [
+    "*/summary.tsv",
+    "*/*.inp",
+    "*/job.json",
+    "*/commit_at_start.txt",
+    "*/slurm-*.err",
+    "*/submit.sh",
+    "*/coord_*.xyz",
+    "T1-mp2diag/make_inputs.py"
+  ],
+  "files": [
+    {
+      "path": "T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_gpw_diag.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_gpw_diag.inp",
+      "sha256": "9c203ed7dc84450c964f00caad29f94d4d04edea02dd0c2040bdf9041a5a6342",
+      "bytes": 2178,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_gpw_ot.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_gpw_ot.inp",
+      "sha256": "dad642c213e90173055b83c31e4d03d9c7dfacb057be70e6c6686d725c731a8d",
+      "bytes": 2134,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_os_diag.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_os_diag.inp",
+      "sha256": "910301a9ea0477a7db6ce86addfc3a94163ba3949c5c042ae285759d9cb9ff48",
+      "bytes": 2176,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_os_ot.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/E1_d-0.70_mp2_ccgrb-t_c800_os_ot.inp",
+      "sha256": "7299f065056e9e2508a266bbc34b9b6c9854da65cac94d98fbff56fcf840d96f",
+      "bytes": 2132,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/commit_at_start.txt",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/commit_at_start.txt",
+      "sha256": "162c0caf628774ef5c7e472843bdcf5f1612ad5afb385b28c5f597d8b68b6902",
+      "bytes": 663,
+      "source_mtime": "2026-12-12T09:38:37+00:00"
+    },
+    {
+      "path": "T1-mp2diag/coord_E1_d-0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/coord_E1_d-0.70.xyz",
+      "sha256": "18e44b06110e9ac93562c3a77a71cb8e50d8b5ed9f0318058a52253c00b2bc2a",
+      "bytes": 1646,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/job.json",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/job.json",
+      "sha256": "bf06817b6de4f2861a754417a81744ff99c92e8b7dee20eaf0fa845494f90714",
+      "bytes": 907,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/make_inputs.py",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/make_inputs.py",
+      "sha256": "2e8cd439ab669ddbc1ebf900df7300ce40d9a746984c5d7cdc58927ae102c125",
+      "bytes": 6245,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/slurm-4623.err",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/slurm-4623.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "source_mtime": "2026-12-12T08:56:13+00:00"
+    },
+    {
+      "path": "T1-mp2diag/submit.sh",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/submit.sh",
+      "sha256": "e3031125b1d239934b73c40d0031ad454f9732ab352dec603eaf16970a68c64d",
+      "bytes": 1261,
+      "source_mtime": "2026-12-12T08:53:30+00:00"
+    },
+    {
+      "path": "T1-mp2diag/summary.tsv",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag/summary.tsv",
+      "sha256": "a08882383a0daf190adba748f5e3388ae1e4db234ec613a993ad8fec00ee9019",
+      "bytes": 772,
+      "source_mtime": "2026-12-14T10:25:05+00:00"
+    },
+    {
+      "path": "T1/E1_d-0.70_mp2_ccgrb-t_c800.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/E1_d-0.70_mp2_ccgrb-t_c800.inp",
+      "sha256": "7f24ff48c36f562b94e58b74110995c7d582f36ed84671e09486940c02f9ddc0",
+      "bytes": 1906,
+      "source_mtime": "2026-12-11T08:58:23+00:00"
+    },
+    {
+      "path": "T1/E1_d-0.70_pbe-d3_dzvp_c650.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/E1_d-0.70_pbe-d3_dzvp_c650.inp",
+      "sha256": "f8574ab511a861886ba0b41f1b6eccab9260ea6cc134e701b0ba4f8c7a5fba28",
+      "bytes": 1807,
+      "source_mtime": "2026-12-11T08:58:23+00:00"
+    },
+    {
+      "path": "T1/commit_at_start.txt",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/commit_at_start.txt",
+      "sha256": "1a4cec6c9801025c4dffa3d072b155a0ec3c99a1dc50372aabcb325a04d4fa34",
+      "bytes": 350,
+      "source_mtime": "2026-12-11T09:10:19+00:00"
+    },
+    {
+      "path": "T1/coord_E1_d-0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/coord_E1_d-0.70.xyz",
+      "sha256": "18e44b06110e9ac93562c3a77a71cb8e50d8b5ed9f0318058a52253c00b2bc2a",
+      "bytes": 1646,
+      "source_mtime": "2026-12-11T08:58:23+00:00"
+    },
+    {
+      "path": "T1/job.json",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/job.json",
+      "sha256": "7401ad6bb3ea0490f1fe8ff4cadd7fa7817f40f01f406fe6ae5f97b7463ffa3f",
+      "bytes": 1272,
+      "source_mtime": "2026-12-11T08:58:23+00:00"
+    },
+    {
+      "path": "T1/slurm-4621.err",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/slurm-4621.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "source_mtime": "2026-12-11T08:59:10+00:00"
+    },
+    {
+      "path": "T1/submit.sh",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/submit.sh",
+      "sha256": "2f0faf9b00702480ea24b41475b295f793c2cea1306e0abd1856dd195ff382a6",
+      "bytes": 1168,
+      "source_mtime": "2026-12-11T08:58:23+00:00"
+    },
+    {
+      "path": "T1/summary.tsv",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1/summary.tsv",
+      "sha256": "23416400caa96633e8d2e9ed898b5ef3de2957ed046cc2cdef1b6dc69c426d80",
+      "bytes": 414,
+      "source_mtime": "2026-12-14T10:25:05+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_hf_ccgrb-t_c1000-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_hf_ccgrb-t_c1000-60.inp",
+      "sha256": "a347d9d00ccb125f91eb70311224202f8cb3ade7f45644a649e309947193e3b9",
+      "bytes": 1712,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_hf_ccgrb-t_c1200-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_hf_ccgrb-t_c1200-60.inp",
+      "sha256": "3e0c4fdec70927ecfdc322487d6f4afcf8d23d16ea8fc8e7065c82b5b87725bf",
+      "bytes": 1712,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_hf_ccgrb-t_c600-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_hf_ccgrb-t_c600-60.inp",
+      "sha256": "12510a6e77c6d855305ffb4434942ecd45617981dc1878692971c5b9c8f90dae",
+      "bytes": 1710,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_hf_ccgrb-t_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_hf_ccgrb-t_c800-60.inp",
+      "sha256": "9feb91ebd10466ff1b11d8c6f08c8e2608410e7598b35dc6c76c3f241d575ebe",
+      "bytes": 1710,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_mp2_ccgrb-t_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_mp2_ccgrb-t_c800-60.inp",
+      "sha256": "c872526774a909346dee438642e20d86d82f6064c88f0da6e6e409298a7bba40",
+      "bytes": 1910,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_mp2_ccgrb-t_c800-60_m8.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_mp2_ccgrb-t_c800-60_m8.inp",
+      "sha256": "b2fb79362b8ce469377625249a875535c8b936689b85c1dccb990fd21567f208",
+      "bytes": 1913,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_mp2_ccgrb-t_c800-60_riM.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_mp2_ccgrb-t_c800-60_riM.inp",
+      "sha256": "344a9bc24c9d292d80e94cb5d1d595ae45d0bdd072368fde880bb28a9e7875f0",
+      "bytes": 1915,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_mp2_ccgrb-t_c800-60_riS.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_mp2_ccgrb-t_c800-60_riS.inp",
+      "sha256": "51c456eb7d3a4fd055caabc7b949a758810701d92698ccf2941e3d6feb8b576d",
+      "bytes": 1914,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_mp2_ccgrb-t_c800-60_w450-50.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_mp2_ccgrb-t_c800-60_w450-50.inp",
+      "sha256": "e40fb35674ad61238f86d459f4de9195068a4ea4d954b519d0a7a37cb94fa24b",
+      "bytes": 2009,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_mp2_ccgrb-t_c800-60_w600-50.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_mp2_ccgrb-t_c800-60_w600-50.inp",
+      "sha256": "10874cee53343028f8856b9d92802dd7762210199834bc58e2f243e88c077d65",
+      "bytes": 2009,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c1000-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c1000-60.inp",
+      "sha256": "a24ec6f03289dfb4bb4ed61f5968fe0bdc3306f5e1edd1f966f3da4ffda6a9bc",
+      "bytes": 1852,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c400-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c400-60.inp",
+      "sha256": "92296e1e62faefd5a74b232903ec75fb2b0a8f8b517b68ac3692e3facdfb6ed6",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c600-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c600-60.inp",
+      "sha256": "946fd144d3c5fc66ad034b31426aecb43bf7a0329d9a7417b14ced52ebf14853",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c800-40.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c800-40.inp",
+      "sha256": "d91535e9b9fc6104f0fdbd74cba37fa9cc50fdc0234cb1da7f055fbbf6803b1b",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c800-60.inp",
+      "sha256": "ca759dddc163264f3579c84298d875ece1008b9211937cf22336dd0db528fc4a",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c800-60_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c800-60_m10.inp",
+      "sha256": "f3c4eb418aee7613a8b8ffcd8410b7c64b39776102479ae595d5fbbf26386937",
+      "bytes": 1854,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c800-60_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c800-60_m4.inp",
+      "sha256": "c12c96f0818cfe207740fe61436697d45b13bb70e96f2f3c20b912cf31b4c902",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c800-60_m8.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c800-60_m8.inp",
+      "sha256": "d53664b63935990bc55e8c9d0a784244e0ebefff409e508b5eab93a1f0d45b1e",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_pbe-d3_tzv2p_c800-80.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_pbe-d3_tzv2p_c800-80.inp",
+      "sha256": "8fab37fff38ccd4e7439bf32a9e8d3cba6253f34115c4eb0677a256b428cd772",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_rpa_ccgrb-t_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_rpa_ccgrb-t_c800-60.inp",
+      "sha256": "22be8721a49e3b0e6b6f3150ed2cafe04707882e31d48e3a6660dd76735bb4ec",
+      "bytes": 2010,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_rpa_ccgrb-t_c800-60_q16.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_rpa_ccgrb-t_c800-60_q16.inp",
+      "sha256": "1219d174c267dc914624441f5b5e95813eb552dbc8f6ace168c427dc03a733e2",
+      "bytes": 2014,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d+0.70_rpa_ccgrb-t_c800-60_q8.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d+0.70_rpa_ccgrb-t_c800-60_q8.inp",
+      "sha256": "c5a84fd4bf93ab1d727889636f04cdb8ee5788ad826fb40a4185101212d3ff38",
+      "bytes": 2012,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_b3lyp-d3_tzv2p_admm_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_b3lyp-d3_tzv2p_admm_c800-60.inp",
+      "sha256": "0d427edf0861db95b66a4a64e735ab11bafcb4fd25795221452cfed8c9d60db4",
+      "bytes": 2432,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_b3lyp-d3_tzv2p_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_b3lyp-d3_tzv2p_c800-60.inp",
+      "sha256": "a754c49f088e1caca6ae49976a149b3190477254937a3b9d42236f8fdc3ca29e",
+      "bytes": 2035,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_blyp-d3_tzv2p_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_blyp-d3_tzv2p_c800-60.inp",
+      "sha256": "c8dc09269026b708e7226d548d80a527fd91ad7ec86f4d5f73a16c20b616c071",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_hf_ccgrb-t_c1000-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_hf_ccgrb-t_c1000-60.inp",
+      "sha256": "47b957aa7ed51d7e81fae1bc411c763d601f6f240bb40f16e20a41f8189d2ec8",
+      "bytes": 1712,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_hf_ccgrb-t_c1200-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_hf_ccgrb-t_c1200-60.inp",
+      "sha256": "f875f12e15619b9f6020f5c0e504e93d47596bca7881bf031a784105260cac25",
+      "bytes": 1712,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_hf_ccgrb-t_c600-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_hf_ccgrb-t_c600-60.inp",
+      "sha256": "3370cf24ae84d2a7b7419b681f8811f036153aa6ebf811cbc081ad7526b153ac",
+      "bytes": 1710,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_hf_ccgrb-t_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_hf_ccgrb-t_c800-60.inp",
+      "sha256": "d56ab18a5c8d1ad9b1135d2fcd9a79f9860c9abffe7fd48f02f116aa4cb9d15b",
+      "bytes": 1710,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_mp2_ccgrb-t_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_mp2_ccgrb-t_c800-60.inp",
+      "sha256": "b22c4d9dac48f77b28871e1a16dc554cec282f23418febbb70450364aefd5c3a",
+      "bytes": 1910,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_mp2_ccgrb-t_c800-60_m8.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_mp2_ccgrb-t_c800-60_m8.inp",
+      "sha256": "fdc261325a89d1fbdb4288eaa801819321bd5f37d257ea7484f04502e22f3b8b",
+      "bytes": 1913,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_mp2_ccgrb-t_c800-60_riM.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_mp2_ccgrb-t_c800-60_riM.inp",
+      "sha256": "03e8440e456d2bd8593d1919fffcdeb245b885ddb8763dbc08f3a1e182b4e249",
+      "bytes": 1915,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_mp2_ccgrb-t_c800-60_riS.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_mp2_ccgrb-t_c800-60_riS.inp",
+      "sha256": "d8e384e8f9912e40285eee479a5cd3f6e378370f93b83dd1b8cf446225a8372e",
+      "bytes": 1914,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_mp2_ccgrb-t_c800-60_w450-50.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_mp2_ccgrb-t_c800-60_w450-50.inp",
+      "sha256": "65f8cb8f985f874f54208397206e535753a76fc719da55d8fcb0d91765c85635",
+      "bytes": 2009,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_mp2_ccgrb-t_c800-60_w600-50.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_mp2_ccgrb-t_c800-60_w600-50.inp",
+      "sha256": "f5d6e15d5797c9de4964ec44ba9b96ec03ef90ae95f3f2fcf5cd16d67d3eb6bf",
+      "bytes": 2009,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c1000-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c1000-60.inp",
+      "sha256": "146506c102b58f2f5785b45ee4e26bee9e40aa1716d29911501adbf901dbbce3",
+      "bytes": 1852,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c400-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c400-60.inp",
+      "sha256": "41f799bb2af23adb94263ae0f4996bb7cfc99bd790e8b68d464b7fbc780c0ca6",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c600-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c600-60.inp",
+      "sha256": "786b402b897e7a73899b624e7496a7af81bbc151905eaeeaec0a46e35ae0af9f",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c800-40.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c800-40.inp",
+      "sha256": "411f18ba9ab8a079a172abefdabf181a1c68136c6dd69bda326d24f7104f9d03",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c800-60.inp",
+      "sha256": "f229cf0c29aff36fb14375ae19e8ea6f2e1ee1c223e30dcd5ebf36415b1619ca",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c800-60_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c800-60_m10.inp",
+      "sha256": "d5f63b22c42df4db0880d14e1192c6ff5e15ed2e334226da2ee35d50154fbd4d",
+      "bytes": 1854,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c800-60_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c800-60_m4.inp",
+      "sha256": "0039314dbe8be316cf8c9809db752f21bf91a1dbbea49210910466536e95d229",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c800-60_m8.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c800-60_m8.inp",
+      "sha256": "f3447fb1a9b82404e6261bb35155bd3ffc67aaa631733b1d237cae074957674b",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe-d3_tzv2p_c800-80.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe-d3_tzv2p_c800-80.inp",
+      "sha256": "d14098369fb7bf05c745b62ca50a4b1e036dcfe95dc36e40086427f783d03d4e",
+      "bytes": 1850,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe0-d3_tzv2p_admm_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe0-d3_tzv2p_admm_c800-60.inp",
+      "sha256": "ee155093e44d73abe11de9d73b9359d211daefb04b7089c5ec698f493839cfc2",
+      "bytes": 2426,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_pbe0-d3_tzv2p_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_pbe0-d3_tzv2p_c800-60.inp",
+      "sha256": "883f83ab34d042398860a1c8676f10c9252796740a7b8b64f9848a3077ade1fe",
+      "bytes": 2033,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_revpbe-d3_tzv2p_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_revpbe-d3_tzv2p_c800-60.inp",
+      "sha256": "e4a3a2a1343fe8249e98763a39ca0cd60acf38ed256f464b3098c7eed3398366",
+      "bytes": 1915,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_revpbe0-d3_tzv2p_admm_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_revpbe0-d3_tzv2p_admm_c800-60.inp",
+      "sha256": "37a569e91163d58724abf898582160a039815c65485bde78b5087c189bd62526",
+      "bytes": 2535,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_revpbe0-d3_tzv2p_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_revpbe0-d3_tzv2p_c800-60.inp",
+      "sha256": "897c159476e816f36ee8e5862fc36854f5a7dd1821d103e45916a8f09379ed42",
+      "bytes": 2142,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_rpa_ccgrb-t_c800-60.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_rpa_ccgrb-t_c800-60.inp",
+      "sha256": "898f7274363268c856bd779b0310191f27a636b9858e3661e80aa7308f033e56",
+      "bytes": 2010,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_rpa_ccgrb-t_c800-60_q16.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_rpa_ccgrb-t_c800-60_q16.inp",
+      "sha256": "ebf03bdf2700c3eced8fd6af8d6aae7af9bef52a6ae6466e38f5310af229bd26",
+      "bytes": 2014,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/E1_d-0.70_rpa_ccgrb-t_c800-60_q8.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/E1_d-0.70_rpa_ccgrb-t_c800-60_q8.inp",
+      "sha256": "1a1c65660b0d53dcde4e35e1a973ec7f064d9a1addcee14b074b9caf4bf7dbd3",
+      "bytes": 2012,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/commit_at_start.txt",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/commit_at_start.txt",
+      "sha256": "f25c2c78b5903fe4fd32be77a700d9654891bbacd631a57728903c9685c5405e",
+      "bytes": 7275,
+      "source_mtime": "2026-12-13T07:54:00+00:00"
+    },
+    {
+      "path": "T2/coord_E1_d+0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/coord_E1_d+0.70.xyz",
+      "sha256": "780d5ea30772170c8ed073b1ed771dc4ca3600fe3c9ff51e7a7be8312547819f",
+      "bytes": 1648,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/coord_E1_d-0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/coord_E1_d-0.70.xyz",
+      "sha256": "18e44b06110e9ac93562c3a77a71cb8e50d8b5ed9f0318058a52253c00b2bc2a",
+      "bytes": 1646,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/job.json",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/job.json",
+      "sha256": "5f5119bfde22a95a399fd2d07e9466599c16be0277f848d0e1414605c352527f",
+      "bytes": 21593,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/slurm-4624.err",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/slurm-4624.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "source_mtime": "2026-12-12T13:47:37+00:00"
+    },
+    {
+      "path": "T2/submit.sh",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/submit.sh",
+      "sha256": "47ef8f6f66ac26ed9a4187c2e9c9ba8e8d841680a0a06c7f0db798f7975e2e61",
+      "bytes": 3019,
+      "source_mtime": "2026-12-12T13:46:22+00:00"
+    },
+    {
+      "path": "T2/summary.tsv",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2/summary.tsv",
+      "sha256": "d0b84da47c56d7a63dca24f92b68193dbedb1d88760b9f1637762d1348a78872",
+      "bytes": 8665,
+      "source_mtime": "2026-12-14T10:25:05+00:00"
+    },
+    {
+      "path": "T2b/E1_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E1_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "sha256": "e69bfa0c8861c80b87417520dccb834f3b5374fd88292efd854ebe58fa170c1c",
+      "bytes": 1856,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E1_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E1_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "sha256": "d2954366cd9a90ddd79924ab80598610039abc96382cd768285471f8bb806e8a",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E1_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E1_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "sha256": "1264aed12383c355732e9504f45a5970d880602327775eeef10c4551bbc75fdf",
+      "bytes": 1856,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E1_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E1_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "sha256": "b2427000d7ecbdce5225afefcbcb5c5170465ac7607e70d0f4a36ccea3c8d401",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E2_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E2_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "sha256": "82b9213a5b030d9cc05ad457eeaaabff202e0c698608ee6aa51dfa0d9277b531",
+      "bytes": 1856,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E2_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E2_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "sha256": "e2d6ec1ec90e314e7b74a1646a0808e608e3d136ddcca7bd742d625d9e6463e2",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E2_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E2_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "sha256": "3ecfc159da93d66ccf9b43ea4bae5ccb3fe2ba34c00d705036a9a8925b5a2712",
+      "bytes": 1856,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E2_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E2_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "sha256": "e44204b0c6b0c720ce8a17630cad7f26c416dc05a58407f08a96e06579b65795",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E3_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E3_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "sha256": "6f63db222361f8bd7ef6b07be5f825d7b78c421498396ae3131dc78eb64af2ed",
+      "bytes": 1856,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E3_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E3_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "sha256": "b90531743c857fd6b43b194ce30e384bc0149762e46c7f7d20b638775a6c2a2a",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E3_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E3_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+      "sha256": "81f103d31d959d1f1b0c26dbc694e80d9ed5119c253613f977609b33a4ab0fdd",
+      "bytes": 1856,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/E3_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/E3_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+      "sha256": "57bc75b9792b3ef2e919d0b5a7c5f1f468ba847cc17c188714d94c8dcab0f393",
+      "bytes": 1853,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/commit_at_start.txt",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/commit_at_start.txt",
+      "sha256": "1488e5883ea9b765092626a64715028dfc392f62e72b89f5842ee74964d49a93",
+      "bytes": 1580,
+      "source_mtime": "2026-12-12T21:29:40+00:00"
+    },
+    {
+      "path": "T2b/coord_E1_d+0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/coord_E1_d+0.70.xyz",
+      "sha256": "780d5ea30772170c8ed073b1ed771dc4ca3600fe3c9ff51e7a7be8312547819f",
+      "bytes": 1648,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/coord_E1_d-0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/coord_E1_d-0.70.xyz",
+      "sha256": "18e44b06110e9ac93562c3a77a71cb8e50d8b5ed9f0318058a52253c00b2bc2a",
+      "bytes": 1646,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/coord_E2_d+0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/coord_E2_d+0.70.xyz",
+      "sha256": "fa71f718af515589a4fbd6ad65c8823866e8f16a8cd89e7ad7ab0649b0e32d89",
+      "bytes": 1641,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/coord_E2_d-0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/coord_E2_d-0.70.xyz",
+      "sha256": "5cc3acce4c0f551b268a72b3035bbf6ad54e92a18bfed778c35c187a0febbe24",
+      "bytes": 1641,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/coord_E3_d+0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/coord_E3_d+0.70.xyz",
+      "sha256": "103cdfd6ab21370d97671667e2a175f48e7601b85fec1652cde3660e23631010",
+      "bytes": 2650,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/coord_E3_d-0.70.xyz",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/coord_E3_d-0.70.xyz",
+      "sha256": "bb6cbc00b1a550060d758283fc626aabcc5b2f94eb0f7123bc762d9c10a77709",
+      "bytes": 2647,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/job.json",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/job.json",
+      "sha256": "78eb8d1cebb09f4df318e6f8b7ea81779fdbd337b0c17f6f907ebb1008c0dc2f",
+      "bytes": 5700,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/slurm-4625.err",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/slurm-4625.err",
+      "sha256": "4ac2cf3a269c7e420266c49072d69eb484ecfbd59344e5798fce00370777904c",
+      "bytes": 874,
+      "source_mtime": "2026-12-13T12:52:09+00:00"
+    },
+    {
+      "path": "T2b/submit.sh",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/submit.sh",
+      "sha256": "6f78b90cd114115daf50b976982be72f03df77a71e4dfddbbcf33449d8b27e55",
+      "bytes": 1575,
+      "source_mtime": "2026-12-12T20:11:50+00:00"
+    },
+    {
+      "path": "T2b/summary.tsv",
+      "source": "/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b/summary.tsv",
+      "sha256": "4d6e096aca05fa998e4b24cce93dc23328c6a37dc7b50be728f4579ffb4cc15e",
+      "bytes": 1901,
+      "source_mtime": "2026-12-14T10:25:05+00:00"
+    }
+  ]
+}

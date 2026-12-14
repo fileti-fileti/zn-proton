@@ -1,0 +1,5 @@
+input	status	exit	wall_s	scf	energy_Ha	peak_mem_MiB	grid_points	ranks	out_bytes	out_sha256
+E1_d-0.70_mp2_ccgrb-t_c800_os_ot.inp	ended	0	88	converged	**************************	1605	375	112	610324	068b4c418a6438520142ab7692005b9d63212690435a537fbc495fa2e1e43a8f
+E1_d-0.70_mp2_ccgrb-t_c800_gpw_ot.inp	ended	0	1165	converged	-271.634582152350276	3171	375	112	611458	c8c4c522a3cbce5b15f36de95813592e387305cb4d97bc6c20a90a49d28bb222
+E1_d-0.70_mp2_ccgrb-t_c800_os_diag.inp	ended	0	106	converged	**************************	1751	375	112	1235294	d34c7d621cb148ab99fb2a829771254cacb44ed69e7559df5cba59eef97f9408
+E1_d-0.70_mp2_ccgrb-t_c800_gpw_diag.inp	ended	0	1183	converged	-271.634582079018742	3316	375	112	1235537	7f027716a182d361ff4ec6448a466cecd2d79c297798e18b598496390ef91d9b

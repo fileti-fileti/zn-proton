@@ -1,0 +1,277 @@
+{
+ "argv": [
+  "src/partb/make_cluster_job.py",
+  "--clusters",
+  "runs/phase0/partB/clusters",
+  "--out",
+  "runs/phase0/partB/tests/T2b",
+  "--name",
+  "pB-T2b",
+  "--margin",
+  "6.0",
+  "--calc",
+  "E1:-0.70:pbe-d3_tzv2p:600:40:margin=4",
+  "--calc",
+  "E1:+0.70:pbe-d3_tzv2p:600:40:margin=4",
+  "--calc",
+  "E1:-0.70:pbe-d3_tzv2p:1000:80:margin=10",
+  "--calc",
+  "E1:+0.70:pbe-d3_tzv2p:1000:80:margin=10",
+  "--calc",
+  "E2:-0.70:pbe-d3_tzv2p:600:40:margin=4",
+  "--calc",
+  "E2:+0.70:pbe-d3_tzv2p:600:40:margin=4",
+  "--calc",
+  "E2:-0.70:pbe-d3_tzv2p:1000:80:margin=10",
+  "--calc",
+  "E2:+0.70:pbe-d3_tzv2p:1000:80:margin=10",
+  "--calc",
+  "E3:-0.70:pbe-d3_tzv2p:600:40:margin=4",
+  "--calc",
+  "E3:+0.70:pbe-d3_tzv2p:600:40:margin=4",
+  "--calc",
+  "E3:-0.70:pbe-d3_tzv2p:1000:80:margin=10",
+  "--calc",
+  "E3:+0.70:pbe-d3_tzv2p:1000:80:margin=10"
+ ],
+ "commit": "faf0bc4106fd8b6fd78c8cb3c19073872611ba50",
+ "date": "2026-12-12T17:11:50",
+ "host_made": "headnode.cluster.neumann.unifesp.br",
+ "host": "n12",
+ "layout": "112 MPI x 2 OpenMP, --mem=0",
+ "module": "cp2k/2024.1-gcc-12.2.0-iy4ur5k",
+ "margin_A": 6.0,
+ "clusters": "/home/eudes/zn-proton/runs/phase0/partB/clusters",
+ "hf_max_memory_mib": 6000,
+ "mp2_memory_mib": 4000,
+ "calcs": [
+  {
+   "input": "E1_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+   "channel": "E1",
+   "grid": -0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 600,
+   "rel_cutoff_Ry": 40,
+   "options": {
+    "margin": 4.0
+   },
+   "margin_A": 4.0,
+   "edge_A": 18.0,
+   "extent_A": 9.7556,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w-0.70",
+   "step": 1500
+  },
+  {
+   "input": "E1_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+   "channel": "E1",
+   "grid": 0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 600,
+   "rel_cutoff_Ry": 40,
+   "options": {
+    "margin": 4.0
+   },
+   "margin_A": 4.0,
+   "edge_A": 18.0,
+   "extent_A": 9.7556,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w+0.70",
+   "step": 1447
+  },
+  {
+   "input": "E1_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+   "channel": "E1",
+   "grid": -0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 1000,
+   "rel_cutoff_Ry": 80,
+   "options": {
+    "margin": 10.0
+   },
+   "margin_A": 10.0,
+   "edge_A": 30.0,
+   "extent_A": 9.7556,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w-0.70",
+   "step": 1500
+  },
+  {
+   "input": "E1_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+   "channel": "E1",
+   "grid": 0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 1000,
+   "rel_cutoff_Ry": 80,
+   "options": {
+    "margin": 10.0
+   },
+   "margin_A": 10.0,
+   "edge_A": 30.0,
+   "extent_A": 9.7556,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w+0.70",
+   "step": 1447
+  },
+  {
+   "input": "E2_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+   "channel": "E2",
+   "grid": -0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 600,
+   "rel_cutoff_Ry": 40,
+   "options": {
+    "margin": 4.0
+   },
+   "margin_A": 4.0,
+   "edge_A": 20.5,
+   "extent_A": 12.4536,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w-0.70",
+   "step": 1500
+  },
+  {
+   "input": "E2_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+   "channel": "E2",
+   "grid": 0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 600,
+   "rel_cutoff_Ry": 40,
+   "options": {
+    "margin": 4.0
+   },
+   "margin_A": 4.0,
+   "edge_A": 20.5,
+   "extent_A": 12.4536,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w+0.70",
+   "step": 1500
+  },
+  {
+   "input": "E2_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+   "channel": "E2",
+   "grid": -0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 1000,
+   "rel_cutoff_Ry": 80,
+   "options": {
+    "margin": 10.0
+   },
+   "margin_A": 10.0,
+   "edge_A": 32.5,
+   "extent_A": 12.4536,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w-0.70",
+   "step": 1500
+  },
+  {
+   "input": "E2_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+   "channel": "E2",
+   "grid": 0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 1000,
+   "rel_cutoff_Ry": 80,
+   "options": {
+    "margin": 10.0
+   },
+   "margin_A": 10.0,
+   "edge_A": 32.5,
+   "extent_A": 12.4536,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w+0.70",
+   "step": 1500
+  },
+  {
+   "input": "E3_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+   "channel": "E3",
+   "grid": -0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 600,
+   "rel_cutoff_Ry": 40,
+   "options": {
+    "margin": 4.0
+   },
+   "margin_A": 4.0,
+   "edge_A": 23.0,
+   "extent_A": 14.948,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 60,
+   "window": "w-0.70",
+   "step": 1494
+  },
+  {
+   "input": "E3_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp",
+   "channel": "E3",
+   "grid": 0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 600,
+   "rel_cutoff_Ry": 40,
+   "options": {
+    "margin": 4.0
+   },
+   "margin_A": 4.0,
+   "edge_A": 23.0,
+   "extent_A": 14.948,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 60,
+   "window": "w+0.70",
+   "step": 1436
+  },
+  {
+   "input": "E3_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+   "channel": "E3",
+   "grid": -0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 1000,
+   "rel_cutoff_Ry": 80,
+   "options": {
+    "margin": 10.0
+   },
+   "margin_A": 10.0,
+   "edge_A": 35.0,
+   "extent_A": 14.948,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 60,
+   "window": "w-0.70",
+   "step": 1494
+  },
+  {
+   "input": "E3_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp",
+   "channel": "E3",
+   "grid": 0.7,
+   "level": "pbe-d3_tzv2p",
+   "cutoff_Ry": 1000,
+   "rel_cutoff_Ry": 80,
+   "options": {
+    "margin": 10.0
+   },
+   "margin_A": 10.0,
+   "edge_A": 35.0,
+   "extent_A": 14.948,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 60,
+   "window": "w+0.70",
+   "step": 1436
+  }
+ ]
+}

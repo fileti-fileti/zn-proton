@@ -1,0 +1,105 @@
+2026-12-12 10:47:37 job 4624 on n12, generated at commit d5056d8decd2bc403510fdd0f28e2b1c9fc54f8c
+2026-12-12 10:47:39 start E1_d-0.70_pbe-d3_tzv2p_c400-60.inp
+2026-12-12 10:49:51 E1_d-0.70_pbe-d3_tzv2p_c400-60.inp exit 0 wall 132 s
+2026-12-12 10:49:51 start E1_d+0.70_pbe-d3_tzv2p_c400-60.inp
+2026-12-12 10:51:56 E1_d+0.70_pbe-d3_tzv2p_c400-60.inp exit 0 wall 125 s
+2026-12-12 10:51:56 start E1_d-0.70_pbe-d3_tzv2p_c600-60.inp
+2026-12-12 10:56:40 E1_d-0.70_pbe-d3_tzv2p_c600-60.inp exit 0 wall 284 s
+2026-12-12 10:56:40 start E1_d+0.70_pbe-d3_tzv2p_c600-60.inp
+2026-12-12 11:01:10 E1_d+0.70_pbe-d3_tzv2p_c600-60.inp exit 0 wall 270 s
+2026-12-12 11:01:10 start E1_d-0.70_pbe-d3_tzv2p_c800-60.inp
+2026-12-12 11:06:31 E1_d-0.70_pbe-d3_tzv2p_c800-60.inp exit 0 wall 321 s
+2026-12-12 11:06:31 start E1_d+0.70_pbe-d3_tzv2p_c800-60.inp
+2026-12-12 11:11:38 E1_d+0.70_pbe-d3_tzv2p_c800-60.inp exit 0 wall 307 s
+2026-12-12 11:11:38 start E1_d-0.70_pbe-d3_tzv2p_c1000-60.inp
+2026-12-12 11:19:35 E1_d-0.70_pbe-d3_tzv2p_c1000-60.inp exit 0 wall 477 s
+2026-12-12 11:19:35 start E1_d+0.70_pbe-d3_tzv2p_c1000-60.inp
+2026-12-12 11:27:09 E1_d+0.70_pbe-d3_tzv2p_c1000-60.inp exit 0 wall 454 s
+2026-12-12 11:27:09 start E1_d-0.70_pbe-d3_tzv2p_c800-40.inp
+2026-12-12 11:32:26 E1_d-0.70_pbe-d3_tzv2p_c800-40.inp exit 0 wall 317 s
+2026-12-12 11:32:26 start E1_d+0.70_pbe-d3_tzv2p_c800-40.inp
+2026-12-12 11:37:27 E1_d+0.70_pbe-d3_tzv2p_c800-40.inp exit 0 wall 301 s
+2026-12-12 11:37:27 start E1_d-0.70_pbe-d3_tzv2p_c800-80.inp
+2026-12-12 11:42:56 E1_d-0.70_pbe-d3_tzv2p_c800-80.inp exit 0 wall 329 s
+2026-12-12 11:42:56 start E1_d+0.70_pbe-d3_tzv2p_c800-80.inp
+2026-12-12 11:48:10 E1_d+0.70_pbe-d3_tzv2p_c800-80.inp exit 0 wall 314 s
+2026-12-12 11:48:10 start E1_d-0.70_pbe-d3_tzv2p_c800-60_m4.inp
+2026-12-12 11:51:37 E1_d-0.70_pbe-d3_tzv2p_c800-60_m4.inp exit 0 wall 207 s
+2026-12-12 11:51:37 start E1_d+0.70_pbe-d3_tzv2p_c800-60_m4.inp
+2026-12-12 11:54:55 E1_d+0.70_pbe-d3_tzv2p_c800-60_m4.inp exit 0 wall 198 s
+2026-12-12 11:54:55 start E1_d-0.70_pbe-d3_tzv2p_c800-60_m8.inp
+2026-12-12 12:04:01 E1_d-0.70_pbe-d3_tzv2p_c800-60_m8.inp exit 0 wall 546 s
+2026-12-12 12:04:01 start E1_d+0.70_pbe-d3_tzv2p_c800-60_m8.inp
+2026-12-12 12:12:43 E1_d+0.70_pbe-d3_tzv2p_c800-60_m8.inp exit 0 wall 522 s
+2026-12-12 12:12:43 start E1_d-0.70_pbe-d3_tzv2p_c800-60_m10.inp
+2026-12-12 12:25:30 E1_d-0.70_pbe-d3_tzv2p_c800-60_m10.inp exit 0 wall 767 s
+2026-12-12 12:25:30 start E1_d+0.70_pbe-d3_tzv2p_c800-60_m10.inp
+2026-12-12 12:37:42 E1_d+0.70_pbe-d3_tzv2p_c800-60_m10.inp exit 0 wall 732 s
+2026-12-12 12:37:42 start E1_d-0.70_revpbe-d3_tzv2p_c800-60.inp
+2026-12-12 12:43:03 E1_d-0.70_revpbe-d3_tzv2p_c800-60.inp exit 0 wall 321 s
+2026-12-12 12:43:03 start E1_d-0.70_blyp-d3_tzv2p_c800-60.inp
+2026-12-12 12:48:25 E1_d-0.70_blyp-d3_tzv2p_c800-60.inp exit 0 wall 322 s
+2026-12-12 12:48:25 start E1_d-0.70_pbe0-d3_tzv2p_c800-60.inp
+2026-12-12 13:17:31 E1_d-0.70_pbe0-d3_tzv2p_c800-60.inp exit 0 wall 1746 s
+2026-12-12 13:17:31 start E1_d-0.70_pbe0-d3_tzv2p_admm_c800-60.inp
+2026-12-12 13:27:13 E1_d-0.70_pbe0-d3_tzv2p_admm_c800-60.inp exit 0 wall 582 s
+2026-12-12 13:27:13 start E1_d-0.70_revpbe0-d3_tzv2p_c800-60.inp
+2026-12-12 13:56:28 E1_d-0.70_revpbe0-d3_tzv2p_c800-60.inp exit 0 wall 1755 s
+2026-12-12 13:56:28 start E1_d-0.70_revpbe0-d3_tzv2p_admm_c800-60.inp
+2026-12-12 14:06:10 E1_d-0.70_revpbe0-d3_tzv2p_admm_c800-60.inp exit 0 wall 582 s
+2026-12-12 14:06:10 start E1_d-0.70_b3lyp-d3_tzv2p_c800-60.inp
+2026-12-12 14:35:14 E1_d-0.70_b3lyp-d3_tzv2p_c800-60.inp exit 0 wall 1744 s
+2026-12-12 14:35:14 start E1_d-0.70_b3lyp-d3_tzv2p_admm_c800-60.inp
+2026-12-12 14:44:58 E1_d-0.70_b3lyp-d3_tzv2p_admm_c800-60.inp exit 0 wall 584 s
+2026-12-12 14:44:58 start E1_d-0.70_hf_ccgrb-t_c600-60.inp
+2026-12-12 14:51:00 E1_d-0.70_hf_ccgrb-t_c600-60.inp exit 0 wall 362 s
+2026-12-12 14:51:00 start E1_d+0.70_hf_ccgrb-t_c600-60.inp
+2026-12-12 14:57:16 E1_d+0.70_hf_ccgrb-t_c600-60.inp exit 0 wall 376 s
+2026-12-12 14:57:16 start E1_d-0.70_hf_ccgrb-t_c800-60.inp
+2026-12-12 15:03:42 E1_d-0.70_hf_ccgrb-t_c800-60.inp exit 0 wall 386 s
+2026-12-12 15:03:42 start E1_d+0.70_hf_ccgrb-t_c800-60.inp
+2026-12-12 15:10:24 E1_d+0.70_hf_ccgrb-t_c800-60.inp exit 0 wall 402 s
+2026-12-12 15:10:24 start E1_d-0.70_hf_ccgrb-t_c1000-60.inp
+2026-12-12 15:18:13 E1_d-0.70_hf_ccgrb-t_c1000-60.inp exit 0 wall 469 s
+2026-12-12 15:18:13 start E1_d+0.70_hf_ccgrb-t_c1000-60.inp
+2026-12-12 15:26:22 E1_d+0.70_hf_ccgrb-t_c1000-60.inp exit 0 wall 489 s
+2026-12-12 15:26:22 start E1_d-0.70_hf_ccgrb-t_c1200-60.inp
+2026-12-12 15:36:12 E1_d-0.70_hf_ccgrb-t_c1200-60.inp exit 0 wall 590 s
+2026-12-12 15:36:12 start E1_d+0.70_hf_ccgrb-t_c1200-60.inp
+2026-12-12 15:46:22 E1_d+0.70_hf_ccgrb-t_c1200-60.inp exit 0 wall 610 s
+2026-12-12 15:46:22 start E1_d-0.70_mp2_ccgrb-t_c800-60.inp
+2026-12-12 16:11:09 E1_d-0.70_mp2_ccgrb-t_c800-60.inp exit 0 wall 1487 s
+2026-12-12 16:11:09 start E1_d+0.70_mp2_ccgrb-t_c800-60.inp
+2026-12-12 16:36:13 E1_d+0.70_mp2_ccgrb-t_c800-60.inp exit 0 wall 1504 s
+2026-12-12 16:36:13 start E1_d-0.70_mp2_ccgrb-t_c800-60_w450-50.inp
+2026-12-12 17:15:53 E1_d-0.70_mp2_ccgrb-t_c800-60_w450-50.inp exit 0 wall 2380 s
+2026-12-12 17:15:53 start E1_d+0.70_mp2_ccgrb-t_c800-60_w450-50.inp
+2026-12-12 17:55:57 E1_d+0.70_mp2_ccgrb-t_c800-60_w450-50.inp exit 0 wall 2404 s
+2026-12-12 17:55:57 start E1_d-0.70_mp2_ccgrb-t_c800-60_w600-50.inp
+2026-12-12 20:43:07 E1_d-0.70_mp2_ccgrb-t_c800-60_w600-50.inp exit 0 wall 10030 s
+2026-12-12 20:43:07 start E1_d+0.70_mp2_ccgrb-t_c800-60_w600-50.inp
+2026-12-12 23:30:40 E1_d+0.70_mp2_ccgrb-t_c800-60_w600-50.inp exit 0 wall 10053 s
+2026-12-12 23:30:40 start E1_d-0.70_mp2_ccgrb-t_c800-60_riS.inp
+2026-12-12 23:53:19 E1_d-0.70_mp2_ccgrb-t_c800-60_riS.inp exit 0 wall 1359 s
+2026-12-12 23:53:19 start E1_d+0.70_mp2_ccgrb-t_c800-60_riS.inp
+2026-12-13 00:16:17 E1_d+0.70_mp2_ccgrb-t_c800-60_riS.inp exit 0 wall 1378 s
+2026-12-13 00:16:17 start E1_d-0.70_mp2_ccgrb-t_c800-60_riM.inp
+2026-12-13 00:38:55 E1_d-0.70_mp2_ccgrb-t_c800-60_riM.inp exit 0 wall 1358 s
+2026-12-13 00:38:55 start E1_d+0.70_mp2_ccgrb-t_c800-60_riM.inp
+2026-12-13 01:01:51 E1_d+0.70_mp2_ccgrb-t_c800-60_riM.inp exit 0 wall 1376 s
+2026-12-13 01:01:51 start E1_d-0.70_mp2_ccgrb-t_c800-60_m8.inp
+2026-12-13 01:43:07 E1_d-0.70_mp2_ccgrb-t_c800-60_m8.inp exit 0 wall 2476 s
+2026-12-13 01:43:07 start E1_d+0.70_mp2_ccgrb-t_c800-60_m8.inp
+2026-12-13 02:24:40 E1_d+0.70_mp2_ccgrb-t_c800-60_m8.inp exit 0 wall 2493 s
+2026-12-13 02:24:40 start E1_d-0.70_rpa_ccgrb-t_c800-60_q8.inp
+2026-12-13 02:49:23 E1_d-0.70_rpa_ccgrb-t_c800-60_q8.inp exit 0 wall 1483 s
+2026-12-13 02:49:23 start E1_d+0.70_rpa_ccgrb-t_c800-60_q8.inp
+2026-12-13 03:14:23 E1_d+0.70_rpa_ccgrb-t_c800-60_q8.inp exit 0 wall 1500 s
+2026-12-13 03:14:23 start E1_d-0.70_rpa_ccgrb-t_c800-60.inp
+2026-12-13 03:39:06 E1_d-0.70_rpa_ccgrb-t_c800-60.inp exit 0 wall 1483 s
+2026-12-13 03:39:06 start E1_d+0.70_rpa_ccgrb-t_c800-60.inp
+2026-12-13 04:04:07 E1_d+0.70_rpa_ccgrb-t_c800-60.inp exit 0 wall 1501 s
+2026-12-13 04:04:07 start E1_d-0.70_rpa_ccgrb-t_c800-60_q16.inp
+2026-12-13 04:28:56 E1_d-0.70_rpa_ccgrb-t_c800-60_q16.inp exit 0 wall 1489 s
+2026-12-13 04:28:56 start E1_d+0.70_rpa_ccgrb-t_c800-60_q16.inp
+2026-12-13 04:54:00 E1_d+0.70_rpa_ccgrb-t_c800-60_q16.inp exit 0 wall 1504 s

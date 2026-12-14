@@ -1,0 +1,20 @@
+{
+ "what": "pB-T1 MP2 diagnostic, 2 x 2 (ERI_METHOD os|gpw x SCF ot|diag)",
+ "commit": "47d0e19514d3123a1a65d5dbb2a0d2585c81395d",
+ "date": "2026-12-12T05:53:30",
+ "host_made": "headnode.cluster.neumann.unifesp.br",
+ "host": "n12",
+ "layout": "112 MPI x 2 OpenMP, --mem=0 (as T1)",
+ "module": "cp2k/2024.1-gcc-12.2.0-iy4ur5k",
+ "base_input": "../T1/E1_d-0.70_mp2_ccgrb-t_c800.inp",
+ "base_input_sha256": "7f24ff48c36f562b94e58b74110995c7d582f36ed84671e09486940c02f9ddc0",
+ "restart_wfn_from": "../T1/E1_d-0.70_mp2_ccgrb-t_c800-RESTART.wfn",
+ "restart_wfn_sha256": "156e02faab7c7a68c84519bb09b8b895e65e558c9bfa07c5d882f59bd2cfb779",
+ "coord_sha256": "18e44b06110e9ac93562c3a77a71cb8e50d8b5ed9f0318058a52253c00b2bc2a",
+ "inputs": [
+  "E1_d-0.70_mp2_ccgrb-t_c800_os_ot.inp",
+  "E1_d-0.70_mp2_ccgrb-t_c800_gpw_ot.inp",
+  "E1_d-0.70_mp2_ccgrb-t_c800_os_diag.inp",
+  "E1_d-0.70_mp2_ccgrb-t_c800_gpw_diag.inp"
+ ]
+}

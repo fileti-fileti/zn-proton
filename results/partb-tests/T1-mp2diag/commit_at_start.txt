@@ -1,0 +1,9 @@
+2026-12-12 05:56:13 job 4623 on n12, generated at commit 47d0e19514d3123a1a65d5dbb2a0d2585c81395d
+2026-12-12 05:56:15 start E1_d-0.70_mp2_ccgrb-t_c800_os_ot.inp
+2026-12-12 05:57:43 E1_d-0.70_mp2_ccgrb-t_c800_os_ot.inp exit 0 wall 88 s
+2026-12-12 05:57:43 start E1_d-0.70_mp2_ccgrb-t_c800_gpw_ot.inp
+2026-12-12 06:17:08 E1_d-0.70_mp2_ccgrb-t_c800_gpw_ot.inp exit 0 wall 1165 s
+2026-12-12 06:17:08 start E1_d-0.70_mp2_ccgrb-t_c800_os_diag.inp
+2026-12-12 06:18:54 E1_d-0.70_mp2_ccgrb-t_c800_os_diag.inp exit 0 wall 106 s
+2026-12-12 06:18:54 start E1_d-0.70_mp2_ccgrb-t_c800_gpw_diag.inp
+2026-12-12 06:38:37 E1_d-0.70_mp2_ccgrb-t_c800_gpw_diag.inp exit 0 wall 1183 s

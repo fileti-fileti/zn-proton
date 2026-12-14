@@ -15,6 +15,27 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-14 — neumann — Part B tests registered (proposal D, T2b included)
+- Goal: owner's answer to the last open point of proposal D: "sim, inclui o T2b no registro".
+- Done:
+  - `fee2063`: `src/partb/read_tests.py` + test (4 cases: ended, abort, incomplete, not_run;
+    NOT converged; refusal to overwrite); partb tests 16/16, repo tests 52/52.
+  - `read_tests.py` at `fee2063` on T1, T1-mp2diag, T2, T2b: `summary.tsv` per dir; T1 2 ended,
+    T1-mp2diag 4 ended, T2 52 ended, T2b 8 ended + 2 abort + 1 incomplete + 1 not_run.
+    Cross-check against the journal (energies from the summaries, 627.5094740631 kcal/mol per
+    hartree): E1 ΔE pbe-d3_tzv2p 800/60 7.8950, mp2 5.0671, rpa 4.5736, T2b 600/40 m4 7.6863,
+    1000/80 m10 7.9004; walls of T1 259/409 s and T1d 88/1165/106/1183 s; T2b tight grids 576,
+    625, 675 points: all as recorded on 2026-12-12/13.
+  - Registered `results/partb-tests/` (101 files: summaries, 70 inputs, job.json, logs,
+    slurm .err, submit.sh, coords, the T1d `make_inputs.py`); `--check` OK. The .out files
+    stay in `runs/phase0/partB/tests/`, pinned by `out_sha256` in the summaries.
+- Results: none new (benchmarks already read by their rules, journal 2026-12-12/13).
+- Decisions: owner: pB-T2b registered with T1, T1d, T2 ("sim, inclui o T2b no registro").
+  Agent: one result for the four tests; submit.sh, coords and `make_inputs.py` added to the
+  files of proposal D (small; they make the inputs reproducible).
+- Problems: none.
+- Next: as in the entry below (4645-4647; n12 part of Part B).
+
 ## 2026-12-14 — neumann — Part B settings fixed without new tests; DFT production on n10/n11 (4645-4647)
 - Goal: `/start-session`; owner: "acho que estamos nos dispersando. sao testes demais.
   precisamos ser objetivos e o que já temos já dá pra termos uma definicao. Vamos focar!" ->

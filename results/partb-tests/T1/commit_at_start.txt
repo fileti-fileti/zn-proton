@@ -1,0 +1,5 @@
+2026-12-11 05:59:10 job 4621 on n12, generated at commit 9630ed82468d90182c4bbcee2a8f9cf54a9af71f
+2026-12-11 05:59:11 start E1_d-0.70_pbe-d3_dzvp_c650.inp
+2026-12-11 06:03:30 E1_d-0.70_pbe-d3_dzvp_c650.inp exit 0 wall 259 s
+2026-12-11 06:03:30 start E1_d-0.70_mp2_ccgrb-t_c800.inp
+2026-12-11 06:10:19 E1_d-0.70_mp2_ccgrb-t_c800.inp exit 0 wall 409 s

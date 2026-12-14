@@ -152,12 +152,12 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   more convergence tests. Part B DFT production (`runs/phase0/partB/prod/`, 7 levels x 9 frames
   per channel, `f75e0a2`): 4645 pB-dft-E1 n10 and 4646 pB-dft-E3 n11 RUNNING since 07:13;
   4647 pB-dft-E2 n10 after 4645. Full HFX, MP2 and RPA need n12 (memory), lent to another
-  project (owner, 2026-12-13). pB-T1, T1d, T2, T2b not registered. Not on SDumont.
+  project (owner, 2026-12-13). pB-T1, T1d, T2, T2b registered: `results/partb-tests/`.
+  Not on SDumont.
 - Now (neumann):
   - Follow 4645-4647: first inputs' wall time and memory; failed inputs; ledger when they end.
   - n12 part of Part B (full HFX x 3, MP2 ccGRB-T/Q, RPA ccGRB-T; 27 frames): generate,
     `--check`; submit when n12 is free (ask).
-  - Registration of pB-T1, T1d, T2 (proposal D, journal 2026-12-13): `read_tests.py` + test.
   - Then read Part B by its rule; claim ID-5.
 - Later:
   - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
@@ -168,7 +168,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
-  - Proposal D: pB-T2b registered with T1, T1d, T2 or not.
   - When n12 (or another node with the memory for full HFX and MP2) is free for this project.
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
     labels (`docs/legacy-dataset.md`, open points 1 and 8).
@@ -176,6 +175,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-14, end-of-session commit on top of `f75e0a2`
+- Last sync — neumann: 2026-12-14, end-of-session commit on top of `fee2063`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

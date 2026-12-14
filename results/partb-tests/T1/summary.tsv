@@ -1,0 +1,3 @@
+input	status	exit	wall_s	scf	energy_Ha	peak_mem_MiB	grid_points	ranks	out_bytes	out_sha256
+E1_d-0.70_pbe-d3_dzvp_c650.inp	ended	0	259	converged	-274.286314113951903	743	360	112	143182	ff67b63406066e056544b2acbd9d1d4e2b33042a7ccf81deb0beb170d3cf0d4c
+E1_d-0.70_mp2_ccgrb-t_c800.inp	ended	0	409	converged	**************************	1809	375	112	622585	f2d96620e89f015907fa98407ceeee03c105380d01cb04d7b83704014edddbe2

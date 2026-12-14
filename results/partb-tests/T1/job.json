@@ -1,0 +1,59 @@
+{
+ "argv": [
+  "src/partb/make_cluster_job.py",
+  "--clusters",
+  "runs/phase0/partB/clusters",
+  "--out",
+  "runs/phase0/partB/tests/T1",
+  "--name",
+  "pB-T1",
+  "--margin",
+  "6.0",
+  "--calc",
+  "E1:-0.70:pbe-d3_dzvp:650:65",
+  "--calc",
+  "E1:-0.70:mp2_ccgrb-t:800:60"
+ ],
+ "commit": "9630ed82468d90182c4bbcee2a8f9cf54a9af71f",
+ "date": "2026-12-11T05:58:23",
+ "host_made": "headnode.cluster.neumann.unifesp.br",
+ "host": "n12",
+ "layout": "112 MPI x 2 OpenMP, --mem=0",
+ "module": "cp2k/2024.1-gcc-12.2.0-iy4ur5k",
+ "margin_A": 6.0,
+ "clusters": "/home/eudes/zn-proton/runs/phase0/partB/clusters",
+ "hf_max_memory_mib": 6000,
+ "mp2_memory_mib": 4000,
+ "calcs": [
+  {
+   "input": "E1_d-0.70_pbe-d3_dzvp_c650.inp",
+   "channel": "E1",
+   "grid": -0.7,
+   "level": "pbe-d3_dzvp",
+   "cutoff_Ry": 650,
+   "rel_cutoff_Ry": 65,
+   "edge_A": 22.0,
+   "extent_A": 9.7556,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w-0.70",
+   "step": 1500
+  },
+  {
+   "input": "E1_d-0.70_mp2_ccgrb-t_c800.inp",
+   "channel": "E1",
+   "grid": -0.7,
+   "level": "mp2_ccgrb-t",
+   "cutoff_Ry": 800,
+   "rel_cutoff_Ry": 60,
+   "edge_A": 22.0,
+   "extent_A": 9.7556,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 36,
+   "window": "w-0.70",
+   "step": 1500
+  }
+ ]
+}

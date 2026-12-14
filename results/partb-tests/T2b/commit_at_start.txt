@@ -1,0 +1,22 @@
+2026-12-12 17:23:57 job 4625 on n12, generated at commit faf0bc4106fd8b6fd78c8cb3c19073872611ba50
+2026-12-12 17:23:58 start E1_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp
+2026-12-12 17:26:07 E1_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp exit 0 wall 129 s
+2026-12-12 17:26:07 start E1_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp
+2026-12-12 17:28:10 E1_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp exit 0 wall 123 s
+2026-12-12 17:28:10 start E1_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp
+2026-12-12 17:46:59 E1_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp exit 0 wall 1129 s
+2026-12-12 17:46:59 start E1_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp
+2026-12-12 18:05:32 E1_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp exit 0 wall 1113 s
+2026-12-12 18:05:32 start E2_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp
+2026-12-12 18:09:42 E2_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp exit 0 wall 250 s
+2026-12-12 18:09:42 start E2_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp
+2026-12-12 18:14:51 E2_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp exit 0 wall 309 s
+2026-12-12 18:14:51 start E2_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp
+2026-12-12 18:15:07 E2_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp exit 1 wall 16 s
+2026-12-12 18:15:07 start E2_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp
+2026-12-12 18:15:24 E2_d+0.70_pbe-d3_tzv2p_c1000-80_m10.inp exit 1 wall 17 s
+2026-12-12 18:15:24 start E3_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp
+2026-12-12 18:22:10 E3_d-0.70_pbe-d3_tzv2p_c600-40_m4.inp exit 0 wall 406 s
+2026-12-12 18:22:10 start E3_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp
+2026-12-12 18:29:40 E3_d+0.70_pbe-d3_tzv2p_c600-40_m4.inp exit 0 wall 450 s
+2026-12-12 18:29:40 start E3_d-0.70_pbe-d3_tzv2p_c1000-80_m10.inp
