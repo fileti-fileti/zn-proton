@@ -75,3 +75,8 @@ One line per term.
   CUTOFF 1000, REL_CUTOFF 80, margin 10 Å); the per-parameter choices are checked against it together.
 - **Wavelet grid limits**: CP2K free-BC wavelet solver, cubic grid of n points: abort if 2n is not
   a `fourier_dim` length at high rank counts; silent wrong Hartree energy if n1·n2·n3 > 2^31 - 1.
+- **Host amd**: `--host amd` of `make_label_jobs.py` and `make_cluster_job.py`: batch nodes (n10, n11;
+  labels also n09), whole node, one MPI rank per physical core (64 on n09/n10, 48 on n11), `taskset`
+  pinning; `make_cluster_job.py` allows only GGA and ADMM levels there (memory).
+- **Part B settings**: CUTOFF 800 / REL_CUTOFF 60 Ry and margin 6 Å for every cluster level (DZVP
+  650/65), RI_AUX LARGE, WFC_GPW defaults, RPA quadrature 12; `docs/phase0-event-audit.md`, Part B.

@@ -142,46 +142,40 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-13 — neumann
-- State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-4 pending (ID-2
-  withdrawn 2026-12-11 before any result, replaced by ID-4). Dataset labels complete
-  (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job maps in
-  `runs/labels/*/label_map.tsv`. δ(t) of the 51 windows: `runs/phase0/umbrella-check-2026-12-11/`
-  (not registered). Part B (E1-E3, 2 kcal/mol): 27 frames and 3 clusters in
-  `runs/phase0/partB/`; `src/partb/make_cluster_job.py` makes 14 levels + HF-only (`d5056d8`).
-  pB-T1 4621, pB-T1d 4623 (RI-MP2 needs GPW). pB-T2 4624 COMPLETED, read by its rule (journal
-  2026-12-13): TZV2P 600, REL 40, margin 4; HF MGRID 600; MP2 WFC_GPW default, RI S = M, margin 6;
-  RPA quadrature 12. pB-T2b 4625 CANCELLED 2026-12-13: E1 fails its rule (d 0.214 > 0.1), so
-  the TZV2P settings are open; E3 tight hit the wavelet int32 overflow. Wavelet grid limits
-  known (journal 2026-12-13). Nothing registered from Part B yet. n12 lent to another project
-  (owner, 2026-12-13). Not on SDumont.
+- Updated: 2026-12-14 — neumann
+- State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-5 pending (ID-2 and
+  ID-4 withdrawn; ID-5 since 2026-12-14: settings fixed, r2SCAN-D3 dropped, RPA at ccGRB-T).
+  Dataset labels complete (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job
+  maps in `runs/labels/*/label_map.tsv`. δ(t) of the 51 windows:
+  `runs/phase0/umbrella-check-2026-12-11/` (not registered). Part B settings fixed (doc, Part B
+  Settings): 800/60 Ry, margin 6 Å (DZVP 650/65), RI LARGE, WFC_GPW default, quadrature 12; no
+  more convergence tests. Part B DFT production (`runs/phase0/partB/prod/`, 7 levels x 9 frames
+  per channel, `f75e0a2`): 4645 pB-dft-E1 n10 and 4646 pB-dft-E3 n11 RUNNING since 07:13;
+  4647 pB-dft-E2 n10 after 4645. Full HFX, MP2 and RPA need n12 (memory), lent to another
+  project (owner, 2026-12-13). pB-T1, T1d, T2, T2b not registered. Not on SDumont.
 - Now (neumann):
-  - Owner's answer to A-D (journal 2026-12-13), then apply what is approved (diffs first).
-  - pB-T2d (proposal C): generate, `--check`, submit when a CP2K node is free (ask).
-  - pB-T2c (approved 2026-12-12): at the proposal-A settings, after pB-T2d or alongside (ask).
-  - Register pB-T1, pB-T1d, pB-T2 (and pB-T2b) as proposal D says, once approved.
-  - Then Part B on the 27 frames x levels; claim ID-4.
+  - Follow 4645-4647: first inputs' wall time and memory; failed inputs; ledger when they end.
+  - n12 part of Part B (full HFX x 3, MP2 ccGRB-T/Q, RPA ccGRB-T; 27 frames): generate,
+    `--check`; submit when n12 is free (ask).
+  - Registration of pB-T1, T1d, T2 (proposal D, journal 2026-12-13): `read_tests.py` + test.
+  - Then read Part B by its rule; claim ID-5.
 - Later:
   - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
     → laptop → SDumont; merge there.
   - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3 (after Part B).
   - Part B periodic layer (E1, descriptive; check its grid against the wavelet limits).
-  - Part B RPA cross-check basis (ccGRB-T only or T and Q): propose after pB-T2c.
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont clone and setup (ADR-0012).
 - Waiting on owner:
-  - Proposals A (MP2/RPA settings), B (generator grid check), C (pB-T2d), D (registration,
-    T2b included or not): journal 2026-12-13.
-  - When n12 (or another CP2K node) is free again for this project.
-  - r2SCAN-D3: D3(BJ) parameters of the original paper via D3BJ_SCALING (checked at the
-    source), or drop r2SCAN from Part B.
+  - Proposal D: pB-T2b registered with T1, T1d, T2 or not.
+  - When n12 (or another node with the memory for full HFX and MP2) is free for this project.
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
     labels (`docs/legacy-dataset.md`, open points 1 and 8).
   - DFT check on MLMD frames as validation of the trained model: yes or no (ADR-0102).
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-13, end-of-session commit on top of `de7b943`
+- Last sync — neumann: 2026-12-14, end-of-session commit on top of `f75e0a2`
 - Last sync — sdumont: never (not cloned)
 <!-- END STATUS -->

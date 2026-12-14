@@ -15,6 +15,62 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-14 — neumann — Part B settings fixed without new tests; DFT production on n10/n11 (4645-4647)
+- Goal: `/start-session`; owner: "acho que estamos nos dispersando. sao testes demais.
+  precisamos ser objetivos e o que já temos já dá pra termos uma definicao. Vamos focar!" ->
+  fix the Part B settings from the tests already run and start production.
+- Done:
+  - `/start-session`: in sync with `origin/main` at `2f2a7f9`, tree clean, nothing pulled.
+    Idle-node hook: n09 128/128, n10 128/128, n11 96/96 CPUs free; n12 448/448 allocated by
+    the other project (4640, 4642-4644 of this user; not touched).
+  - Part B test inventory for the owner (sacct and run dirs): pB-T1 4621 2/2 ended (MP2 energy
+    broken, ERI_METHOD OS); pB-T1d 4623 4/4 ended; pB-T2 4624 52/52 ended, SCF converged, no
+    ABORT; pB-T2b 4625 8/12 ended, E2 tight δ ±0.7 ABORT (wavelet), E3 tight δ -0.7 diverged
+    (int32 overflow; cancelled), E3 tight δ +0.7 never ran.
+  - `2729e5b`: Part B amended 2026-12-14 (Settings subsection; r2SCAN-D3 dropped; RPA
+    cross-check at ccGRB-T against MP2 at ccGRB-T; limits: settings checked on E1 only);
+    claim ID-4 withdrawn, ID-5 added with the amended rule (the pB-T2 E1 δ ±0.7 energies,
+    seen before the amendment, recorded in the doc and in ID-5).
+  - `f75e0a2`: `make_cluster_job.py --host amd --nodelist n10|n11`, layout of
+    `make_label_jobs.py` (one rank per physical core, `--exclusive`, `taskset`); full HFX,
+    HF, MP2, RPA and n09 refused on amd. Checks: partb tests 12/12 (2 new); n12 output
+    byte-identical to the previous code for the 55 files of the pB-T2 calcs, `submit.sh`
+    equal to the T2 run dir's (commit line aside); repo tests 52/52.
+  - Part B DFT production generated at `f75e0a2`, `runs/phase0/partB/prod/dft-E{1,2,3}`:
+    pbe-d3_dzvp 650/65; pbe, revpbe, blyp -d3_tzv2p and pbe0, revpbe0, b3lyp -d3_tzv2p_admm
+    800/60; margin 6 Å; 9 frames each, level by level; 63 inputs per channel; edges E1 22.0,
+    E2 24.5, E3 27.0 Å. Checks: `cp2k.psmp --check` 189/189 SUCCESS; the 8 inputs also in
+    T1/T2 identical except PROJECT; coord sha256 of E1 δ ±0.7 = T2's, E3 δ -0.7 = T2b's.
+  - Submitted 07:13 (`runs/phase0/partB/prod/submitted.log`): 4645 pB-dft-E1 n10 (64 ranks),
+    4646 pB-dft-E3 n11 (48 ranks), 4647 pB-dft-E2 n10 (afterany:4645). Pinning check passed;
+    first input (DZVP δ -0.7) in SCF on both at session end.
+  - Ledger: 0 rows added (no project job ended); 20 ended jobs outside the project skipped.
+- Results: none (no production input ended). Memory read from pB-T2 outputs (E1, 112 ranks),
+  basis of the host split: full-HFX ERIs 146397 MiB in RAM, peak 2319-2331 MiB/rank; ADMM
+  ERIs 3208 MiB, peak 1055-1062 MiB/rank; GGA peak 779-782 MiB/rank.
+- Decisions (owner, 2026-12-14):
+  - "ok, aprovado" to items 1-5: (1) every cluster level at 800/60 Ry, margin 6 Å (DZVP
+    650/65, margin 6), MP2/RPA RI_AUX LARGE, WFC_GPW defaults, RPA quadrature 12; (2) r2SCAN-D3
+    dropped; (3) RPA at ccGRB-T only, compared with MP2 at ccGRB-T; (4) no pB-T2c: the first
+    ccGRB-Q inputs (E1) test feasibility; (5) no generator grid check (proposal B). Replaces
+    proposals A, B, C and the "new test" outcome of the pB-T2b rule. Why: largest convergence
+    error seen 0.21 kcal/mol against the 2.0 tolerance; accepted risk: not verified on E2/E3.
+  - "ok, aplica e commita" (doc diff, ID-4 -> ID-5 included); "ok, aplica, commita e gera os
+    3 jobs" (generator diff); "ok, submete os 3 jobs".
+  - Agent: full HFX (3 levels, 81 inputs) goes to n12 with MP2/RPA (E1 ERIs 146397 MiB; AMD
+    nodes 106-119 GB); E3 on n11 (most memory per rank), E1 then E2 on n10; 7-day walltime.
+  - Proposal D (registration of the tests): kept, not started; T2b in it still open.
+- Problems:
+  - Agent: first draft of the amd pinning line had `{{ }}` (ENV passed as a format value);
+    caught by the new test before the commit.
+  - Agent: a draft Settings bullet called CUTOFF and margin generator defaults (they are
+    explicit per call); fixed before the diff was shown.
+- Next:
+  - First inputs of 4645/4646: wall time and peak memory per rank; estimate the batch.
+  - n12 part (full HFX x 3, MP2 ccGRB-T/Q, RPA ccGRB-T, 27 frames): generate and `--check`;
+    submit when n12 is free (ask).
+  - Registration (proposal D).
+
 ## 2026-12-13 — neumann — pB-T2 read; pB-T2b fails on E1; 4625 cancelled; wavelet grid limits
 - Goal: `/start-session`; free n12 for another project's urgent jobs (owner); read pB-T2 by its
   rule, read E1 of pB-T2b, redesign the E2/E3 tight reference (owner: "ok, para 1, 2 e 3!").
