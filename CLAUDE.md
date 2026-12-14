@@ -142,7 +142,7 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-14 — neumann
+- Updated: 2026-12-14 — sdumont
 - State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-5 pending (ID-2 and
   ID-4 withdrawn; ID-5 since 2026-12-14: settings fixed, r2SCAN-D3 dropped, RPA at ccGRB-T).
   Dataset labels complete (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job
@@ -150,10 +150,11 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   `runs/phase0/umbrella-check-2026-12-11/` (not registered). Part B settings fixed (doc, Part B
   Settings): 800/60 Ry, margin 6 Å (DZVP 650/65), RI LARGE, WFC_GPW default, quadrature 12; no
   more convergence tests. Part B DFT production (`runs/phase0/partB/prod/`, 7 levels x 9 frames
-  per channel, `f75e0a2`): 4645 pB-dft-E1 n10 and 4646 pB-dft-E3 n11 RUNNING since 07:13;
-  4647 pB-dft-E2 n10 after 4645. Full HFX, MP2 and RPA need n12 (memory), lent to another
-  project (owner, 2026-12-13). pB-T1, T1d, T2, T2b registered: `results/partb-tests/`.
-  Not on SDumont.
+  per channel, `f75e0a2`): 4645 pB-dft-E1 n10 and 4646 pB-dft-E3 n11 RUNNING since 07:13
+  (last seen on neumann); 4647 pB-dft-E2 n10 after 4645. Full HFX, MP2 and RPA need n12
+  (memory), lent to another project (owner, 2026-12-13). pB-T1, T1d, T2, T2b registered:
+  `results/partb-tests/`.
+  SDumont: clone checked 2026-12-14 (store dirs empty, no jobs).
 - Now (neumann):
   - Follow 4645-4647: first inputs' wall time and memory; failed inputs; ledger when they end.
   - n12 part of Part B (full HFX x 3, MP2 ccGRB-T/Q, RPA ccGRB-T; 27 frames): generate,
@@ -166,7 +167,8 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Part B periodic layer (E1, descriptive; check its grid against the wavelet limits).
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
-  - SDumont clone and setup (ADR-0012).
+  - SDumont setup: `sdumont.yaml` unknowns (cost unit, purge, modules, `conda_sh`);
+    `envs/sdumont.environment.yml`.
 - Waiting on owner:
   - When n12 (or another node with the memory for full HFX and MP2) is free for this project.
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
@@ -176,5 +178,5 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
 - Last sync — neumann: 2026-12-14, end-of-session commit on top of `fee2063`
-- Last sync — sdumont: never (not cloned)
+- Last sync — sdumont: 2026-12-14, end-of-session commit on top of `cf38510`
 <!-- END STATUS -->

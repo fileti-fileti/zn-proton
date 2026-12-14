@@ -15,6 +15,34 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-14 — sdumont — SDumont clone checked
+- Goal: owner: "vamos checar a integraidade do clone!": first session on SDumont, check of
+  the new clone against the New clone checklist (CLAUDE.md). Read-only; no job.
+- Done:
+  - Clone on `sdumont18` at `/prj/acmes/eudes.fileti3/zn-proton`, made before this session;
+    `origin` = `git@github-zn-proton:fileti-fileti/zn-proton.git`. HEAD = `origin/main` =
+    GitHub `refs/heads/main` (`git ls-remote`) = `cf38510`; tree clean; `git fsck --full`
+    no errors.
+  - `core.hooksPath` = `.githooks`; `.githooks/pre-commit` executable.
+  - `data`, `runs`, `logs` -> `/scratch/acmes/eudes.fileti3/projects/zn-proton-store/`
+    `{data,runs,logs}` (empty dirs); ignored by `.gitignore` (`/data`, `/runs`, `/logs`).
+  - Tests 52/52 OK with `/usr/bin/python3` 3.6.8 and with the `mace_env` python3 3.10.20;
+    tree clean afterwards (only ignored `__pycache__`).
+  - `scripts/machine_config.py`: `detect` -> `sdumont`; `validate` OK for neumann and sdumont.
+  - `register_result.py --check`: partb-tests 101, phase0-q0a-audit 17, umbrella-timing 7
+    files, all OK.
+  - Cost: `cost_ledger.py add --since 2026-11-18` (first journal date): 0 rows (no project job
+    on SDumont), 58 ended jobs outside the project skipped. No ledger file is written for 0
+    rows, so the next `add` on SDumont still needs `--since`.
+- Results: none.
+- Decisions: none.
+- Problems: none in the clone. Noted: the SDumont interactive shell has `mace_env` active
+  (`python3` = 3.10.20 from the env; `/usr/bin/python3` = 3.6.8); scripts do not rely on
+  it. `configs/machines/sdumont.yaml` still has `unknown` for `cost.unit`, `storage.purge`,
+  `modules.*` and `python.conda_sh`; no `envs/sdumont.environment.yml` yet.
+- Next: neumann: as in the entry below (4645-4647; n12 part of Part B). SDumont: fill the
+  `sdumont.yaml` unknowns and record the env before the first job there.
+
 ## 2026-12-14 — neumann — Part B tests registered (proposal D, T2b included)
 - Goal: owner's answer to the last open point of proposal D: "sim, inclui o T2b no registro".
 - Done:
