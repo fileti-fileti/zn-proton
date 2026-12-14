@@ -57,7 +57,9 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Evidence: none yet.
 - Method: `docs/phase0-event-audit.md`, Part D. Jobs: none. Cost: none.
 
-### ID-4. Which CP2K levels match the RI-MP2 profiles of E1, E2, E3 within 2 kcal/mol? (pending)
+### ID-4. Which CP2K levels match the RI-MP2 profiles of E1, E2, E3 within 2 kcal/mol? (withdrawn)
+- Withdrawn 2026-12-14 (owner), before any Part B production job: r2SCAN-D3 dropped, RPA
+  cross-check at ccGRB-T, numerical settings fixed from pB-T2 and pB-T2b. Replaced by ID-5.
 - Rule, fixed before the result: `docs/phase0-event-audit.md`, Part B (fixed 2026-12-01;
   amended 2026-12-11 before any Part B job, owner's ok: 2.0 kcal/mol, E2 and E3 added).
   Verdict per level and channel: adequate / not adequate / inconclusive; the label level
@@ -66,5 +68,19 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Reading: none yet.
 - Limits: one pair and Zn motif per channel, 9 frames per channel from PBE-D3 umbrella
   windows, cluster model; MP2 reference (no CCSD(T) in CP2K).
+- Evidence: none yet.
+- Method: `docs/phase0-event-audit.md`, Part B. Jobs: none. Cost: none.
+
+### ID-5. Which CP2K levels match the RI-MP2 profiles of E1, E2, E3 within 2 kcal/mol? (pending)
+- Rule, fixed before the result: `docs/phase0-event-audit.md`, Part B (fixed 2026-12-01;
+  amended 2026-12-11 and 2026-12-14, owner's ok). Verdict per level and channel: adequate /
+  not adequate / inconclusive; 10 DFT levels, the label level (PBE-D3, DZVP-MOLOPT-SR-GTH)
+  among them. Seen before the 2026-12-14 amendment: the pB-T2 benchmark energies of the E1
+  δ = ±0.7 frames.
+- Numbers: none yet.
+- Reading: none yet.
+- Limits: one pair and Zn motif per channel, 9 frames per channel from PBE-D3 umbrella
+  windows, cluster model; MP2 reference (no CCSD(T) in CP2K); numerical settings checked on
+  E1 only.
 - Evidence: none yet.
 - Method: `docs/phase0-event-audit.md`, Part B. Jobs: none. Cost: none.

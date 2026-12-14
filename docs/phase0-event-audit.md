@@ -73,12 +73,18 @@ away from its original molecule? Descriptive: no verdict, no rate.
 - Interactive on the neumann headnode; no jobs. Commit recorded, clean tree, output in
   `runs/phase0/q0a/`, registered in `results/phase0-q0a-audit/`.
 
-## Part B. Benchmark of the label level, E1-E3 (rule fixed 2026-12-01; amended 2026-12-11)
+## Part B. Benchmark of the label level, E1-E3 (rule fixed 2026-12-01; amended 2026-12-11, 2026-12-14)
 Owner's ok to the design, 2026-12-01: "Ok para a parte B." Order (owner): the E1 umbrella
 seeds (Part C) run first; the benchmark uses their E1 frames. CP2K only.
 Amended 2026-12-11, before any Part B job or result (owner: "ok, 2 kcal/mol e estende para
 E2 e E3"): tolerance 2.0 kcal/mol (was 1.0); E2 and E3 added, with the same frame rule and
 cluster rule and a verdict per channel. Claim ID-4 replaces ID-2.
+Amended 2026-12-14, before any Part B production job (owner: "ok, aprovado"): r2SCAN-D3
+dropped (no D3(BJ) parameters checked at the source); the RPA cross-check at ccGRB-T,
+against RI-MP2 at ccGRB-T; numerical settings fixed from pB-T2 and pB-T2b (Settings,
+below), with no further convergence test. Seen before this amendment: the pB-T2 benchmark
+energies of the E1 δ = ±0.7 frames (journal 2026-12-12, 2026-12-13), MP2 and RPA at
+ccGRB-T among them. Claim ID-5 replaces ID-4.
 
 ### Question
 Which CP2K levels reproduce the reference energy profile of each channel (E1, E2, E3)
@@ -102,17 +108,38 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
 
 ### Levels
 - Cluster: PBE-D3 with DZVP-MOLOPT-SR-GTH (the legacy label level) and with TZV2P-MOLOPT;
-  revPBE-D3, BLYP-D3, r2SCAN-D3; PBE0-D3, revPBE0-D3, B3LYP-D3, each with full HFX and
-  with ADMM. Reference: RI-MP2 with ccGRB-T and ccGRB-Q (two-point extrapolation),
-  cross-checked with RPA.
+  revPBE-D3, BLYP-D3; PBE0-D3, revPBE0-D3, B3LYP-D3, each with full HFX and with ADMM
+  (10 levels; r2SCAN-D3 dropped 2026-12-14). Reference: RI-MP2 with ccGRB-T and ccGRB-Q
+  (two-point extrapolation), cross-checked with RPA@PBE at ccGRB-T.
 - Periodic: PBE-D3 at the legacy label settings vs ADMM PBE0-D3 and ADMM revPBE0-D3;
   wall time per single point recorded.
 
+### Settings (fixed 2026-12-14, owner's ok)
+- Every cluster level: CUTOFF 800 Ry, REL_CUTOFF 60 Ry, margin 6 Å; PBE-D3/DZVP at the
+  label settings, 650/65 Ry, margin 6 Å. Inputs from `src/partb/make_cluster_job.py` with
+  `--margin 6` and `:800:60` (`:650:65` for DZVP) in each `--calc`; one cubic cell per
+  channel.
+- RI-MP2 and RPA: ERI_METHOD GPW, WFC_GPW at the CP2K defaults, AUTO_BASIS RI_AUX LARGE;
+  RPA minimax quadrature, 12 points (all three are the generator's defaults).
+- Basis (benchmarks on E1 δ = ±0.7, not registered yet; journal 2026-12-12, 2026-12-13):
+  in pB-T2 (4624) every parameter at this base lies within 0.01 kcal/mol of its tightest
+  tested value, in ΔE = E(+0.7) - E(-0.7); the pB-T2 PBE-D3/TZV2P ΔE at this base,
+  7.8950 kcal/mol, is 0.005 from the pB-T2b (4625) tight reference (1000/80 Ry, margin
+  10 Å), 7.9004.
+- Not verified: E2 and E3 (their pB-T2b tight references failed: wavelet abort, int32
+  overflow); RPA MGRID, margin and RI size; the margin at ccGRB-Q. Accepted (owner): the
+  largest convergence error seen, 0.21 kcal/mol (600/40 Ry, margin 4 Å, pB-T2b), is about
+  a tenth of the tolerance. This replaces the "new test" outcome of the pB-T2b rule and
+  the planned pB-T2c and pB-T2d.
+- Run order: cheap to expensive; the first ccGRB-Q inputs (E1) test whether ccGRB-Q fits.
+  Wavelet solver limits (journal 2026-12-13) are not checked in advance: an abort shows in
+  the first seconds of an input.
+
 ### Reading rule
 - Per channel. Error per frame: e_i = ΔE_i(level) - ΔE_i(reference), kcal/mol.
-- A frame is "reference uncertain" if |ΔE_i(MP2) - ΔE_i(RPA)| > 1.0 kcal/mol; such frames
-  are left out of the test. More than 3 uncertain frames in a channel: that channel is
-  inconclusive.
+- A frame is "reference uncertain" if |ΔE_i(MP2) - ΔE_i(RPA)| > 1.0 kcal/mol, both at
+  ccGRB-T (amended 2026-12-14); such frames are left out of the test. More than 3
+  uncertain frames in a channel: that channel is inconclusive.
 - A level is **adequate** for a channel if max |e_i| ≤ **2.0 kcal/mol** over its remaining
   frames (amended 2026-12-11; was 1.0). 2.0 kcal/mol ≈ 1.5 pK units at 300 K.
 - Result: errors per level and channel, the adequate levels, and the cheapest of them.
@@ -120,12 +147,12 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
   (not adequate or inconclusive in any channel) an ADR with the owner decides: relabel,
   correct (reweighting with a higher level) or report the error.
 - Periodic layer: ΔE profiles and costs reported, no pass/fail.
-- Claim: `docs/claims.md` ID-4 (pending; replaces ID-2).
+- Claim: `docs/claims.md` ID-5 (pending; replaces ID-4, which replaced ID-2).
 
 ### Limits
 One pair and one Zn motif per channel, one composition; vertical energies on PBE-D3
 geometries; MP2 is the top of what CP2K offers (no CCSD(T)). The periodic layer covers E1
-only.
+only. Numerical settings checked on E1 only (Settings).
 
 ## Part C. Umbrella AIMD seeds for E1, E2, E3 (dataset generation)
 Owner's ok, 2026-12-01: "Ok para umbrella no E1"; E2 and E3 "nos mesmos moldes" (ok, same
