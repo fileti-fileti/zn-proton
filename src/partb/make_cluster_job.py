@@ -36,9 +36,15 @@ this CP2K build):
   rpa_ccgrb-t, rpa_ccgrb-q  RPA@PBE (EXX + RPA correlation), same basis, RI and integrals,
                 minimax quadrature with 12 points.
 HFX MAX_MEMORY and MP2/RPA MEMORY are per MPI rank, as below.
-Host n12: the owner's reference layout (~/prussian-blue/cubo/dataset/cubo222/submit_FM_test.sh):
-112 MPI x 2 OpenMP, --mem=0, EPYC_9734. Inputs run one after another; each start, exit and
-wall time goes to commit_at_start.txt.
+Hosts (--host; inputs run one after another; each start, exit and wall time goes to
+commit_at_start.txt):
+  n12  the owner's reference layout (~/prussian-blue/cubo/dataset/cubo222/submit_FM_test.sh):
+       112 MPI x 2 OpenMP, --mem=0, EPYC_9734 (default).
+  amd  n10 or n11 (--nodelist), whole node, one rank per physical core (64 on n10, 48 on
+       n11), as src/dataset/make_label_jobs.py (owner, 2026-12-02); n09 refused (it kills
+       CP2K after ~11-13 h, owner-reported). GGA and ADMM levels only: full HFX, HF, MP2
+       and RPA refused (E1 full-HFX ERIs took 146397 MiB at 112 ranks in pB-T2; the AMD
+       nodes have 106-119 GB).
 
 Standard library only (Python >= 3.6). From the repo root, on a clean tree:
   python3 -I src/partb/make_cluster_job.py --clusters runs/phase0/partB/clusters \
@@ -212,7 +218,7 @@ INPUT = """&GLOBAL
 &END FORCE_EVAL
 """
 
-SUBMIT = """#!/bin/bash
+HEAD = {"n12": """#!/bin/bash
 #SBATCH --job-name={name}
 #SBATCH --partition=EPYC_9734
 #SBATCH --nodes=1
@@ -221,24 +227,45 @@ SUBMIT = """#!/bin/bash
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=0
 #SBATCH --time={walltime}
-#SBATCH --output=slurm-%j.out
+""", "amd": """#!/bin/bash
+#SBATCH --job-name={name}
+#SBATCH --partition=batch
+#SBATCH --nodes=1
+#SBATCH --nodelist={nodelist}
+#SBATCH --exclusive
+#SBATCH --ntasks=96
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=0
+#SBATCH --time={walltime}
+"""}
+ENV = {"n12": """export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+export MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK
+export STACKSIZE=1G
+export LIBXSMM_DEFAULT_QUANTIZATION=1
+""", "amd": """export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 STACKSIZE=1G LIBXSMM_DEFAULT_QUANTIZATION=1
+nc=$(( $(nproc --all) / 2 ))
+sib=$(cat /sys/devices/system/cpu/cpu0/topology/thread_siblings_list)
+[[ $sib == "0,$nc" ]] || { echo "cpu0 siblings $sib, $nc cores: check the pinning"; exit 1; }
+"""}
+MPIRUN = {"n12": "mpirun",
+          "amd": "taskset -c 0-$((nc - 1)) mpirun -np $nc --bind-to none"}
+LAYOUT = {"n12": "112 MPI x 2 OpenMP, --mem=0",
+          "amd": "one MPI rank per physical core x 1 OpenMP, --exclusive, --mem=0"}
+AMD_NODES = ("n10", "n11")
+BODY = """#SBATCH --output=slurm-%j.out
 #SBATCH --error=slurm-%j.err
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
 echo "$(date "+%F %T") job $SLURM_JOB_ID on $(hostname), generated at commit {commit}" >> commit_at_start.txt
 module purge
 module load {module}
-export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-export MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK
-export STACKSIZE=1G
-export LIBXSMM_DEFAULT_QUANTIZATION=1
-rc_all=0
+{env}rc_all=0
 for inp in {inputs}; do
   out="${{inp%.inp}}.out"
   if [[ -e "$out" ]]; then echo "$out exists: skipped" >> commit_at_start.txt; continue; fi
   t0=$(date +%s); rc=0
   echo "$(date "+%F %T") start $inp" >> commit_at_start.txt
-  mpirun --mca opal_set_max_sys_limits 1 --mca btl ^openib cp2k.psmp -i "$inp" -o "$out" || rc=$?
+  {mpirun} --mca opal_set_max_sys_limits 1 --mca btl ^openib cp2k.psmp -i "$inp" -o "$out" || rc=$?
   echo "$(date "+%F %T") $inp exit $rc wall $(( $(date +%s) - t0 )) s" >> commit_at_start.txt
   [[ $rc -eq 0 ]] || rc_all=$rc
 done
@@ -323,9 +350,25 @@ def suffix(opts):
     return out
 
 
-def make(clusters, calcs, margin, out, name, commit, walltime):
+def check_host(host, nodelist, levels):
+    """ValueError unless the host, node and levels go together (module docstring)."""
+    if host == "n12":
+        if nodelist not in (None, "n12"):
+            raise ValueError("host n12 runs on n12 only, got --nodelist %s" % nodelist)
+        return
+    if host != "amd":
+        raise ValueError("unknown host %s" % host)
+    if nodelist not in AMD_NODES:
+        raise ValueError("host amd needs --nodelist %s, got %s" % (" or ".join(AMD_NODES), nodelist))
+    for level in levels:
+        if "&HF\n" in LEVELS.get(level, {}).get("xc", "") and not level.endswith("_admm"):
+            raise ValueError("level %s needs full HFX or HF: n12 only" % level)
+
+
+def make(clusters, calcs, margin, out, name, commit, walltime, host="n12", nodelist=None):
     """Write the job dir; -> job.json dict.
     calcs: [(channel, grid, level, cutoff, rel[, options dict])]."""
+    check_host(host, nodelist, [c[2] for c in calcs])
     os.makedirs(out)
     edges, inputs, coords, meta = {}, [], {}, []
     for c in calcs:
@@ -371,12 +414,14 @@ def make(clusters, calcs, margin, out, name, commit, walltime):
                      "multiplicity": int(kv["multiplicity"]), "natoms": len(atoms),
                      "window": kv["window"], "step": int(kv["step"])})
     with open(os.path.join(out, "submit.sh"), "w") as fh:
-        fh.write(SUBMIT.format(name=name, walltime=walltime, commit=commit, module=MODULE,
-                               inputs=" ".join(inputs)))
+        fh.write(HEAD[host].format(name=name, walltime=walltime, nodelist=nodelist)
+                 + BODY.format(commit=commit, module=MODULE, env=ENV[host],
+                               mpirun=MPIRUN[host], inputs=" ".join(inputs)))
     os.chmod(os.path.join(out, "submit.sh"), 0o755)
     job = {"argv": sys.argv, "commit": commit, "date": datetime.datetime.now().isoformat(
-        timespec="seconds"), "host_made": socket.gethostname(), "host": "n12",
-        "layout": "112 MPI x 2 OpenMP, --mem=0", "module": MODULE, "margin_A": margin,
+        timespec="seconds"), "host_made": socket.gethostname(), "host": host,
+        "nodelist": nodelist or "n12", "layout": LAYOUT[host], "module": MODULE,
+        "margin_A": margin,
         "clusters": os.path.abspath(clusters), "hf_max_memory_mib": HF_MEM_MIB,
         "mp2_memory_mib": MP2_MEM_MIB, "calcs": meta}
     with open(os.path.join(out, "job.json"), "w") as fh:
@@ -435,6 +480,8 @@ def main(argv=None):
     ap.add_argument("--name", required=True, help="Slurm job name")
     ap.add_argument("--margin", type=float, required=True, help="vacuum per side, Å")
     ap.add_argument("--walltime", default="2-00:00:00")
+    ap.add_argument("--host", choices=("n12", "amd"), default="n12")
+    ap.add_argument("--nodelist", help="amd: n10 or n11")
     ap.add_argument("--calc", type=parse_calc, action="append", required=True,
                     help="CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF[:OPTIONS] (repeat)")
     a = ap.parse_args(argv)
@@ -446,7 +493,8 @@ def main(argv=None):
         print("refusing: %s exists" % a.out, file=sys.stderr)
         return 1
     try:
-        job = make(a.clusters, a.calc, a.margin, a.out, a.name, commit, a.walltime)
+        job = make(a.clusters, a.calc, a.margin, a.out, a.name, commit, a.walltime,
+                   a.host, a.nodelist)
     except (OSError, ValueError, KeyError) as e:
         print("FAIL %s: %s" % (type(e).__name__, e), file=sys.stderr)
         return 1

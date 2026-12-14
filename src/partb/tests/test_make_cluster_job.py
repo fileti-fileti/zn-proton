@@ -76,6 +76,42 @@ class MakeClusterJob(unittest.TestCase):
         with open(os.path.join(self.out, "job.json")) as fh:
             self.assertEqual(json.load(fh)["calcs"][1]["level"], "mp2_ccgrb-t")
 
+    def test_amd_host(self):
+        job = mk.make(self.cl, [("E9", "-0.70", "pbe-d3_dzvp", 650, 65),
+                                ("E9", "-0.70", "pbe0-d3_tzv2p_admm", 800, 60)],
+                      6.0, self.out, "pB-amd", "abc123", "1-00:00:00", "amd", "n10")
+        sub = self.read("submit.sh")
+        self.assertIn("#SBATCH --partition=batch\n#SBATCH --nodes=1\n#SBATCH --nodelist=n10\n"
+                      "#SBATCH --exclusive\n#SBATCH --ntasks=96\n#SBATCH --cpus-per-task=1\n"
+                      "#SBATCH --mem=0\n#SBATCH --time=1-00:00:00\n", sub)
+        self.assertIn('[[ $sib == "0,$nc" ]] || { echo', sub)
+        self.assertIn("  taskset -c 0-$((nc - 1)) mpirun -np $nc --bind-to none --mca "
+                      "opal_set_max_sys_limits 1 --mca btl ^openib cp2k.psmp", sub)
+        self.assertNotIn("SLURM_CPUS_PER_TASK", sub)
+        self.assertEqual((job["host"], job["nodelist"]), ("amd", "n10"))
+        # the same inputs as on n12
+        with tempfile.TemporaryDirectory() as t:
+            n12 = os.path.join(t, "n12")
+            mk.make(self.cl, [("E9", "-0.70", "pbe0-d3_tzv2p_admm", 800, 60)], 6.0, n12,
+                    "pB-n12", "abc123", "1-00:00:00")
+            name = "E9_d-0.70_pbe0-d3_tzv2p_admm_c800-60.inp"
+            with open(os.path.join(n12, name)) as fh:
+                self.assertEqual(fh.read(), self.read(name))
+
+    def test_amd_refusals(self):
+        bad = [("amd", None, "pbe-d3_dzvp"), ("amd", "n09", "pbe-d3_dzvp"),
+               ("amd", "n10", "pbe0-d3_tzv2p"), ("amd", "n11", "b3lyp-d3_tzv2p"),
+               ("amd", "n10", "mp2_ccgrb-t"), ("amd", "n10", "rpa_ccgrb-t"),
+               ("amd", "n10", "hf_ccgrb-t"), ("n12", "n10", "pbe-d3_dzvp"), ("x", None, "pbe-d3_dzvp")]
+        for host, node, level in bad:
+            with self.assertRaises(ValueError, msg=(host, node, level)):
+                mk.make(self.cl, [("E9", "-0.70", level, 800, 60)], 6.0, self.out, "x", "abc",
+                        "1:00:00", host, node)
+            self.assertFalse(os.path.exists(self.out))
+        for level in ("pbe-d3_tzv2p", "revpbe-d3_tzv2p", "blyp-d3_tzv2p", "revpbe0-d3_tzv2p_admm",
+                      "b3lyp-d3_tzv2p_admm"):
+            mk.check_host("amd", "n11", [level])
+
     def test_second_frame_coordinates(self):
         self.make([("E9", "+0.70", "pbe-d3_dzvp", 650, 65)])
         coord = self.read("coord_E9_d+0.70.xyz").splitlines()
