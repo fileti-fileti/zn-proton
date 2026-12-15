@@ -7,11 +7,12 @@ given; input name <CHANNEL>_d<GRID>_<LEVEL>_c<CUTOFF>-<REL_CUTOFF>[_<options>]:
   - cell: cubic, PERIODIC NONE, wavelet Poisson solver; edge = the largest extent along x, y
     or z over the channel's 9 frames + 2 x margin (Å), rounded up to 0.5 Å; the same edge
     for every frame of a channel and margin; &CENTER_COORDINATES;
-  - OPTIONS (for the pB-T2 convergence tests; comma-separated, each replaces one default):
+  - OPTIONS (pB-T2 convergence tests, SCF reruns; comma-separated, each replaces one default):
     margin=<Å> (vacuum per side, default --margin; name _m<Å>), ri=SMALL|MEDIUM|LARGE (MP2
     and RPA: AUTO_BASIS RI_AUX, default LARGE; _ri<S|M|L>), wgpw=<CUTOFF>/<REL_CUTOFF> (MP2
     and RPA: &WFC_GPW, default none = CP2K defaults; _w<CUTOFF>-<REL_CUTOFF>), quad=<n> (RPA:
-    QUADRATURE_POINTS, default 12; _q<n>);
+    QUADRATURE_POINTS, default 12; _q<n>), maxscf=<n> (any level: inner SCF MAX_SCF,
+    default 100; _s<n>; EPS_SCF and the outer loop unchanged);
   - charge and multiplicity from the cluster file;
   - SCF as the legacy label input (OT DIIS, FULL_KINETIC, EPS_SCF 1e-7, outer 1e-6,
     SCF_GUESS ATOMIC, EPS_DEFAULT 1e-12, NGRIDS 4).
@@ -160,7 +161,7 @@ for _f in FUNCTIONALS:
 for _k in ("hf", "mp2", "rpa"):
     for _z in ("T", "Q"):
         LEVELS["%s_ccgrb-%s" % (_k, _z.lower())] = wfc_level(_k, _z)
-OPTION_KEYS = ("margin", "ri", "wgpw", "quad")   # name order
+OPTION_KEYS = ("margin", "ri", "wgpw", "quad", "maxscf")   # name order
 RI_SIZES = ("SMALL", "MEDIUM", "LARGE")
 
 INPUT = """&GLOBAL
@@ -189,7 +190,7 @@ INPUT = """&GLOBAL
     &END POISSON
     &SCF
       SCF_GUESS ATOMIC
-      MAX_SCF 100
+      MAX_SCF {max_scf}
       EPS_SCF 1.0E-7
       &OT
         PRECONDITIONER FULL_KINETIC
@@ -347,6 +348,8 @@ def suffix(opts):
         out += "_w%d-%d" % tuple(opts["wgpw"])
     if "quad" in opts:
         out += "_q%d" % opts["quad"]
+    if "maxscf" in opts:
+        out += "_s%d" % opts["maxscf"]
     return out
 
 
@@ -400,7 +403,8 @@ def make(clusters, calcs, margin, out, name, commit, walltime, host="n12", nodel
                             potential_file=lv["potential_file"], dft_extra=extra,
                             charge=int(kv["charge"]), multiplicity=int(kv["multiplicity"]),
                             cutoff=cutoff, rel_cutoff=rel, xc=xc, edge=edges[(ch, m)][0],
-                            coord=coords[t], kinds=kinds(level, els))
+                            coord=coords[t], kinds=kinds(level, els),
+                            max_scf=opts.get("maxscf", 100))
         inp = project + ".inp"
         if inp in inputs:
             raise ValueError("calculation given twice: %s" % inp)

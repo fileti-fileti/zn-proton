@@ -218,6 +218,18 @@ class MakeClusterJob(unittest.TestCase):
         self.assertIn("QUADRATURE_POINTS 16\n", rpa)
         self.assertNotIn("QUADRATURE_POINTS 12", rpa)
 
+    def test_maxscf(self):
+        calc = mk.parse_calc("E9:-0.70:pbe-d3_dzvp:650:65:maxscf=300")
+        self.assertEqual(calc[5], {"maxscf": 300})
+        job = self.make([("E9", "-0.70", "pbe-d3_dzvp", 650, 65), calc])
+        names = [c["input"] for c in job["calcs"]]
+        self.assertEqual(names[1], "E9_d-0.70_pbe-d3_dzvp_c650-65_s300.inp")
+        plain, s300 = [self.read(n) for n in names]
+        self.assertIn("      MAX_SCF 100\n", plain)
+        self.assertEqual(plain.replace("_c650-65\n", "_c650-65_s300\n")
+                         .replace("      MAX_SCF 100\n", "      MAX_SCF 300\n"), s300)
+        self.assertIn("        MAX_SCF 200\n", s300)   # outer loop unchanged
+
     def test_option_errors(self):
         for calc in (("E9", "-0.70", "mp2_ccgrb-t", 800, 60, {"quad": 16}),
                      ("E9", "-0.70", "pbe-d3_tzv2p", 800, 60, {"ri": "SMALL"}),
