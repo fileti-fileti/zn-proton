@@ -156,3 +156,6 @@ neumann,4621,pB-T1,EPYC_9734,COMPLETED,0:0,2026-12-11T05:59:10,2026-12-11T06:10:
 neumann,4623,pB-T1d,EPYC_9734,COMPLETED,0:0,2026-12-12T05:56:13,2026-12-12T06:38:37,2544,224,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T1-mp2diag,158.2933,core-hours,2026-12-12T09:50:50+00:00
 neumann,4624,pB-T2,EPYC_9734,COMPLETED,0:0,2026-12-12T10:47:37,2026-12-13T04:54:00,65183,224,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2,4055.8311,core-hours,2026-12-13T13:07:48+00:00
 neumann,4625,pB-T2b,EPYC_9734,CANCELLED by 1004,0:0,2026-12-12T17:23:56,2026-12-13T09:52:09,59293,224,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T2b,3689.3422,core-hours,2026-12-13T13:07:48+00:00
+neumann,4645,pB-dft-E1,batch,FAILED,1:0,2026-12-14T07:13:52,2026-12-15T05:56:58,81786,128,n10,/home/eudes/zn-proton-store/runs/phase0/partB/prod/dft-E1,2907.9467,core-hours,2026-12-15T12:35:06+00:00
+neumann,4646,pB-dft-E3,batch,CANCELLED by 1004,0:0,2026-12-14T07:13:52,2026-12-15T09:24:34,94242,96,n11,/home/eudes/zn-proton-store/runs/phase0/partB/prod/dft-E3,2513.1200,core-hours,2026-12-15T12:35:06+00:00
+neumann,4659,pB-T3,batch,CANCELLED by 1004,0:0,2026-12-15T09:29:40,2026-12-15T10:37:18,4058,96,n11,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T3-restart,108.2133,core-hours,2026-12-15T13:37:25+00:00

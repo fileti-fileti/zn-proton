@@ -80,3 +80,9 @@ One line per term.
   pinning; `make_cluster_job.py` allows only GGA and ADMM levels there (memory).
 - **Part B settings**: CUTOFF 800 / REL_CUTOFF 60 Ry and margin 6 Å for every cluster level (DZVP
   650/65), RI_AUX LARGE, WFC_GPW defaults, RPA quadrature 12; `docs/phase0-event-audit.md`, Part B.
+- **Outer SCF (legacy input)**: `&OUTER_SCF` with no outer variables: CP2K restarts the 100-step
+  inner loop only while the gradient is above the outer EPS_SCF (1e-6); an inner loop that ends
+  between 1e-7 and 1e-6 aborts ("SCF run NOT converged"). `maxscf=` raises the inner limit.
+- **Restart guess (Part B)**: `restart=<wfn>` of `make_cluster_job.py`: SCF_GUESS RESTART from a
+  converged wavefunction of the same atoms and orbital basis, copied as `guess_*.wfn`; for the E3
+  hybrids, which diverge from SCF_GUESS ATOMIC (4646; test pB-T3).

@@ -15,6 +15,75 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-15 — neumann — Part B: SCF aborts rerun, n12 chain queued and held, E3 hybrid SCF diverges
+- Goal: `/start-session`; owner: "Todas as trajetorias já terminam? Confira! o que ainda falta
+  para definirmos o nível teorico para a rotulagem do nosso dataset?" -> follow 4645-4647;
+  generate and queue the n12 part of Part B.
+- Done:
+  - `/start-session`: `git pull --ff-only` brought `0e15a48` (SDumont end-of-session).
+    Answer to the owner: the label level is not open; ADR-0102 fixed it (legacy PBE-D3/DZVP,
+    650/65 Ry) and the labels are complete; Part B measures its error (claim ID-5).
+  - 4645 pB-dft-E1 (n10) FAILED 2026-12-15 05:56:58, exit 1: 59/63 inputs ended, 4 aborted
+    with "SCF run NOT converged": DZVP δ -0.15, +0.15, +0.70 (gradient 1.1-3.4e-7 at inner step
+    100) and revpbe0-ADMM δ -0.50 (oscillating near 5-7e-7 with DIIS/SD switches until abort).
+  - 4647 pB-dft-E2 (n10) running since 05:56: at 10:37, 13/63 ended, 2 aborted the same way
+    (DZVP δ -0.50, -0.70), E2 δ +0.30 pbe-d3/TZV2P running.
+  - 4646 pB-dft-E3 (n11): 36/36 GGA inputs ended; the first hybrid (pbe0-ADMM δ -0.70) SCF
+    diverged from the ATOMIC guess (energy from -470 Ha to between -63 and +21 Ha; PBE/TZV2P
+    gives -479.84 Ha). Cancelled 09:24:34 (owner ok); its incomplete .out stays in `dft-E3/`.
+  - `a27fd40`: `src/partb/make_cluster_job.py` option `maxscf=<n>` (inner MAX_SCF; outer
+    MAX_SCF 200 unchanged) + test; partb tests 17/17.
+  - `runs/phase0/partB/prod/rerun-scf1/` at `a27fd40` (n10, 2 days): the 6 aborted inputs with
+    `maxscf=300` (E1 DZVP δ -0.15, +0.15, +0.70; E2 DZVP δ -0.70, -0.50; E1 revpbe0-ADMM
+    δ -0.50, last); `cp2k.psmp --check` 6/6 SUCCESS.
+  - n12 dirs (7 days each, margin 6): `prod/ref-T` (54: MP2 then RPA ccGRB-T, 9 frames x 3
+    channels) and `prod/ref-Q` (27: MP2 ccGRB-Q) at `0e15a48`; `prod/hfx-full` (81: full HFX
+    pbe0, revpbe0, b3lyp-d3 TZV2P) at `a27fd40`. `--check` 81/81 + 81/81 SUCCESS. Checks: the
+    new code regenerates the 7 prod dirs byte-identical (469 files); E1 δ ±0.7 MP2/RPA and
+    hfx-full E1 δ -0.70 inputs byte-identical to pB-T2; coordinates equal to the prod dirs
+    (sha256).
+  - Submitted 09:20:53 (owner ok): 4655 pB-ref-T, 4656 pB-ref-Q (afterany:4655), 4657
+    pB-hfx-full (afterany:4656), all n12; 4658 pB-dft-rerun1 n10 (afterany:4647).
+    4655 held 09:24:45 (owner ok), so 4656-4657 wait too. Log: `prod/submitted.log`.
+  - `fdc7972`: option `restart=<wfn>` (SCF_GUESS RESTART; the wfn is copied into the job dir
+    as `guess_<name>`; source path and sha256 in job.json) + tests; partb 19/19, repo 52/52.
+  - pB-T3 4659 (n11, `runs/phase0/partB/tests/T3-restart/` at `fdc7972`, `--check` SUCCESS):
+    E3 δ -0.70 pbe0-ADMM restarted from the PBE/TZV2P wfn of 4646 (sha256 `ebdf842b...`, full
+    value in job.json). Criterion fixed before the run: SCF converges, the restart is read,
+    energy near -479.8 Ha. Cancelled 10:37 after 1:07:38 (owner ok).
+  - Ledger: +3 rows: 4645 FAILED 2907.9467, 4646 CANCELLED 2513.1200, 4659 CANCELLED
+    108.2133 core-hours; 25 ended jobs outside the project skipped (23 + 2).
+  - Glossary: "Outer SCF (legacy input)", "Restart guess (Part B)".
+- Results:
+  - Cause of the aborts (legacy SCF settings, kept in Part B): the OUTER_SCF has no outer
+    variables; it restarts the inner loop (MAX_SCF 100, EPS_SCF 1e-7) only while the gradient
+    is > 1e-6, so an inner loop that ends with gradient in (1e-7, 1e-6] aborts (qs_scf.F:605).
+    GGA inputs almost always needed 2 inner loops: E1 DZVP 80-121 steps, TZV2P 121-141;
+    E3 DZVP 116-161, TZV2P 132-155.
+  - Mean walls of 4645 on n10 (64 ranks): DZVP 629 s, GGA TZV2P 942 s, ADMM hybrids
+    1750-2056 s.
+  - pB-T3 fails its criterion: the restart was read ("Density guess: RESTART"; step 1
+    -478.548 Ha, gradient 9.4e-4; step 5 1.8e-4), then OT switched DIIS -> SD at step 6 and
+    the SCF diverged (step 11: gradient 0.111, -477.80 Ha). The E3 hybrid divergence is not
+    caused by the ATOMIC guess.
+- Decisions (owner): maxscf diff and the 6 reruns, from ATOMIC rather than from the `.bak-1`
+  wfn ("ok, aplica o diff e gera os reruns"); n12 chain ref-T -> ref-Q -> hfx-full plus 4658
+  ("ok, submete os 4 jobs ..."); cancel 4646 and hold 4655 ("ok, cancela o 4646 e segura o
+  4655"); restart option and T3 ("ok, aplica o diff e gera o T3-restart", "ok, submete o
+  pB-T3 no n11"); cancel 4659 ("ok, cancela o 4659 e fecha a sessão"). No ADR.
+- Problems:
+  - 4645 FAILED (exit 1) and 4647 so far: 6 SCF aborts, cause above. E2 DZVP δ -0.70 is the
+    E2 ΔE zero: the E2 DZVP profile is undefined until 4658 ends.
+  - E3 pbe0-ADMM δ -0.70 SCF diverges from ATOMIC (4646) and from the PBE wfn (4659). Cause
+    open; hypotheses: near-linear dependence of TZV2P in the 60-atom cluster, ADMM, OT DIIS/SD
+    with FULL_KINETIC. The E3 HF of MP2 (ref-T, ref-Q) and the E3 full HFX (hfx-full) start
+    from ATOMIC and may fail the same way: reason for holding 4655. 27 E3 ADMM inputs not run.
+  - `ssh n12` refused (publickey); not needed.
+- Next: E3 hybrid SCF test on n11 (overlap condition of TZV2P via `&PRINT &OVERLAP_CONDITION`;
+  OT CG with LINESEARCH 2PNT; full HFX on n12 to separate ADMM), criterion fixed before (ask).
+  Then regenerate the E3 parts of ref-T/ref-Q/hfx-full if needed, release or resubmit
+  4655-4657 (ask), rerun the 27 E3 ADMM inputs. Follow 4647, 4658; new aborts -> `rerun-scf2`.
+
 ## 2026-12-14 — sdumont — SDumont clone checked
 - Goal: owner: "vamos checar a integraidade do clone!": first session on SDumont, check of
   the new clone against the New clone checklist (CLAUDE.md). Read-only; no job.
