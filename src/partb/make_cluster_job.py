@@ -12,10 +12,12 @@ given; input name <CHANNEL>_d<GRID>_<LEVEL>_c<CUTOFF>-<REL_CUTOFF>[_<options>]:
     and RPA: AUTO_BASIS RI_AUX, default LARGE; _ri<S|M|L>), wgpw=<CUTOFF>/<REL_CUTOFF> (MP2
     and RPA: &WFC_GPW, default none = CP2K defaults; _w<CUTOFF>-<REL_CUTOFF>), quad=<n> (RPA:
     QUADRATURE_POINTS, default 12; _q<n>), maxscf=<n> (any level: inner SCF MAX_SCF,
-    default 100; _s<n>; EPS_SCF and the outer loop unchanged);
+    default 100; _s<n>; EPS_SCF and the outer loop unchanged), restart=<wfn> (any level:
+    SCF_GUESS RESTART from that file, copied into the job dir as guess_<file name>, sha256
+    in job.json; the file must exist and have the same atoms and orbital basis; _r);
   - charge and multiplicity from the cluster file;
   - SCF as the legacy label input (OT DIIS, FULL_KINETIC, EPS_SCF 1e-7, outer 1e-6,
-    SCF_GUESS ATOMIC, EPS_DEFAULT 1e-12, NGRIDS 4).
+    SCF_GUESS ATOMIC unless restart=, EPS_DEFAULT 1e-12, NGRIDS 4).
 Levels (LEVELS below; the doc's Part B list, r2SCAN-D3 not yet: no D3 parameters for it in
 this CP2K build):
   pbe-d3_dzvp   the label level: PBE, DFTD3 pair potential (PBE reference), DZVP-MOLOPT-SR-GTH,
@@ -54,9 +56,11 @@ Standard library only (Python >= 3.6). From the repo root, on a clean tree:
 """
 import argparse
 import datetime
+import hashlib
 import json
 import math
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -161,7 +165,7 @@ for _f in FUNCTIONALS:
 for _k in ("hf", "mp2", "rpa"):
     for _z in ("T", "Q"):
         LEVELS["%s_ccgrb-%s" % (_k, _z.lower())] = wfc_level(_k, _z)
-OPTION_KEYS = ("margin", "ri", "wgpw", "quad", "maxscf")   # name order
+OPTION_KEYS = ("margin", "ri", "wgpw", "quad", "maxscf", "restart")   # name order
 RI_SIZES = ("SMALL", "MEDIUM", "LARGE")
 
 INPUT = """&GLOBAL
@@ -174,7 +178,7 @@ INPUT = """&GLOBAL
   METHOD Quickstep
   &DFT
 {basis_files}    POTENTIAL_FILE_NAME {potential_file}
-{dft_extra}    CHARGE {charge}
+{dft_extra}{wfn_restart}    CHARGE {charge}
     MULTIPLICITY {multiplicity}
     &MGRID
       CUTOFF {cutoff}
@@ -189,7 +193,7 @@ INPUT = """&GLOBAL
       POISSON_SOLVER WAVELET
     &END POISSON
     &SCF
-      SCF_GUESS ATOMIC
+      SCF_GUESS {scf_guess}
       MAX_SCF {max_scf}
       EPS_SCF 1.0E-7
       &OT
@@ -350,6 +354,8 @@ def suffix(opts):
         out += "_q%d" % opts["quad"]
     if "maxscf" in opts:
         out += "_s%d" % opts["maxscf"]
+    if "restart" in opts:
+        out += "_r"
     return out
 
 
@@ -399,12 +405,22 @@ def make(clusters, calcs, margin, out, name, commit, walltime, host="n12", nodel
         els = sorted({a[0] for a in atoms})
         project = "%s_%s_c%d-%d%s" % (t, level, cutoff, rel, suffix(opts))
         files = "".join("    BASIS_SET_FILE_NAME %s\n" % f for f in lv["basis_files"])
+        guess, wfn_line = "ATOMIC", ""
+        if "restart" in opts:
+            src = opts["restart"]
+            if not os.path.isfile(src):
+                raise ValueError("restart file not found: %s" % src)
+            dest = "guess_" + os.path.basename(src)
+            if not os.path.exists(os.path.join(out, dest)):
+                shutil.copyfile(src, os.path.join(out, dest))
+            guess, wfn_line = "RESTART", "    WFN_RESTART_FILE_NAME %s\n" % dest
         text = INPUT.format(project=project, basis_files=files,
                             potential_file=lv["potential_file"], dft_extra=extra,
                             charge=int(kv["charge"]), multiplicity=int(kv["multiplicity"]),
                             cutoff=cutoff, rel_cutoff=rel, xc=xc, edge=edges[(ch, m)][0],
                             coord=coords[t], kinds=kinds(level, els),
-                            max_scf=opts.get("maxscf", 100))
+                            max_scf=opts.get("maxscf", 100), scf_guess=guess,
+                            wfn_restart=wfn_line)
         inp = project + ".inp"
         if inp in inputs:
             raise ValueError("calculation given twice: %s" % inp)
@@ -417,6 +433,10 @@ def make(clusters, calcs, margin, out, name, commit, walltime, host="n12", nodel
                      "extent_A": round(edges[(ch, m)][1], 4), "charge": int(kv["charge"]),
                      "multiplicity": int(kv["multiplicity"]), "natoms": len(atoms),
                      "window": kv["window"], "step": int(kv["step"])})
+        if "restart" in opts:
+            meta[-1]["restart_from"] = os.path.abspath(opts["restart"])
+            with open(os.path.join(out, dest), "rb") as fh:
+                meta[-1]["restart_sha256"] = hashlib.sha256(fh.read()).hexdigest()
     with open(os.path.join(out, "submit.sh"), "w") as fh:
         fh.write(HEAD[host].format(name=name, walltime=walltime, nodelist=nodelist)
                  + BODY.format(commit=commit, module=MODULE, env=ENV[host],
@@ -449,6 +469,9 @@ def parse_options(s):
         elif k == "wgpw":
             opts[k] = [int(x) for x in v.split("/")]
             ok = len(opts[k]) == 2 and min(opts[k]) > 0
+        elif k == "restart":
+            opts[k] = v
+            ok = bool(v)
         else:
             opts[k] = int(v)
             ok = opts[k] > 0

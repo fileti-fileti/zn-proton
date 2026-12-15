@@ -3,6 +3,7 @@
 Run: python3 -I -m unittest discover -s src/partb/tests
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -229,6 +230,33 @@ class MakeClusterJob(unittest.TestCase):
         self.assertEqual(plain.replace("_c650-65\n", "_c650-65_s300\n")
                          .replace("      MAX_SCF 100\n", "      MAX_SCF 300\n"), s300)
         self.assertIn("        MAX_SCF 200\n", s300)   # outer loop unchanged
+
+    def test_restart(self):
+        wfn = os.path.join(self.tmp.name, "x.wfn")
+        with open(wfn, "wb") as fh:
+            fh.write(b"\x00\x01wfn")
+        calc = mk.parse_calc("E9:-0.70:pbe0-d3_tzv2p_admm:800:60:restart=" + wfn)
+        self.assertEqual(calc[5], {"restart": wfn})
+        job = self.make([("E9", "-0.70", "pbe0-d3_tzv2p_admm", 800, 60), calc])
+        names = [c["input"] for c in job["calcs"]]
+        self.assertEqual(names[1], "E9_d-0.70_pbe0-d3_tzv2p_admm_c800-60_r.inp")
+        plain, rst = [self.read(n) for n in names]
+        self.assertIn("      SCF_GUESS ATOMIC\n", plain)
+        self.assertNotIn("WFN_RESTART", plain)
+        self.assertEqual(plain.replace("_c800-60\n", "_c800-60_r\n")
+                         .replace("    CHARGE", "    WFN_RESTART_FILE_NAME guess_x.wfn\n    CHARGE")
+                         .replace("SCF_GUESS ATOMIC", "SCF_GUESS RESTART"), rst)
+        with open(os.path.join(self.out, "guess_x.wfn"), "rb") as fh:
+            self.assertEqual(fh.read(), b"\x00\x01wfn")
+        self.assertEqual(job["calcs"][1]["restart_from"], wfn)
+        self.assertEqual(job["calcs"][1]["restart_sha256"],
+                         hashlib.sha256(b"\x00\x01wfn").hexdigest())
+        self.assertNotIn("restart_from", job["calcs"][0])
+
+    def test_restart_missing(self):
+        with self.assertRaises(ValueError):
+            self.make([("E9", "-0.70", "pbe-d3_dzvp", 650, 65,
+                        {"restart": os.path.join(self.tmp.name, "none.wfn")})])
 
     def test_option_errors(self):
         for calc in (("E9", "-0.70", "mp2_ccgrb-t", 800, 60, {"quad": 16}),
