@@ -100,7 +100,7 @@ class MakeClusterJob(unittest.TestCase):
                 self.assertEqual(fh.read(), self.read(name))
 
     def test_amd_refusals(self):
-        bad = [("amd", None, "pbe-d3_dzvp"), ("amd", "n09", "pbe-d3_dzvp"),
+        bad = [("amd", None, "pbe-d3_dzvp"), ("amd", "n08", "pbe-d3_dzvp"),
                ("amd", "n10", "pbe0-d3_tzv2p"), ("amd", "n11", "b3lyp-d3_tzv2p"),
                ("amd", "n10", "mp2_ccgrb-t"), ("amd", "n10", "rpa_ccgrb-t"),
                ("amd", "n10", "hf_ccgrb-t"), ("n12", "n10", "pbe-d3_dzvp"), ("x", None, "pbe-d3_dzvp")]
@@ -112,6 +112,30 @@ class MakeClusterJob(unittest.TestCase):
         for level in ("pbe-d3_tzv2p", "revpbe-d3_tzv2p", "blyp-d3_tzv2p", "revpbe0-d3_tzv2p_admm",
                       "b3lyp-d3_tzv2p_admm"):
             mk.check_host("amd", "n11", [level])
+
+    def test_n09_walltime(self):
+        for w in ("10:00:01", "11:00:00", "1-00:00:00", "10:00", None):
+            with self.assertRaises(ValueError, msg=w):
+                mk.check_host("amd", "n09", ["pbe-d3_dzvp"], w)
+        mk.check_host("amd", "n09", ["pbe0-d3_tzv2p_admm"], "10:00:00")
+        mk.check_host("amd", "n09", ["pbe0-d3_tzv2p_admm"], "0-09:30:00")
+        self.assertEqual(mk.walltime_s("2-01:02:03"), 2 * 86400 + 3723)
+
+    def test_pairlist(self):
+        calc = mk.parse_calc("E9:-0.70:pbe0-d3_tzv2p_admm:800:60:pairlist=full")
+        self.assertEqual(calc[5], {"pairlist": "full"})
+        job = self.make([("E9", "-0.70", "pbe0-d3_tzv2p_admm", 800, 60), calc])
+        names = [c["input"] for c in job["calcs"]]
+        self.assertEqual(names[1], "E9_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp")
+        plain, pl = [self.read(n) for n in names]
+        self.assertNotIn("MIN_PAIR_LIST_RADIUS", plain)
+        self.assertEqual(plain.replace("_c800-60\n", "_c800-60_pl\n")
+                         .replace("      EPS_DEFAULT 1.0E-12\n    &END QS",
+                                  "      EPS_DEFAULT 1.0E-12\n      MIN_PAIR_LIST_RADIUS -1\n"
+                                  "    &END QS"), pl)
+        for bad in ("pairlist=", "pairlist=yes"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                mk.parse_calc("E9:-0.70:pbe-d3_dzvp:650:65:" + bad)
 
     def test_second_frame_coordinates(self):
         self.make([("E9", "+0.70", "pbe-d3_dzvp", 650, 65)])

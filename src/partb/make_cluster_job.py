@@ -14,7 +14,10 @@ given; input name <CHANNEL>_d<GRID>_<LEVEL>_c<CUTOFF>-<REL_CUTOFF>[_<options>]:
     QUADRATURE_POINTS, default 12; _q<n>), maxscf=<n> (any level: inner SCF MAX_SCF,
     default 100; _s<n>; EPS_SCF and the outer loop unchanged), restart=<wfn> (any level:
     SCF_GUESS RESTART from that file, copied into the job dir as guess_<file name>, sha256
-    in job.json; the file must exist and have the same atoms and orbital basis; _r);
+    in job.json; the file must exist and have the same atoms and orbital basis; _r),
+    pairlist=full (any level: &QS MIN_PAIR_LIST_RADIUS -1, the pair list over the whole
+    cell, so the KS matrix is fully occupied and HFX is not truncated; without it CP2K warns
+    hfx_energy_potential.F:587 for frames of large extent, journal 2026-12-16; _pl);
   - charge and multiplicity from the cluster file;
   - SCF as the legacy label input (OT DIIS, FULL_KINETIC, EPS_SCF 1e-7, outer 1e-6,
     SCF_GUESS ATOMIC unless restart=, EPS_DEFAULT 1e-12, NGRIDS 4).
@@ -43,9 +46,10 @@ Hosts (--host; inputs run one after another; each start, exit and wall time goes
 commit_at_start.txt):
   n12  the owner's reference layout (~/prussian-blue/cubo/dataset/cubo222/submit_FM_test.sh):
        112 MPI x 2 OpenMP, --mem=0, EPYC_9734 (default).
-  amd  n10 or n11 (--nodelist), whole node, one rank per physical core (64 on n10, 48 on
-       n11), as src/dataset/make_label_jobs.py (owner, 2026-12-02); n09 refused (it kills
-       CP2K after ~11-13 h, owner-reported). GGA and ADMM levels only: full HFX, HF, MP2
+  amd  n09, n10 or n11 (--nodelist), whole node, one rank per physical core (64 on n10, 48
+       on n11), as src/dataset/make_label_jobs.py (owner, 2026-12-02); n09 only with
+       --walltime <= 10:00:00 (it kills CP2K after ~11-13 h, owner-reported).
+       GGA and ADMM levels only: full HFX, HF, MP2
        and RPA refused (E1 full-HFX ERIs took 146397 MiB at 112 ranks in pB-T2; the AMD
        nodes have 106-119 GB).
 
@@ -165,7 +169,7 @@ for _f in FUNCTIONALS:
 for _k in ("hf", "mp2", "rpa"):
     for _z in ("T", "Q"):
         LEVELS["%s_ccgrb-%s" % (_k, _z.lower())] = wfc_level(_k, _z)
-OPTION_KEYS = ("margin", "ri", "wgpw", "quad", "maxscf", "restart")   # name order
+OPTION_KEYS = ("margin", "ri", "wgpw", "quad", "maxscf", "restart", "pairlist")  # name order
 RI_SIZES = ("SMALL", "MEDIUM", "LARGE")
 
 INPUT = """&GLOBAL
@@ -187,7 +191,7 @@ INPUT = """&GLOBAL
     &END MGRID
     &QS
       EPS_DEFAULT 1.0E-12
-    &END QS
+{qs_extra}    &END QS
     &POISSON
       PERIODIC NONE
       POISSON_SOLVER WAVELET
@@ -256,7 +260,8 @@ MPIRUN = {"n12": "mpirun",
           "amd": "taskset -c 0-$((nc - 1)) mpirun -np $nc --bind-to none"}
 LAYOUT = {"n12": "112 MPI x 2 OpenMP, --mem=0",
           "amd": "one MPI rank per physical core x 1 OpenMP, --exclusive, --mem=0"}
-AMD_NODES = ("n10", "n11")
+AMD_NODES = ("n09", "n10", "n11")
+N09_MAX_S = 10 * 3600     # n09 kills CP2K after ~11-13 h (owner-reported)
 BODY = """#SBATCH --output=slurm-%j.out
 #SBATCH --error=slurm-%j.err
 set -euo pipefail
@@ -356,11 +361,20 @@ def suffix(opts):
         out += "_s%d" % opts["maxscf"]
     if "restart" in opts:
         out += "_r"
+    if "pairlist" in opts:
+        out += "_pl"
     return out
 
 
-def check_host(host, nodelist, levels):
-    """ValueError unless the host, node and levels go together (module docstring)."""
+def walltime_s(w):
+    """'[D-]HH:MM:SS' -> seconds; ValueError otherwise."""
+    d, _, hms = w.rpartition("-")
+    h, m, s = (int(x) for x in hms.split(":"))
+    return ((int(d) if d else 0) * 24 + h) * 3600 + m * 60 + s
+
+
+def check_host(host, nodelist, levels, walltime=None):
+    """ValueError unless the host, node, levels and walltime go together (module docstring)."""
     if host == "n12":
         if nodelist not in (None, "n12"):
             raise ValueError("host n12 runs on n12 only, got --nodelist %s" % nodelist)
@@ -369,6 +383,8 @@ def check_host(host, nodelist, levels):
         raise ValueError("unknown host %s" % host)
     if nodelist not in AMD_NODES:
         raise ValueError("host amd needs --nodelist %s, got %s" % (" or ".join(AMD_NODES), nodelist))
+    if nodelist == "n09" and (walltime is None or walltime_s(walltime) > N09_MAX_S):
+        raise ValueError("n09 kills CP2K after ~11-13 h: --walltime <= 10:00:00, got %s" % walltime)
     for level in levels:
         if "&HF\n" in LEVELS.get(level, {}).get("xc", "") and not level.endswith("_admm"):
             raise ValueError("level %s needs full HFX or HF: n12 only" % level)
@@ -377,7 +393,7 @@ def check_host(host, nodelist, levels):
 def make(clusters, calcs, margin, out, name, commit, walltime, host="n12", nodelist=None):
     """Write the job dir; -> job.json dict.
     calcs: [(channel, grid, level, cutoff, rel[, options dict])]."""
-    check_host(host, nodelist, [c[2] for c in calcs])
+    check_host(host, nodelist, [c[2] for c in calcs], walltime)
     os.makedirs(out)
     edges, inputs, coords, meta = {}, [], {}, []
     for c in calcs:
@@ -420,7 +436,8 @@ def make(clusters, calcs, margin, out, name, commit, walltime, host="n12", nodel
                             cutoff=cutoff, rel_cutoff=rel, xc=xc, edge=edges[(ch, m)][0],
                             coord=coords[t], kinds=kinds(level, els),
                             max_scf=opts.get("maxscf", 100), scf_guess=guess,
-                            wfn_restart=wfn_line)
+                            wfn_restart=wfn_line,
+                            qs_extra="      MIN_PAIR_LIST_RADIUS -1\n" if "pairlist" in opts else "")
         inp = project + ".inp"
         if inp in inputs:
             raise ValueError("calculation given twice: %s" % inp)
@@ -472,6 +489,9 @@ def parse_options(s):
         elif k == "restart":
             opts[k] = v
             ok = bool(v)
+        elif k == "pairlist":
+            opts[k] = v
+            ok = v == "full"
         else:
             opts[k] = int(v)
             ok = opts[k] > 0
@@ -508,7 +528,7 @@ def main(argv=None):
     ap.add_argument("--margin", type=float, required=True, help="vacuum per side, Å")
     ap.add_argument("--walltime", default="2-00:00:00")
     ap.add_argument("--host", choices=("n12", "amd"), default="n12")
-    ap.add_argument("--nodelist", help="amd: n10 or n11")
+    ap.add_argument("--nodelist", help="amd: n09 (walltime <= 10 h), n10 or n11")
     ap.add_argument("--calc", type=parse_calc, action="append", required=True,
                     help="CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF[:OPTIONS] (repeat)")
     a = ap.parse_args(argv)
