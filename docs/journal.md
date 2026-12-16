@@ -15,6 +15,71 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-16 — neumann — Part B hybrids: HFX truncated by the KS pair list; pB-T4 on n09/n11
+- Goal: `/start-session`; owner: "ok, cancela o 4647 e desenha o teste do híbrido. Vamos ocupar
+  todos os nós vazios, se for possível."
+- Done:
+  - `/start-session`: in sync with `origin/main` at `51b3a3b`, nothing pulled. Idle-node hook:
+    n09 128/128, n11 96/96 CPUs free. The other project's 4651-4654 COMPLETED by 03:17; n12
+    now runs its 4661, 4662, with 4663-4669 (labels F2-F8, n12) queued.
+  - 4647 pB-dft-E2 (n10): 34/63 ended (all GGA except DZVP δ -0.50, -0.70, aborted on
+    2026-12-15); stuck in E2 δ -0.70 pbe0-ADMM since 2026-12-15 18:26: 26 outer iterations,
+    RMS gradient ~1e-3, energy down to -279.01 Ha (E1 analog -273.674 Ha; E2 PBE/TZV2P
+    -274.337 Ha). Cancelled 08:25:23 after 1-02:28:25 (owner ok); 4658 pB-dft-rerun1 started
+    on n10 at 08:25:25.
+  - `de3bdf5`: `make_cluster_job.py` option `pairlist=full` (`&QS MIN_PAIR_LIST_RADIUS -1`,
+    name `_pl`; keyword checked in this build's `cp2k.psmp --xml`), and host amd on n09 only
+    with `--walltime <= 10:00:00`; tests partb 21/21, repo 52/52. The new code regenerates
+    the 7 prod dirs identical (471 .inp/.xyz files).
+  - pB-T4, at `de3bdf5`, pbe0-ADMM 800/60, margin 6, `pairlist=full`, ATOMIC guess, legacy
+    SCF, walltime 10 h: `runs/phase0/partB/tests/T4a-pairlist/` (n09: E1 δ -0.70, E1 δ -0.50,
+    E2 δ -0.70, in that order) and `T4b-pairlist/` (n11: E3 δ -0.70). Inputs differ from prod
+    only in PROJECT and the MIN_PAIR_LIST_RADIUS line; coordinates identical; `--check` 4/4
+    SUCCESS. Submitted 08:32:59 (owner ok): 4670 pB-T4a n09, 4671 pB-T4b n11 (topology check
+    passed on n09).
+  - Ledger: +1 row, 4647 CANCELLED 3388.6222 core-hours; 8 ended jobs outside the project
+    skipped.
+  - Glossary: "Pair-list truncation (HFX)".
+- Results (diagnosis, from prod outputs; descriptive, no claim):
+  - Every failed hybrid prints "WARNING in hfx_energy_potential.F:587 :: The Kohn Sham matrix
+    is not 100% occupied. This may result in incorrect Hartree-Fock results. Setting
+    MIN_PAIR_LIST_RADIUS to -1 in the QS section ensures a fully occupied KS matrix": E2 δ
+    -0.70 (4647), E3 δ -0.70 (4646), pB-T3 (4659). E1 δ -0.70 pbe0-ADMM: 0 warnings. The
+    hybrid inputs of E1, E2, E3 differ only in cell edge and coordinates.
+  - E1 (4645): 12/27 ADMM outputs carry the warning (δ -0.15, +0.30, ±0.50, all three
+    hybrids), including the revpbe0 δ -0.50 abort. pbe0-ADMM minus PBE/TZV2P of the same frame:
+    0.6681-0.6727 Ha without the warning; 0.5211 (δ -0.50), 0.6019 (+0.50), 0.6402 (+0.30),
+    0.6706 (-0.15) with it. pbe0 ΔE from δ -0.70: -100.33, -35.07, -12.84 kcal/mol where PBE
+    gives -6.94, +7.58, +5.79. The warned hybrid energies are not usable.
+  - Hypothesis H1 (under test): HFX truncated by the pair list in frames of large extent
+    causes both the SCF failures and the wrong energies. GGA levels have no HFX. All 162
+    inputs of ref-T, ref-Q and hfx-full have `&HF`.
+  - HFX ERI RAM: E1 δ -0.70 (fully occupied KS) 3744 MiB, E1 δ -0.50 3440, E2 δ -0.70 3032 (64
+    ranks); E3 δ -0.70 15647 MiB (48 ranks); 4646 batch MaxRSS 82660060K on n11. Hence E3 on
+    n11, E1 and E2 on n09.
+  - pB-T4 at 08:39 (not read): no warning so far in E1 δ -0.70 and E3 δ -0.70.
+- Criterion of pB-T4, fixed in chat before the submission: H1 confirmed if all hold:
+  (a) E2 and E3 δ -0.70 converge ("SCF run converged") and print no hfx_eps_warning;
+  (b) E(pbe0-ADMM) - E(PBE/TZV2P, same frame, prod output): E2 δ -0.70 and E1 δ -0.50 in
+  [0.655, 0.685] Ha; E3 δ -0.70 in [1.10, 1.23] Ha (the E1 no-warning range scaled by valence
+  electrons 212/122, ±5%); (c) control: E1 δ -0.70 within 1e-5 Ha of -273.674451105 Ha
+  (4645). PBE references: E1 δ -0.50 -274.355409243, E2 δ -0.70 -274.337101808, E3 δ -0.70
+  -479.838859455 Ha. Any item fails: H1 rejected; next test OT CG or another aux basis.
+- Decisions (owner): cancel 4647; `pairlist=full` option, n09 with walltime <= 10 h, pB-T4
+  design and criterion, submit both ("ok, aplica o diff, gera e submete os 2 jobs"). Agent:
+  E1 inputs first on n09 so a failing E2 does not hide them. No ADR; if H1 holds, Part B
+  Settings get `pairlist=full` for every HFX level (doc amendment, owner ok).
+- Problems:
+  - 4647 cancelled after 1-02:28:25 (3388.6 core-hours), ~14 h of it on the stuck hybrid.
+  - 4658's last input (E1 revpbe0-ADMM δ -0.50, `maxscf=300`) is a warned frame: superseded
+    if H1 holds.
+  - The n12 chain (4655 held; 4656, 4657) has no `pairlist`: regenerate before release.
+  - `ssh n09` refused (publickey); not needed.
+- Next: read pB-T4 (4670, 4671) by its criterion. If H1 holds: amend Part B Settings; rerun
+  the warned or unrun ADMM inputs (E1 12, E2 27, E3 27, less the 3 of pB-T4) on n09 (<= 10 h
+  jobs), n10, n11; regenerate ref-T, ref-Q, hfx-full with `pairlist=full`; cancel and
+  resubmit 4655-4657 (ask). Follow 4658.
+
 ## 2026-12-15 — neumann — Part B: SCF aborts rerun, n12 chain queued and held, E3 hybrid SCF diverges
 - Goal: `/start-session`; owner: "Todas as trajetorias já terminam? Confira! o que ainda falta
   para definirmos o nível teorico para a rotulagem do nosso dataset?" -> follow 4645-4647;

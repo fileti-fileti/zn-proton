@@ -142,7 +142,7 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-15 — neumann
+- Updated: 2026-12-16 — neumann
 - State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-5 pending (ID-2 and
   ID-4 withdrawn; ID-5 since 2026-12-14: settings fixed, r2SCAN-D3 dropped, RPA at ccGRB-T).
   Dataset labels complete (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job
@@ -150,20 +150,19 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   `runs/phase0/umbrella-check-2026-12-11/` (not registered). Part B settings fixed (doc, Part B
   Settings): 800/60 Ry, margin 6 Å (DZVP 650/65), RI LARGE, WFC_GPW default, quadrature 12; no
   more convergence tests. Part B DFT production (`runs/phase0/partB/prod/`, 7 levels x 9 frames
-  per channel, `f75e0a2`): E1 4645 FAILED 59/63 (4 SCF aborts); E3 4646 cancelled after 36/36
-  GGA (pbe0-ADMM δ -0.70 SCF diverged); E2 4647 RUNNING on n10 (2 SCF aborts at 10:37).
-  The 6 aborts rerun with `maxscf=300`: 4658 n10 after 4647 (`a27fd40`). E3 hybrid SCF also
-  diverges from the PBE wfn (pB-T3 4659, cancelled): cause open. n12 chain (MP2/RPA ccGRB-T,
-  MP2 ccGRB-Q, full HFX): 4655 pB-ref-T HELD, 4656 pB-ref-Q and 4657 pB-hfx-full after it,
-  queued behind the other project's 4651-4654 on n12. pB-T1, T1d, T2, T2b registered:
-  `results/partb-tests/`.
+  per channel, `f75e0a2`): GGA done except 6 SCF aborts, rerun with `maxscf=300` in 4658
+  (n10, RUNNING since 2026-12-16 08:25). Hybrids: E1 4645 12/27 ADMM energies unusable, E2
+  4647 and E3 4646 cancelled (SCF fails): HFX truncated by the KS pair list in frames of large
+  extent (WARNING hfx_energy_potential.F:587). Fix under test: pB-T4 4670 (n09) and 4671
+  (n11), `pairlist=full` (`de3bdf5`), criterion in journal 2026-12-16. n12 chain (MP2/RPA
+  ccGRB-T, MP2 ccGRB-Q, full HFX): 4655 pB-ref-T HELD, 4656 and 4657 after it; its 162
+  inputs lack `pairlist=full`. pB-T1, T1d, T2, T2b registered: `results/partb-tests/`.
   SDumont: clone checked 2026-12-14 (store dirs empty, no jobs).
 - Now (neumann):
-  - E3 hybrid SCF divergence: test on n11 (TZV2P overlap condition, OT CG/LINESEARCH 2PNT,
-    full HFX vs ADMM) with its criterion fixed before (ask).
-  - Then fix the E3 parts of ref-T, ref-Q, hfx-full; release or resubmit 4655-4657 (ask);
-    rerun the 27 E3 ADMM inputs on n11 (ask).
-  - Follow 4647 and 4658; new SCF aborts -> `rerun-scf2`; ledger when they end.
+  - Read pB-T4 (4670, 4671) by its criterion (journal 2026-12-16).
+  - If H1 holds: amend Part B Settings; rerun warned/unrun ADMM inputs (E1 12, E2 27, E3 27)
+    on n09/n10/n11; regenerate ref-T, ref-Q, hfx-full; cancel/resubmit 4655-4657 (ask).
+  - Follow 4658; ledger when it ends.
   - Then read Part B by its rule; claim ID-5.
 - Later:
   - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
@@ -175,13 +174,13 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - SDumont setup: `sdumont.yaml` unknowns (cost unit, purge, modules, `conda_sh`);
     `envs/sdumont.environment.yml`.
 - Waiting on owner:
-  - When n12 is free for this project: 4655-4657 wait behind 4651-4654 (other project).
+  - When n12 is free for this project: the other project runs 4661, 4662, queues 4663-4669.
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
     labels (`docs/legacy-dataset.md`, open points 1 and 8).
   - DFT check on MLMD frames as validation of the trained model: yes or no (ADR-0102).
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-15, end-of-session commit on top of `fdc7972`
+- Last sync — neumann: 2026-12-16, end-of-session commit on top of `de3bdf5`
 - Last sync — sdumont: 2026-12-14, end-of-session commit on top of `cf38510`
 <!-- END STATUS -->

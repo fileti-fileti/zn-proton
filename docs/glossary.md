@@ -86,3 +86,7 @@ One line per term.
 - **Restart guess (Part B)**: `restart=<wfn>` of `make_cluster_job.py`: SCF_GUESS RESTART from a
   converged wavefunction of the same atoms and orbital basis, copied as `guess_*.wfn`; for the E3
   hybrids, which diverge from SCF_GUESS ATOMIC (4646; test pB-T3).
+- **Pair-list truncation (HFX)**: CP2K evaluates HFX only on the KS sparsity pattern of the
+  overlap pair list; for cluster frames of large extent part of the exchange is dropped
+  (WARNING hfx_energy_potential.F:587, "KS matrix is not 100% occupied") and the energy is not
+  variational. `pairlist=full` of `make_cluster_job.py` sets `&QS MIN_PAIR_LIST_RADIUS -1`.

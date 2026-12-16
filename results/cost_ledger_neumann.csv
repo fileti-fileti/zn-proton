@@ -159,3 +159,4 @@ neumann,4625,pB-T2b,EPYC_9734,CANCELLED by 1004,0:0,2026-12-12T17:23:56,2026-12-
 neumann,4645,pB-dft-E1,batch,FAILED,1:0,2026-12-14T07:13:52,2026-12-15T05:56:58,81786,128,n10,/home/eudes/zn-proton-store/runs/phase0/partB/prod/dft-E1,2907.9467,core-hours,2026-12-15T12:35:06+00:00
 neumann,4646,pB-dft-E3,batch,CANCELLED by 1004,0:0,2026-12-14T07:13:52,2026-12-15T09:24:34,94242,96,n11,/home/eudes/zn-proton-store/runs/phase0/partB/prod/dft-E3,2513.1200,core-hours,2026-12-15T12:35:06+00:00
 neumann,4659,pB-T3,batch,CANCELLED by 1004,0:0,2026-12-15T09:29:40,2026-12-15T10:37:18,4058,96,n11,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T3-restart,108.2133,core-hours,2026-12-15T13:37:25+00:00
+neumann,4647,pB-dft-E2,batch,CANCELLED by 1004,0:0,2026-12-15T05:56:58,2026-12-16T08:25:23,95305,128,n10,/home/eudes/zn-proton-store/runs/phase0/partB/prod/dft-E2,3388.6222,core-hours,2026-12-16T11:39:06+00:00
