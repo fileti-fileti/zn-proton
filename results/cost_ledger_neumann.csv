@@ -160,3 +160,6 @@ neumann,4645,pB-dft-E1,batch,FAILED,1:0,2026-12-14T07:13:52,2026-12-15T05:56:58,
 neumann,4646,pB-dft-E3,batch,CANCELLED by 1004,0:0,2026-12-14T07:13:52,2026-12-15T09:24:34,94242,96,n11,/home/eudes/zn-proton-store/runs/phase0/partB/prod/dft-E3,2513.1200,core-hours,2026-12-15T12:35:06+00:00
 neumann,4659,pB-T3,batch,CANCELLED by 1004,0:0,2026-12-15T09:29:40,2026-12-15T10:37:18,4058,96,n11,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T3-restart,108.2133,core-hours,2026-12-15T13:37:25+00:00
 neumann,4647,pB-dft-E2,batch,CANCELLED by 1004,0:0,2026-12-15T05:56:58,2026-12-16T08:25:23,95305,128,n10,/home/eudes/zn-proton-store/runs/phase0/partB/prod/dft-E2,3388.6222,core-hours,2026-12-16T11:39:06+00:00
+neumann,4658,pB-dft-rerun1,batch,COMPLETED,0:0,2026-12-16T08:25:25,2026-12-16T11:17:13,10308,128,n10,/home/eudes/zn-proton-store/runs/phase0/partB/prod/rerun-scf1,366.5067,core-hours,2026-12-17T10:35:02+00:00
+neumann,4670,pB-T4a,batch,COMPLETED,0:0,2026-12-16T08:32:59,2026-12-16T10:08:54,5755,128,n09,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T4a-pairlist,204.6222,core-hours,2026-12-17T10:35:02+00:00
+neumann,4671,pB-T4b,batch,COMPLETED,0:0,2026-12-16T08:32:59,2026-12-16T09:30:02,3423,96,n11,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T4b-pairlist,91.2800,core-hours,2026-12-17T10:35:02+00:00
