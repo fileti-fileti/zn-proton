@@ -119,6 +119,11 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
   label settings, 650/65 Ry, margin 6 Å. Inputs from `src/partb/make_cluster_job.py` with
   `--margin 6` and `:800:60` (`:650:65` for DZVP) in each `--calc`; one cubic cell per
   channel.
+- Every level with HFX (hybrids, full and ADMM; the HF of RI-MP2 and RPA): `&QS
+  MIN_PAIR_LIST_RADIUS -1` (`pairlist=full` in each `--calc`). Amended 2026-12-17 (owner:
+  "sim, pode gerar e submeter"): without it the HFX is truncated by the KS pair list in
+  frames of large extent (hfx_energy_potential.F:587; journal 2026-12-16, 2026-12-17).
+  E3 ADMM energies are not read until pB-T4 item (b) for E3 is settled.
 - RI-MP2 and RPA: ERI_METHOD GPW, WFC_GPW at the CP2K defaults, AUTO_BASIS RI_AUX LARGE;
   RPA minimax quadrature, 12 points (all three are the generator's defaults).
 - Basis (benchmarks on E1 δ = ±0.7, not registered yet; journal 2026-12-12, 2026-12-13):
