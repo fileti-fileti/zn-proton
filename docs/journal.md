@@ -15,6 +15,41 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-17 — neumann — pB-T4 read: H1 rejected as stated (E3 range); pB-T5
+- Goal: `/start-session`; owner: "registra. e depois me diga o que mais falta para começarmos
+  a rotulagem."
+- Done:
+  - Morning session (08:06-08:07), no journal entry: `46b4186` (ledger rows 4658, 4670, 4671;
+    not pushed); pB-T5 4686 submitted 08:07:42 (n11, `tests/T5-E3-pairlist/` at `46b4186`;
+    pbe0-ADMM 800/60, margin 6, `pairlist=full`, E3 δ +0.00 and +0.70; "owner ok" in
+    `submitted.log`). Its goal and criterion: TODO(owner).
+  - `/start-session` 22:14: clone ahead of `origin` by 1, nothing pulled. Idle-node hook: n09
+    128/128 CPUs free; n10, n11, n12 run the other project.
+  - 4658 pB-dft-rerun1 COMPLETED (n10, 2026-12-16 11:17:13): 6/6 "SCF run converged"; E1
+    revpbe0-ADMM δ -0.50 (`maxscf=300`) still prints the hfx_energy_potential.F:587 warning.
+  - 4670 (n09), 4671 (n11) COMPLETED 2026-12-16; 4686 (n11) COMPLETED 2026-12-17 10:01:20.
+    Walls: E1 δ -0.70 1673 s, E1 δ -0.50 1711 s, E2 δ -0.70 2369 s (128 ranks, n09); E3 δ
+    -0.70 3421 s, δ +0.00 3384 s, δ +0.70 3443 s (96 ranks, n11).
+  - Ledger: +1 row, 4686 COMPLETED 182.1067 core-hours.
+- Results (pB-T4 by its criterion, journal 2026-12-16; outputs in `runs/phase0/partB/tests/`):
+  - (a) E2 and E3 δ -0.70: "SCF run converged", 0 hfx warnings. Holds.
+  - (b) E(pbe0-ADMM, `pairlist=full`) - E(PBE/TZV2P, prod output): E1 δ -0.50 0.668935 Ha,
+    E2 δ -0.70 0.671220 Ha, both in [0.655, 0.685]; E3 δ -0.70 1.264095 Ha, outside
+    [1.10, 1.23]. Fails.
+  - (c) E1 δ -0.70 -273.674451105 Ha, 2.4e-10 Ha from 4645. Holds.
+  - Verdict: H1 rejected as stated (item b, E3). The rule's next test (OT CG or another aux
+    basis) was not run.
+  - pB-T5 (descriptive; no criterion found): same difference for E3 δ +0.00 1.259056 Ha and
+    δ +0.70 1.265266 Ha (PBE/TZV2P -479.785222186 and -479.743733112 Ha). Range over the
+    three E3 frames 6.2 mHa; E1 no-warning range 0.6681-0.6727 Ha (4.6 mHa).
+  - Agent's note (after the results; not a test): items a and c and the E1/E2 part of b agree
+    with H1; the E3 failure may come from the predicted range (E1 range scaled by valence
+    electrons, 212/122) rather than from the energy. These data cannot tell the two apart.
+- Decisions: none yet.
+- Problems:
+  - The morning session left no journal entry; T5's goal, criterion and decision are not
+    recorded.
+
 ## 2026-12-16 — neumann — Part B hybrids: HFX truncated by the KS pair list; pB-T4 on n09/n11
 - Goal: `/start-session`; owner: "ok, cancela o 4647 e desenha o teste do híbrido. Vamos ocupar
   todos os nós vazios, se for possível."
