@@ -37,7 +37,27 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 - Decisions: 2026-12-17 22:30, owner "sim, pode gerar e submeter" (quoted in `3b55432`):
   `pairlist=full` for every HFX level; regenerate and resubmit the n12 chain and the E1/E2
   ADMM inputs; E3 ADMM energies not read until item (b) for E3 is settled. 2026-12-24:
-  release 4697 (owner ok).
+  release 4697 (owner ok). 2026-12-24: pB-T6 instead of the pB-T4 rule's next test (OT CG
+  or another aux basis), which tests the SCF state and the ADMM error, not the predicted
+  range that failed; host `n12s`, 16 MPI x 1 on n12, shared (owner: "ok, aprovado: escreve
+  o script e submete o pB-T6").
+- Criterion of pB-T6, fixed before the submission (owner ok above). Question: does the E3
+  failure of pB-T4 item (b) come from the predicted range rather than from the energy?
+  Composition (`clusters.json`): E1 = ZnCl2 + 3 urea + 3 water (122 valence electrons), E3 =
+  2 ZnCl2 + 6 urea + 2 water (212), so E3 = 2 E1 - 4 water; the electron scaling of item (b)
+  gives each water 8/122 of o1, w = 0.043928 Ha. Model: the offset o = E(pbe0-ADMM) -
+  E(PBE-D3/TZV2P) is additive per molecule, o3 = 2 o1 - 4 w. Data: o1 = 0.669898 Ha (E1 δ
+  -0.70: -273.674451105 T4a, -274.344348649 prod dft-E1), o3 = 1.264095 Ha (E3 δ -0.70:
+  -478.574764830 T4b, -479.838859455 prod dft-E3). w = mean over the two waters of the E3 δ
+  -0.70 frame (units 49, Zn_D shell; 65, donor) of E(pbe0-d3_tzv2p_admm, 800/60, margin 6,
+  `pairlist=full`) - E(pbe-d3_tzv2p, 800/60, margin 6), each water alone, neutral singlet.
+  H1 holds for E3 (E3 ADMM energies usable) if |o3 - (2 o1 - 4 w)| <= 0.020 Ha, i.e. w in
+  [0.013925, 0.023925] Ha. Allowance 20 mHa: about 3x the δ-range of the E3 offset (6.2
+  mHa), for non-additivity; the D3 energy differs between the two levels by 0.7 mHa (E1) and
+  1.9 mHa (E3). Both waters reported; the mean decides. Holds: lift the Settings line on E3
+  ADMM (doc amendment, owner ok), generate the 24 missing E3 ADMM inputs (placement: ask).
+  Fails: inconclusive (non-additivity or a wrong E3 energy); then OT CG on E3 δ -0.70 and,
+  once 4699 ends, E3 ΔE ADMM vs full HFX.
 - Problems:
   - The 2026-12-17 22:30 work had no journal entry and no end-of-session; `46b4186`,
     `8693594`, `3b55432` are not pushed.

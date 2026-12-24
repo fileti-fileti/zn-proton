@@ -121,6 +121,44 @@ class MakeClusterJob(unittest.TestCase):
         mk.check_host("amd", "n09", ["pbe0-d3_tzv2p_admm"], "0-09:30:00")
         self.assertEqual(mk.walltime_s("2-01:02:03"), 2 * 86400 + 3723)
 
+    def test_n12s_host(self):
+        calcs = [("E9", "-0.70", "pbe-d3_tzv2p", 800, 60),
+                 ("E9", "-0.70", "pbe0-d3_tzv2p_admm", 800, 60, {"pairlist": "full"})]
+        job = mk.make(self.cl, calcs, 6.0, self.out, "pB-n12s", "abc123", "2:00:00", "n12s")
+        sub = self.read("submit.sh")
+        self.assertIn("#SBATCH --partition=EPYC_9734\n#SBATCH --nodes=1\n#SBATCH --nodelist=n12\n"
+                      "#SBATCH --ntasks=16\n#SBATCH --cpus-per-task=1\n#SBATCH --mem=0\n"
+                      "#SBATCH --time=2:00:00\n", sub)
+        self.assertNotIn("--exclusive", sub)
+        self.assertIn("export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK", sub)
+        self.assertEqual((job["host"], job["nodelist"]), ("n12s", "n12"))
+        self.assertEqual(job["layout"], "16 MPI x 1 OpenMP on n12, shared node, --mem=0")
+        # the same inputs as on n12
+        with tempfile.TemporaryDirectory() as t:
+            n12 = os.path.join(t, "n12")
+            mk.make(self.cl, calcs, 6.0, n12, "pB-n12", "abc123", "1-00:00:00")
+            for c in job["calcs"]:
+                with open(os.path.join(n12, c["input"])) as fh:
+                    self.assertEqual(fh.read(), self.read(c["input"]))
+        # n12 itself unchanged
+        self.assertIn("#SBATCH --ntasks=112\n#SBATCH --cpus-per-task=2\n", mk.HEAD["n12"])
+
+    def test_n12s_refusals(self):
+        for node, level in (("n10", "pbe-d3_tzv2p"), (None, "pbe0-d3_tzv2p"),
+                            (None, "mp2_ccgrb-t"), (None, "hf_ccgrb-t"), (None, "rpa_ccgrb-t")):
+            with self.assertRaises(ValueError, msg=(node, level)):
+                mk.check_host("n12s", node, [level])
+        mk.check_host("n12s", "n12", ["pbe-d3_tzv2p", "b3lyp-d3_tzv2p_admm"])
+        big = os.path.join(self.tmp.name, "big")
+        os.makedirs(big)
+        with open(os.path.join(big, "E8.xyz"), "w") as fh:
+            fh.write("11\nchannel=E8 grid=-0.70 window=w-0.70 step=1 delta=-0.7 charge=0 "
+                     "multiplicity=1\n" + "".join("H %d.0 0.0 0.0\n" % i for i in range(11)))
+        with self.assertRaises(ValueError):
+            mk.make(big, [("E8", "-0.70", "pbe-d3_tzv2p", 800, 60)], 6.0, self.out, "x",
+                    "abc", "1:00:00", "n12s")
+        self.assertFalse(os.path.exists(self.out))
+
     def test_pairlist(self):
         calc = mk.parse_calc("E9:-0.70:pbe0-d3_tzv2p_admm:800:60:pairlist=full")
         self.assertEqual(calc[5], {"pairlist": "full"})

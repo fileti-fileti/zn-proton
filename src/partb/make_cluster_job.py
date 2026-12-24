@@ -46,6 +46,9 @@ Hosts (--host; inputs run one after another; each start, exit and wall time goes
 commit_at_start.txt):
   n12  the owner's reference layout (~/prussian-blue/cubo/dataset/cubo222/submit_FM_test.sh):
        112 MPI x 2 OpenMP, --mem=0, EPYC_9734 (default).
+  n12s 16 MPI x 1 OpenMP on n12, node shared (no --exclusive), --mem=0; small fragments
+       only (<= 10 atoms per frame) and GGA and ADMM levels only, as amd (pB-T6 waters;
+       owner ok 2026-12-24: the layout changes the speed, not the energy).
   amd  n09, n10 or n11 (--nodelist), whole node, one rank per physical core (64 on n10, 48
        on n11), as src/dataset/make_label_jobs.py (owner, 2026-12-02); n09 only with
        --walltime <= 10:00:00 (it kills CP2K after ~11-13 h, owner-reported).
@@ -260,6 +263,11 @@ MPIRUN = {"n12": "mpirun",
           "amd": "taskset -c 0-$((nc - 1)) mpirun -np $nc --bind-to none"}
 LAYOUT = {"n12": "112 MPI x 2 OpenMP, --mem=0",
           "amd": "one MPI rank per physical core x 1 OpenMP, --exclusive, --mem=0"}
+HEAD["n12s"] = HEAD["n12"].replace("--ntasks=112\n", "--ntasks=16\n").replace(
+    "--cpus-per-task=2\n", "--cpus-per-task=1\n")
+ENV["n12s"], MPIRUN["n12s"] = ENV["n12"], MPIRUN["n12"]
+LAYOUT["n12s"] = "16 MPI x 1 OpenMP on n12, shared node, --mem=0"
+N12S_MAX_ATOMS = 10       # host n12s: small fragments only (pB-T6)
 AMD_NODES = ("n09", "n10", "n11")
 N09_MAX_S = 10 * 3600     # n09 kills CP2K after ~11-13 h (owner-reported)
 BODY = """#SBATCH --output=slurm-%j.out
@@ -375,15 +383,16 @@ def walltime_s(w):
 
 def check_host(host, nodelist, levels, walltime=None):
     """ValueError unless the host, node, levels and walltime go together (module docstring)."""
-    if host == "n12":
+    if host in ("n12", "n12s"):
         if nodelist not in (None, "n12"):
-            raise ValueError("host n12 runs on n12 only, got --nodelist %s" % nodelist)
-        return
-    if host != "amd":
+            raise ValueError("host %s runs on n12 only, got --nodelist %s" % (host, nodelist))
+        if host == "n12":
+            return
+    elif host != "amd":
         raise ValueError("unknown host %s" % host)
-    if nodelist not in AMD_NODES:
+    elif nodelist not in AMD_NODES:
         raise ValueError("host amd needs --nodelist %s, got %s" % (" or ".join(AMD_NODES), nodelist))
-    if nodelist == "n09" and (walltime is None or walltime_s(walltime) > N09_MAX_S):
+    elif nodelist == "n09" and (walltime is None or walltime_s(walltime) > N09_MAX_S):
         raise ValueError("n09 kills CP2K after ~11-13 h: --walltime <= 10:00:00, got %s" % walltime)
     for level in levels:
         if "&HF\n" in LEVELS.get(level, {}).get("xc", "") and not level.endswith("_admm"):
@@ -394,6 +403,11 @@ def make(clusters, calcs, margin, out, name, commit, walltime, host="n12", nodel
     """Write the job dir; -> job.json dict.
     calcs: [(channel, grid, level, cutoff, rel[, options dict])]."""
     check_host(host, nodelist, [c[2] for c in calcs], walltime)
+    if host == "n12s":
+        for c in calcs:
+            n = max(len(a) for _, a in read_frames(os.path.join(clusters, c[0] + ".xyz")))
+            if n > N12S_MAX_ATOMS:
+                raise ValueError("host n12s: %s has %d atoms > %d" % (c[0], n, N12S_MAX_ATOMS))
     os.makedirs(out)
     edges, inputs, coords, meta = {}, [], {}, []
     for c in calcs:
@@ -527,7 +541,7 @@ def main(argv=None):
     ap.add_argument("--name", required=True, help="Slurm job name")
     ap.add_argument("--margin", type=float, required=True, help="vacuum per side, Å")
     ap.add_argument("--walltime", default="2-00:00:00")
-    ap.add_argument("--host", choices=("n12", "amd"), default="n12")
+    ap.add_argument("--host", choices=("n12", "n12s", "amd"), default="n12")
     ap.add_argument("--nodelist", help="amd: n09 (walltime <= 10 h), n10 or n11")
     ap.add_argument("--calc", type=parse_calc, action="append", required=True,
                     help="CHANNEL:GRID:LEVEL:CUTOFF:REL_CUTOFF[:OPTIONS] (repeat)")
