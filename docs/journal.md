@@ -15,6 +15,38 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-24 — neumann — Backfill 2026-12-17 22:30 (pairlist=full, 4697-4703); 4697 released
+- Goal: `/start-session`; owner: "pode soltar o 4697 e fazer ledger e journal".
+- Done:
+  - 2026-12-17 22:30, after the 2026-12-17 entry, no journal entry then (backfilled from
+    `3b55432` and `runs/phase0/partB/prod/submitted.log`): `3b55432` amends Part B Settings
+    (`pairlist=full` for every HFX level; E3 ADMM energies not read until pB-T4 item (b) for
+    E3 is settled). scancel 4655-4657 (n12 chain without `pairlist=full`). Submitted at
+    `8693594` from `runs/phase0/partB/prod/`: 4697 pB-ref-T-pl (n12, held; 54 inputs), 4698
+    pB-ref-Q-pl (afterany:4697; 27), 4699 pB-hfx-full-pl (afterany:4698; 81); on n09, in an
+    afterany chain, 4700 pB-admm-E1 (11), 4701 E2 pbe0 (8), 4702 E2 revpbe0 (9), 4703 E2
+    b3lyp (9). All 199 inputs carry `MIN_PAIR_LIST_RADIUS -1` (grep). E3 ADMM inputs not
+    generated.
+  - 4700-4703 COMPLETED 2026-12-18 03:41:04, 08:54:21, 14:47:23, 20:44:10 (n09, 128 ranks;
+    elapsed 18661, 18797, 21182, 21407 s): 37/37 outputs "SCF run converged", 0
+    hfx_energy_potential.F:587 warnings, empty `slurm-*.err`. E1 walls 1615-1810 s per input.
+  - 2026-12-24 10:16:26 `scontrol release 4697` (owner ok): RUNNING on n12 since 10:16:27,
+    next to 4841 (other project, 112 CPUs); 4698, 4699 follow.
+  - Ledger: +4 rows, 4700-4703 COMPLETED, 663.5022, 668.3378, 753.1378, 761.1378 core-hours.
+- Results: none read. The E1/E2 ADMM energies wait for the Part B reading rule (all levels in).
+- Decisions: 2026-12-17 22:30, owner "sim, pode gerar e submeter" (quoted in `3b55432`):
+  `pairlist=full` for every HFX level; regenerate and resubmit the n12 chain and the E1/E2
+  ADMM inputs; E3 ADMM energies not read until item (b) for E3 is settled. 2026-12-24:
+  release 4697 (owner ok).
+- Problems:
+  - The 2026-12-17 22:30 work had no journal entry and no end-of-session; `46b4186`,
+    `8693594`, `3b55432` are not pushed.
+  - Status block still dated 2026-12-16 (stale Now items; lists 4655-4657 as HELD).
+  - E3: pB-T4 item (b) open; the rule's next test (OT CG or another aux basis) not run.
+  - pB-T5 goal and criterion: TODO(owner).
+- Next: propose the E3 path (2-3 lines, owner ok); follow 4697-4699, ledger when they end;
+  then read Part B by its rule, claim ID-5; `/end-session` (status block, push).
+
 ## 2026-12-17 — neumann — pB-T4 read: H1 rejected as stated (E3 range); pB-T5
 - Goal: `/start-session`; owner: "registra. e depois me diga o que mais falta para começarmos
   a rotulagem."
