@@ -58,6 +58,19 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
   ADMM (doc amendment, owner ok), generate the 24 missing E3 ADMM inputs (placement: ask).
   Fails: inconclusive (non-additivity or a wrong E3 energy); then OT CG on E3 δ -0.70 and,
   once 4699 ends, E3 ΔE ADMM vs full HFX.
+- pB-T6 done and read: `e5c0a66` (`cut_waters.py`, host `n12s`, criterion above; tests partb
+  25/25, repo 52/52; the changed generator regenerates `prod/admm-E1-pl` identical: 11 inputs,
+  4 coords, submit.sh apart from the commit line). Waters cut to
+  `runs/phase0/partB/fragments/E3-waters/` (unit 49: frame atoms 392-394, O-H 0.9848, 1.0021
+  Å; unit 65: 440-442, O-H 1.0541, 0.9954 Å); job dir `runs/phase0/partB/tests/T6-E3-waters/`.
+  4850 pB-T6 submitted 10:44:21 (n12, CPU_IDs 336-351; owner ok), COMPLETED 10:54:05, elapsed
+  584 s; 4/4 "SCF run converged", 0 warnings, empty `slurm-4850.err`. Ledger: +1 row, 2.5956
+  core-hours.
+  - Energies (Ha), PBE-D3/TZV2P and pbe0-ADMM: unit 49 -17.219251983, -17.198774955; unit 65
+    -17.214496604, -17.192861557. w49 0.020477, w65 0.021635, mean w 0.021056 Ha.
+  - 2 o1 - 4 w = 1.255571 Ha; |o3 - (2 o1 - 4 w)| = 0.008524 Ha <= 0.020. **Holds**: the E3
+    failure of pB-T4 item (b) came from the predicted range (electron scaling would give o3
+    1.164084 Ha); E3 ADMM energies usable under H1.
 - Problems:
   - The 2026-12-17 22:30 work had no journal entry and no end-of-session; `46b4186`,
     `8693594`, `3b55432` are not pushed.

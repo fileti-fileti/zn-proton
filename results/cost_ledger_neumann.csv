@@ -168,3 +168,4 @@ neumann,4700,pB-admm-E1,batch,COMPLETED,0:0,2026-12-17T22:30:03,2026-12-18T03:41
 neumann,4701,pB-admm-E2p,batch,COMPLETED,0:0,2026-12-18T03:41:04,2026-12-18T08:54:21,18797,128,n09,/home/eudes/zn-proton-store/runs/phase0/partB/prod/admm-E2-pbe0-pl,668.3378,core-hours,2026-12-24T13:16:32+00:00
 neumann,4702,pB-admm-E2r,batch,COMPLETED,0:0,2026-12-18T08:54:21,2026-12-18T14:47:23,21182,128,n09,/home/eudes/zn-proton-store/runs/phase0/partB/prod/admm-E2-revpbe0-pl,753.1378,core-hours,2026-12-24T13:16:32+00:00
 neumann,4703,pB-admm-E2b,batch,COMPLETED,0:0,2026-12-18T14:47:23,2026-12-18T20:44:10,21407,128,n09,/home/eudes/zn-proton-store/runs/phase0/partB/prod/admm-E2-b3lyp-pl,761.1378,core-hours,2026-12-24T13:16:32+00:00
+neumann,4850,pB-T6,EPYC_9734,COMPLETED,0:0,2026-12-24T10:44:21,2026-12-24T10:54:05,584,16,n12,/home/eudes/zn-proton-store/runs/phase0/partB/tests/T6-E3-waters,2.5956,core-hours,2026-12-24T13:55:01+00:00

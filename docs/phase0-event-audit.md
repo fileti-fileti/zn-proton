@@ -124,6 +124,9 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
   "sim, pode gerar e submeter"): without it the HFX is truncated by the KS pair list in
   frames of large extent (hfx_energy_potential.F:587; journal 2026-12-16, 2026-12-17).
   E3 ADMM energies are not read until pB-T4 item (b) for E3 is settled.
+  Settled 2026-12-24 by pB-T6 (owner ok): the item (b) range for E3 came from a wrong
+  scaling (valence electrons); with a per-molecule additive offset, E3 lies 8.5 mHa from
+  its prediction (limit 20 mHa; journal 2026-12-24). E3 ADMM energies are read.
 - RI-MP2 and RPA: ERI_METHOD GPW, WFC_GPW at the CP2K defaults, AUTO_BASIS RI_AUX LARGE;
   RPA minimax quadrature, 12 points (all three are the generator's defaults).
 - Basis (benchmarks on E1 δ = ±0.7, not registered yet; journal 2026-12-12, 2026-12-13):
