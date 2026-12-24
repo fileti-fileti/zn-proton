@@ -1,0 +1,9 @@
+2026-12-24 10:44:22 job 4850 on n12, generated at commit e5c0a66929278909c2a4f9829fd8b930da3e1426
+2026-12-24 10:44:23 start E3w49_d-0.70_pbe-d3_tzv2p_c800-60.inp
+2026-12-24 10:45:56 E3w49_d-0.70_pbe-d3_tzv2p_c800-60.inp exit 0 wall 93 s
+2026-12-24 10:45:56 start E3w49_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp
+2026-12-24 10:48:41 E3w49_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp exit 0 wall 165 s
+2026-12-24 10:48:41 start E3w65_d-0.70_pbe-d3_tzv2p_c800-60.inp
+2026-12-24 10:50:28 E3w65_d-0.70_pbe-d3_tzv2p_c800-60.inp exit 0 wall 107 s
+2026-12-24 10:50:28 start E3w65_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp
+2026-12-24 10:54:05 E3w65_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp exit 0 wall 217 s

@@ -1,0 +1,3 @@
+input	status	exit	wall_s	scf	energy_Ha	peak_mem_MiB	grid_points	ranks	out_bytes	out_sha256
+E3_d+0.00_pbe0-d3_tzv2p_admm_c800-60_pl.inp	ended	0	3384	converged	-478.526165839868213	1774	480	48	214261	84471b6dad8d1f706aa9bd0c2f0de47c20856e3636ace05bcb5f80ef99acdefa
+E3_d+0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp	ended	0	3443	converged	-478.478467092577546	1781	480	48	214423	a18226f97717895b707eb2aa311c0e5ae30e3010497f5ad7b8e7f1a3ba43bd39

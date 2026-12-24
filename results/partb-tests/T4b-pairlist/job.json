@@ -1,0 +1,53 @@
+{
+ "argv": [
+  "src/partb/make_cluster_job.py",
+  "--clusters",
+  "runs/phase0/partB/clusters",
+  "--out",
+  "runs/phase0/partB/tests/T4b-pairlist",
+  "--name",
+  "pB-T4b",
+  "--margin",
+  "6.0",
+  "--walltime",
+  "10:00:00",
+  "--host",
+  "amd",
+  "--nodelist",
+  "n11",
+  "--calc",
+  "E3:-0.70:pbe0-d3_tzv2p_admm:800:60:pairlist=full"
+ ],
+ "commit": "de3bdf5cc40ccbe2f02cfc848e633bfaa5bf8a00",
+ "date": "2026-12-16T08:32:20",
+ "host_made": "headnode.cluster.neumann.unifesp.br",
+ "host": "amd",
+ "nodelist": "n11",
+ "layout": "one MPI rank per physical core x 1 OpenMP, --exclusive, --mem=0",
+ "module": "cp2k/2024.1-gcc-12.2.0-iy4ur5k",
+ "margin_A": 6.0,
+ "clusters": "/home/eudes/zn-proton/runs/phase0/partB/clusters",
+ "hf_max_memory_mib": 6000,
+ "mp2_memory_mib": 4000,
+ "calcs": [
+  {
+   "input": "E3_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp",
+   "channel": "E3",
+   "grid": -0.7,
+   "level": "pbe0-d3_tzv2p_admm",
+   "cutoff_Ry": 800,
+   "rel_cutoff_Ry": 60,
+   "options": {
+    "pairlist": "full"
+   },
+   "margin_A": 6.0,
+   "edge_A": 27.0,
+   "extent_A": 14.948,
+   "charge": 0,
+   "multiplicity": 1,
+   "natoms": 60,
+   "window": "w-0.70",
+   "step": 1494
+  }
+ ]
+}

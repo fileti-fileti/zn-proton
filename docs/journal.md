@@ -15,6 +15,37 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-24 — neumann — End of session: E3 ADMM energies read; E3 ADMM queued on n11 (4851-4853)
+- Goal: owner: "ok, aprova a emenda e commita; espera o n11", then "sim, submete já os 3 em
+  cadeia no n11"; `/end-session`. The earlier work of this session (backfill of 2026-12-17
+  22:30, 4697 released, pB-T6 written, run and read) is in the entry below.
+- Done:
+  - `9aa19f2`: Part B Settings amended (owner ok): E3 ADMM energies are read (pB-T6 holds);
+    journal with the pB-T6 result; ledger 4850.
+  - 24 E3 ADMM inputs generated at `9aa19f2` (`pairlist=full`, host amd, n11, walltime
+    1-00:00:00): `prod/admm-E3-pbe0-pl` (6; δ -0.70, +0.00, +0.70 ran in pB-T4b and pB-T5),
+    `prod/admm-E3-revpbe0-pl` (9), `prod/admm-E3-b3lyp-pl` (9). Check: the pbe0 δ -0.50 input
+    differs from the pB-T4b δ -0.70 input only in PROJECT and the coordinate file; submit.sh
+    layout identical to pB-T4b.
+  - Submitted 11:50:07 (owner ok): 4851 pB-admm-E3p, 4852 pB-admm-E3r (afterany:4851), 4853
+    pB-admm-E3b (afterany:4852), all on n11. Scheduler priority/basic (FIFO) with backfill:
+    they wait behind 4848 (other project, pending on n11). pB-T4b and pB-T5 took 3384-3443 s
+    per E3 input on n11.
+  - 4697 pB-ref-T-pl RUNNING on n12 (1:33:59 at the end-of-session facts); 4698, 4699 after it.
+  - Ledger: 0 rows added (7 ended jobs outside the project skipped). Glossary: "Hybrid offset
+    (Part B)".
+  - Registered (owner: "sim, registra os quatro"): `read_tests.py` summary.tsv in T4a, T4b, T5,
+    T6; `register_result.py --update partb-tests` with per-dir patterns (a first `*/` run also
+    caught T3-restart, not asked for; redone without it): 139 files, `--check` OK; the 101
+    files of the earlier registration unchanged (path and sha256).
+- Results: none beyond pB-T6 (entry below).
+- Decisions: Part B Settings amendment, E3 ADMM energies read (owner: "ok, aprova a emenda e
+  commita"); E3 ADMM on n11, queued now (owner: "sim, submete já os 3 em cadeia no n11").
+- Problems: n11 runs 4845 and has 4848 queued (other project, no time limit): the start of
+  4851 is unknown.
+- Next: follow 4697-4699 (n12) and 4851-4853 (n11), ledger when each ends; then read Part B by
+  its rule and claim ID-5.
+
 ## 2026-12-24 — neumann — Backfill 2026-12-17 22:30 (pairlist=full, 4697-4703); 4697 released
 - Goal: `/start-session`; owner: "pode soltar o 4697 e fazer ledger e journal".
 - Done:

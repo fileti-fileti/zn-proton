@@ -90,3 +90,6 @@ One line per term.
   overlap pair list; for cluster frames of large extent part of the exchange is dropped
   (WARNING hfx_energy_potential.F:587, "KS matrix is not 100% occupied") and the energy is not
   variational. `pairlist=full` of `make_cluster_job.py` sets `&QS MIN_PAIR_LIST_RADIUS -1`.
+- **Hybrid offset (Part B)**: E(hybrid-ADMM) - E(PBE-D3/TZV2P) of the same frame, in Ha; a
+  check of the hybrid total energies (pB-T4 item b), scaled between clusters per molecule
+  (pB-T6: o(E3) = 2 o(E1) - 4 w, w the offset of one water), not per valence electron.

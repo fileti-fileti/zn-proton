@@ -1,0 +1,7 @@
+2026-12-16 08:32:59 job 4670 on n09, generated at commit de3bdf5cc40ccbe2f02cfc848e633bfaa5bf8a00
+2026-12-16 08:33:01 start E1_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp
+2026-12-16 09:00:54 E1_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp exit 0 wall 1673 s
+2026-12-16 09:00:54 start E1_d-0.50_pbe0-d3_tzv2p_admm_c800-60_pl.inp
+2026-12-16 09:29:25 E1_d-0.50_pbe0-d3_tzv2p_admm_c800-60_pl.inp exit 0 wall 1711 s
+2026-12-16 09:29:25 start E2_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp
+2026-12-16 10:08:54 E2_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp exit 0 wall 2369 s

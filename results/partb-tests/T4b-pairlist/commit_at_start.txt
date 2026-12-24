@@ -1,0 +1,3 @@
+2026-12-16 08:32:59 job 4671 on n11, generated at commit de3bdf5cc40ccbe2f02cfc848e633bfaa5bf8a00
+2026-12-16 08:33:01 start E3_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp
+2026-12-16 09:30:02 E3_d-0.70_pbe0-d3_tzv2p_admm_c800-60_pl.inp exit 0 wall 3421 s
