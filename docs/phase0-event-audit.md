@@ -73,7 +73,7 @@ away from its original molecule? Descriptive: no verdict, no rate.
 - Interactive on the neumann headnode; no jobs. Commit recorded, clean tree, output in
   `runs/phase0/q0a/`, registered in `results/phase0-q0a-audit/`.
 
-## Part B. Benchmark of the label level, E1-E3 (rule fixed 2026-12-01; amended 2026-12-11, 2026-12-14)
+## Part B. Benchmark of the label level, E1-E3 (rule fixed 2026-12-01; amended 2026-12-11, 2026-12-14, 2026-12-29)
 Owner's ok to the design, 2026-12-01: "Ok para a parte B." Order (owner): the E1 umbrella
 seeds (Part C) run first; the benchmark uses their E1 frames. CP2K only.
 Amended 2026-12-11, before any Part B job or result (owner: "ok, 2 kcal/mol e estende para
@@ -85,6 +85,15 @@ against RI-MP2 at ccGRB-T; numerical settings fixed from pB-T2 and pB-T2b (Setti
 below), with no further convergence test. Seen before this amendment: the pB-T2 benchmark
 energies of the E1 δ = ±0.7 frames (journal 2026-12-12, 2026-12-13), MP2 and RPA at
 ccGRB-T among them. Claim ID-5 replaces ID-4.
+Amended 2026-12-29, before any Part B production RI-MP2 or RPA energy was read (owner: "ok,
+escreve o diff da emenda com RI-MP2/ccGRB-T"): the reference is RI-MP2 at ccGRB-T alone, with
+no T -> Q extrapolation. The libint of the CP2K module (cp2k/2024.1-gcc-12.2.0-iy4ur5k)
+accepts angular momentum up to 4 (libint2_init.cc:157, `max_am <= 4`); all 27 ccGRB-Q
+inputs of 4698 aborted at start on it. Seen before this amendment, besides the pB-T2
+energies above: the pB-T4, T5 and T6 total energies of single frames (pbe0-ADMM and
+PBE-D3/TZV2P; E1 δ -0.70, -0.50; E2 δ -0.70; E3 δ -0.70, +0.00, +0.70; journal 2026-12-17,
+2026-12-24); the HF SCF iteration lines of the 3 RPA inputs that aborted in 4697 (journal
+2026-12-29). Claim ID-6 replaces ID-5.
 
 ### Question
 Which CP2K levels reproduce the reference energy profile of each channel (E1, E2, E3)
@@ -109,8 +118,9 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
 ### Levels
 - Cluster: PBE-D3 with DZVP-MOLOPT-SR-GTH (the legacy label level) and with TZV2P-MOLOPT;
   revPBE-D3, BLYP-D3; PBE0-D3, revPBE0-D3, B3LYP-D3, each with full HFX and with ADMM
-  (10 levels; r2SCAN-D3 dropped 2026-12-14). Reference: RI-MP2 with ccGRB-T and ccGRB-Q
-  (two-point extrapolation), cross-checked with RPA@PBE at ccGRB-T.
+  (10 levels; r2SCAN-D3 dropped 2026-12-14). Reference: RI-MP2 with ccGRB-T (amended
+  2026-12-29; was the ccGRB-T/ccGRB-Q two-point extrapolation), cross-checked with RPA@PBE
+  at ccGRB-T.
 - Periodic: PBE-D3 at the legacy label settings vs ADMM PBE0-D3 and ADMM revPBE0-D3;
   wall time per single point recorded.
 
@@ -135,16 +145,18 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
   7.8950 kcal/mol, is 0.005 from the pB-T2b (4625) tight reference (1000/80 Ry, margin
   10 Å), 7.9004.
 - Not verified: E2 and E3 (their pB-T2b tight references failed: wavelet abort, int32
-  overflow); RPA MGRID, margin and RI size; the margin at ccGRB-Q. Accepted (owner): the
+  overflow); RPA MGRID, margin and RI size. Accepted (owner): the
   largest convergence error seen, 0.21 kcal/mol (600/40 Ry, margin 4 Å, pB-T2b), is about
   a tenth of the tolerance. This replaces the "new test" outcome of the pB-T2b rule and
   the planned pB-T2c and pB-T2d.
-- Run order: cheap to expensive; the first ccGRB-Q inputs (E1) test whether ccGRB-Q fits.
+- Run order: cheap to expensive. ccGRB-Q does not run in this CP2K build (4698; amendment
+  2026-12-29).
   Wavelet solver limits (journal 2026-12-13) are not checked in advance: an abort shows in
   the first seconds of an input.
 
 ### Reading rule
-- Per channel. Error per frame: e_i = ΔE_i(level) - ΔE_i(reference), kcal/mol.
+- Per channel. Error per frame: e_i = ΔE_i(level) - ΔE_i(reference), kcal/mol; reference
+  RI-MP2/ccGRB-T (amended 2026-12-29).
 - A frame is "reference uncertain" if |ΔE_i(MP2) - ΔE_i(RPA)| > 1.0 kcal/mol, both at
   ccGRB-T (amended 2026-12-14); such frames are left out of the test. More than 3
   uncertain frames in a channel: that channel is inconclusive.
@@ -155,12 +167,15 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
   (not adequate or inconclusive in any channel) an ADR with the owner decides: relabel,
   correct (reweighting with a higher level) or report the error.
 - Periodic layer: ΔE profiles and costs reported, no pass/fail.
-- Claim: `docs/claims.md` ID-5 (pending; replaces ID-4, which replaced ID-2).
+- Claim: `docs/claims.md` ID-6 (pending; replaces ID-5, which replaced ID-4, which replaced
+  ID-2).
 
 ### Limits
 One pair and one Zn motif per channel, one composition; vertical energies on PBE-D3
-geometries; MP2 is the top of what CP2K offers (no CCSD(T)). The periodic layer covers E1
-only. Numerical settings checked on E1 only (Settings).
+geometries; MP2 is the top of what CP2K offers (no CCSD(T)); the MP2 reference is at
+ccGRB-T, with no basis-set extrapolation, and its basis-set error is not estimated (amended
+2026-12-29). The periodic layer covers E1 only. Numerical settings checked on E1 only
+(Settings).
 
 ## Part C. Umbrella AIMD seeds for E1, E2, E3 (dataset generation)
 Owner's ok, 2026-12-01: "Ok para umbrella no E1"; E2 and E3 "nos mesmos moldes" (ok, same

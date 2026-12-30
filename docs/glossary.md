@@ -58,7 +58,8 @@ One line per term.
 - **ADMM**: auxiliary density matrix method; CP2K computes the HF exchange in a small
   auxiliary basis (admm-*) plus a GGA exchange correction; Part B runs hybrids with and without it.
 - **ccGRB-T/Q**: triple- and quadruple-zeta Gaussian basis sets for GTH pseudopotentials
-  (`BASIS_ccGRB_UZH`); the Part B MP2 and RPA reference, extrapolated T -> Q.
+  (`BASIS_ccGRB_UZH`); the Part B MP2 and RPA reference, at ccGRB-T only (the T -> Q
+  extrapolation was dropped 2026-12-29: ccGRB-Q does not run in this CP2K build).
 - **Label map**: `runs/labels/<set>/label_map.tsv` (`src/dataset/label_map.py`): for each frame,
   the job dir and output row whose labels count (the job that converged it).
 - **Part B cluster**: the non-periodic cut of one channel, same atoms in its 9 frames

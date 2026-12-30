@@ -71,7 +71,10 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Evidence: none yet.
 - Method: `docs/phase0-event-audit.md`, Part B. Jobs: none. Cost: none.
 
-### ID-5. Which CP2K levels match the RI-MP2 profiles of E1, E2, E3 within 2 kcal/mol? (pending)
+### ID-5. Which CP2K levels match the RI-MP2 profiles of E1, E2, E3 within 2 kcal/mol? (withdrawn)
+- Withdrawn 2026-12-29 (owner), before any Part B production RI-MP2 or RPA energy was read:
+  reference RI-MP2 at ccGRB-T alone (ccGRB-Q does not run in this CP2K build, 4698).
+  Replaced by ID-6.
 - Rule, fixed before the result: `docs/phase0-event-audit.md`, Part B (fixed 2026-12-01;
   amended 2026-12-11 and 2026-12-14, owner's ok). Verdict per level and channel: adequate /
   not adequate / inconclusive; 10 DFT levels, the label level (PBE-D3, DZVP-MOLOPT-SR-GTH)
@@ -84,3 +87,20 @@ result and never changed afterwards; a changed rule makes a new claim.
   E1 only.
 - Evidence: none yet.
 - Method: `docs/phase0-event-audit.md`, Part B. Jobs: none. Cost: none.
+
+### ID-6. Which CP2K levels match the RI-MP2/ccGRB-T profiles of E1, E2, E3 within 2 kcal/mol? (pending)
+- Rule, fixed before the result: `docs/phase0-event-audit.md`, Part B (fixed 2026-12-01;
+  amended 2026-12-11, 2026-12-14 and 2026-12-29, owner's ok). Verdict per level and channel:
+  adequate / not adequate / inconclusive; 10 DFT levels, the label level (PBE-D3,
+  DZVP-MOLOPT-SR-GTH) among them; reference RI-MP2/ccGRB-T, cross-check RPA@PBE/ccGRB-T.
+  Seen before the 2026-12-29 amendment: the pB-T2 energies of the E1 δ = ±0.7 frames; the
+  pB-T4, T5 and T6 total energies of single frames; the HF SCF iteration lines of the 3 RPA
+  inputs that aborted in 4697 (doc, Part B).
+- Numbers: none yet.
+- Reading: none yet.
+- Limits: one pair and Zn motif per channel, 9 frames per channel from PBE-D3 umbrella
+  windows, cluster model; MP2 reference at ccGRB-T with no basis-set extrapolation and no
+  CCSD(T) in CP2K; numerical settings checked on E1 only.
+- Evidence: none yet.
+- Method: `docs/phase0-event-audit.md`, Part B. Jobs: listed here when read (from
+  `runs/phase0/partB/prod/submitted.log`). Cost: from the ledger, when read.
