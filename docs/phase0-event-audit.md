@@ -167,6 +167,22 @@ along δ within the tolerance, at the lowest cost? Since ADR-0102 the label leve
   (not adequate or inconclusive in any channel) an ADR with the owner decides: relabel,
   correct (reweighting with a higher level) or report the error.
 - Periodic layer: ΔE profiles and costs reported, no pass/fail.
+- Specified 2026-12-29, before any production energy was read (owner: "ok, aplica o diff, commita
+  e roda a leitura provisória").
+  Uncertain frames are counted over the 8 frames other than δ = -0.70 (ΔE = 0 there).
+  Which output counts: every input of the Part B production dirs, and of pB-T4a, T4b and
+  T5 (production inputs), is a candidate for its point (channel, δ, level). Valid: PROGRAM
+  ENDED, SCF converged, exit 0 and, for a level with HFX, no hfx_energy_potential.F:587
+  warning (an output without `pairlist=full` counts if it has no warning; pB-T4 item (c)).
+  Checked on every candidate, else the reading stops: CUTOFF/REL_CUTOFF as Settings, one
+  cubic cell per channel, the same coordinates for each (channel, δ). Valid outputs of one
+  point must agree within 1e-6 Ha. A point with no valid output, or with outputs that
+  disagree, leaves that level without a verdict in that channel. 627.5094740631 kcal/mol
+  per hartree.
+- Cost, for "the cheapest": core-hours per single point (wall x MPI ranks x threads), mean
+  over the 9 points of the channel. The hosts differ (n09-n11 AMD, n12 EPYC), so the ranking
+  is approximate; the hosts are reported with it.
+- Tool: `src/partb/read_partb.py`, tested in `src/partb/tests/` (agent, 2026-12-29).
 - Claim: `docs/claims.md` ID-6 (pending; replaces ID-5, which replaced ID-4, which replaced
   ID-2).
 
