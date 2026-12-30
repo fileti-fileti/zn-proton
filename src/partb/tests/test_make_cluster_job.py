@@ -281,6 +281,22 @@ class MakeClusterJob(unittest.TestCase):
         self.assertIn("QUADRATURE_POINTS 16\n", rpa)
         self.assertNotIn("QUADRATURE_POINTS 12", rpa)
 
+    def test_hfxmem(self):
+        calc = mk.parse_calc("E9:-0.70:pbe0-d3_tzv2p:800:60:pairlist=full,hfxmem=11500")
+        self.assertEqual(calc[5], {"pairlist": "full", "hfxmem": 11500})
+        self.assertEqual(mk.suffix(calc[5]), "_pl_hm11500")
+        for level in ("pbe0-d3_tzv2p", "b3lyp-d3_tzv2p_admm", "mp2_ccgrb-t", "rpa_ccgrb-t"):
+            ref = mk.level_text(level, {})
+            new = mk.level_text(level, {"hfxmem": 11500})
+            self.assertEqual(new[0], ref[0])
+            self.assertEqual(new[1], ref[1].replace("MAX_MEMORY 6000\n", "MAX_MEMORY 11500\n"))
+            self.assertNotEqual(new[1], ref[1])
+        with self.assertRaises(ValueError):
+            mk.level_text("pbe-d3_tzv2p", {"hfxmem": 11500})
+        for bad in ("hfxmem=0", "hfxmem=", "hfxmem=x"):
+            with self.assertRaises(ValueError):
+                mk.parse_options(bad)
+
     def test_maxscf(self):
         calc = mk.parse_calc("E9:-0.70:pbe-d3_dzvp:650:65:maxscf=300")
         self.assertEqual(calc[5], {"maxscf": 300})

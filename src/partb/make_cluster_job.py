@@ -17,7 +17,9 @@ given; input name <CHANNEL>_d<GRID>_<LEVEL>_c<CUTOFF>-<REL_CUTOFF>[_<options>]:
     in job.json; the file must exist and have the same atoms and orbital basis; _r),
     pairlist=full (any level: &QS MIN_PAIR_LIST_RADIUS -1, the pair list over the whole
     cell, so the KS matrix is fully occupied and HFX is not truncated; without it CP2K warns
-    hfx_energy_potential.F:587 for frames of large extent, journal 2026-12-16; _pl);
+    hfx_energy_potential.F:587 for frames of large extent, journal 2026-12-16; _pl),
+    hfxmem=<MiB> (levels with HFX or HF: &HF MAX_MEMORY per MPI rank, default 6000; memory
+    only, more ERIs kept in core instead of recomputed at every SCF step; _hm<MiB>);
   - charge and multiplicity from the cluster file;
   - SCF as the legacy label input (OT DIIS, FULL_KINETIC, EPS_SCF 1e-7, outer 1e-6,
     SCF_GUESS ATOMIC unless restart=, EPS_DEFAULT 1e-12, NGRIDS 4).
@@ -172,7 +174,8 @@ for _f in FUNCTIONALS:
 for _k in ("hf", "mp2", "rpa"):
     for _z in ("T", "Q"):
         LEVELS["%s_ccgrb-%s" % (_k, _z.lower())] = wfc_level(_k, _z)
-OPTION_KEYS = ("margin", "ri", "wgpw", "quad", "maxscf", "restart", "pairlist")  # name order
+OPTION_KEYS = ("margin", "ri", "wgpw", "quad", "maxscf", "restart", "pairlist",
+               "hfxmem")  # name order
 RI_SIZES = ("SMALL", "MEDIUM", "LARGE")
 
 INPUT = """&GLOBAL
@@ -341,7 +344,8 @@ def level_text(level, opts):
     extra, xc = lv["dft_extra"], lv["xc"]
     for k in opts:
         if (k in ("ri", "wgpw") and not level.startswith(("mp2_", "rpa_"))
-                or k == "quad" and not level.startswith("rpa_")):
+                or k == "quad" and not level.startswith("rpa_")
+                or k == "hfxmem" and "&HF\n" not in xc):
             raise ValueError("option %s does not apply to level %s" % (k, level))
     if "ri" in opts:
         extra = _swap(extra, "RI_AUX LARGE\n", "RI_AUX %s\n" % opts["ri"])
@@ -351,6 +355,8 @@ def level_text(level, opts):
                    "            REL_CUTOFF %d\n          &END WFC_GPW\n" % tuple(opts["wgpw"]))
     if "quad" in opts:
         xc = _swap(xc, "QUADRATURE_POINTS 12\n", "QUADRATURE_POINTS %d\n" % opts["quad"])
+    if "hfxmem" in opts:
+        xc = _swap(xc, "MAX_MEMORY %d\n" % HF_MEM_MIB, "MAX_MEMORY %d\n" % opts["hfxmem"])
     return extra, xc
 
 
@@ -371,6 +377,8 @@ def suffix(opts):
         out += "_r"
     if "pairlist" in opts:
         out += "_pl"
+    if "hfxmem" in opts:
+        out += "_hm%d" % opts["hfxmem"]
     return out
 
 

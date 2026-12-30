@@ -233,6 +233,13 @@ class Reading(unittest.TestCase):
             points, errors = rp.collect([d1, j.close()])
             self.assertEqual(len(errors), 1, (why, errors))
 
+    def test_hfxmem_accepted(self):
+        d1 = full_set(self.root)
+        j = JobDir(self.root, "extra")
+        j.add("E1", "+0.30", "pbe0-d3_tzv2p", E0, opts=("pl", "hm11500"))
+        points, errors = rp.collect([d1, j.close()])
+        self.assertEqual(errors, [])
+
     def test_main_inventory_and_out(self):
         d = full_set(self.root)
         buf = io.StringIO()

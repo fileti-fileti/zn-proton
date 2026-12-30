@@ -2,7 +2,7 @@
 """Read Part B by its reading rule (docs/phase0-event-audit.md, Part B; claim ID-6).
 
 Inputs: the job dirs given on the command line (make_cluster_job.py dirs with submit.sh and
-commit_at_start.txt). Every <CH>_d<GRID>_<LEVEL>_c<CUTOFF>-<REL_CUTOFF>[_pl][_s<n>].inp in
+commit_at_start.txt). Every <CH>_d<GRID>_<LEVEL>_c<CUTOFF>-<REL_CUTOFF>[_pl][_s<n>][_hm<MiB>].inp in
 them with an .out next to it is a candidate for the point (channel, δ, level).
 
 A candidate is valid if its output ended (PROGRAM ENDED, no ABORT), its SCF converged, its
@@ -64,7 +64,7 @@ MAX_UNCERTAIN = 3             # more uncertain frames than this: channel inconcl
 DUP_HA = 1e-6                 # valid duplicates of one point must agree within this
 HFX_WARN = "hfx_energy_potential.F:587"
 NAME_RE = re.compile(r"^(E[123])_d([-+]\d\.\d\d)_(.+?)_c(\d+)-(\d+)((?:_[a-z0-9]+)*)\.inp$")
-OPTION_RE = re.compile(r"^(pl|s\d+)$")
+OPTION_RE = re.compile(r"^(pl|s\d+|hm\d+)$")
 JOB_RE = re.compile(r"^\S+ \S+ job (\d+) on (\S+),")
 EXIT_RE = re.compile(r"^\S+ \S+ (\S+\.inp) exit (\d+) wall (\d+) s$")
 THREADS_RE = re.compile(r"GLOBAL\| Number of threads for this process\s+(\d+)")
@@ -130,7 +130,7 @@ def candidate(job_dir, inp, exits, errors):
     where = os.path.relpath(path, REPO) if path.startswith(REPO) else path
     bad = [o for o in opts if not OPTION_RE.match(o)]
     if bad:
-        errors.append("%s: option %s not allowed (only _pl, _s<n>)" % (where, "_".join(bad)))
+        errors.append("%s: option %s not allowed (only _pl, _s<n>, _hm<MiB>)" % (where, "_".join(bad)))
     if level not in ALL_LEVELS:
         errors.append("%s: level %s not in the Part B list" % (where, level))
     want = CUTOFFS.get(level, DEFAULT_CUTOFFS)
