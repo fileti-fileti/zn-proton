@@ -146,8 +146,9 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 - State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-6 pending (ID-2,
   ID-4, ID-5 withdrawn; ID-6 since 2026-12-29: reference RI-MP2/ccGRB-T alone, ccGRB-Q does
   not run in this CP2K build). Dataset labels complete (ADR-0102): `umbrella-v1` 960/960,
-  `umbrella-v1b` 60/60; maps in `runs/labels/*/label_map.tsv`; export tool
-  `src/dataset/export_labels.py` (dry run passes; real export not run). Part B: provisional
+  `umbrella-v1b` 60/60; maps in `runs/labels/*/label_map.tsv`; exported to
+  `runs/labels/export-v1/` at `71fe6e2` (train 900, test 120; keys `energy`/`forces`, legacy
+  constants), not yet on SDumont. Part B: provisional
   reading at `c027657` (`runs/phase0/partB/read-provisional-2026-12-29/`, not registered):
   reference complete, every channel inconclusive (uncertain frames 4/8, 6/8, 7/8) ->
   ADR-0103: PBE-D3 labels kept, error reported. 4854 pB-hfx-full-pl (full HFX E2 b3lyp and
@@ -159,8 +160,7 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Then the final Part B reading (`read_partb.py --out`, same dirs), register it, fill ID-6
     and the label-level error per channel against MP2 and RPA (ADR-0103).
 - Later:
-  - Real label export (`--out runs/labels/export-v1`); copy neumann -> laptop -> SDumont;
-    merge there.
+  - Merge `export-v1` with the legacy dataset on SDumont.
   - Training protocol: experiment doc and pending claim before any test error is seen.
   - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3.
   - Part B periodic layer (E1, descriptive; check its grid against the wavelet limits).
@@ -169,7 +169,8 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - SDumont setup: `sdumont.yaml` unknowns (cost unit, purge, modules, `conda_sh`);
     `envs/sdumont.environment.yml`.
 - Waiting on owner:
-  - Real label export now or after the final Part B reading.
+  - Copy `runs/labels/export-v1` neumann -> laptop -> SDumont (scp given 2026-12-29) and
+    `sha256sum -c sha256sums.txt` there.
   - extxyz keys (`energy`/`forces` or `REF_*`) and constants: as the legacy MACE training
     files on SDumont? (`head -2 <file>.xyz | cut -c1-400`).
   - Goal and criterion of pB-T5 (submitted 2026-12-17 morning, not recorded).
@@ -179,6 +180,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-29, end-of-session commit on top of `0f529bd`
+- Last sync — neumann: 2026-12-29, end-of-session commit on top of `71fe6e2`
 - Last sync — sdumont: 2026-12-14, end-of-session commit on top of `cf38510`
 <!-- END STATUS -->

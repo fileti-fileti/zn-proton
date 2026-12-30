@@ -15,6 +15,28 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-29 — neumann — Real label export (export-v1)
+- Goal: owner: "ok, roda o export real agora", after the end-of-session commit `71fe6e2`.
+- Done:
+  - `python3 -I src/dataset/export_labels.py runs/labels/umbrella-v1 runs/labels/umbrella-v1b
+    --out runs/labels/export-v1` on a clean tree at `71fe6e2`: exit 0, 9 s. 1020 frames, 491
+    atoms per frame, cell 17.8594 Å; train: umbrella-v1 E1 300, E2 300, E3 240, umbrella-v1b
+    E3 60; test: E1 40, E2 40, E3 40. Keys `energy`/`forces`, eV and eV/Å with the legacy
+    constants.
+  - Checks: `sha256sum -c sha256sums.txt` OK (4 files); `export.json` commit `71fe6e2`;
+    `train.xyz`, `test.xyz`, `manifest.tsv` byte-identical to the dry run of this session
+    (ASE 3.28 read, 27 frames vs CP2K within 5e-11).
+  - Copy commands given to the owner (laptop): neumann -> laptop -> SDumont
+    `/scratch/acmes/eudes.fileti3/projects/zn-proton-store/runs/labels/export-v1`, then
+    `sha256sum -c sha256sums.txt` there.
+- Results: none (dataset generation).
+- Decisions: owner, "ok, roda o export real agora": the export runs before the final Part B
+  reading (ADR-0103 keeps the labels; the order of 2026-12-11 waited for the Part B verdict).
+- Problems: none. Open: extxyz keys and constants not yet checked against the legacy MACE
+  files; a re-export with `--energy-key`/`--forces-key` goes to a new dir.
+- Next: owner copies export-v1 to SDumont; merge with the legacy dataset there; 4854 and the
+  final Part B reading as in the entry below.
+
 ## 2026-12-29 — neumann — Part B read: inconclusive in E1-E3 (ADR-0103); export and reader tools
 - Goal: `/start-session`; owner: "o que ainda falta para estarmos prontos para treinar o
   modelo MLFF?", then the label export script, the ledger, the n12 resubmission, the Part B
