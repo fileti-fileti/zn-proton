@@ -24,6 +24,7 @@ own ADRs from 0101, so template and project numbers never collide (ADR-0017).
 | [0017](0017-lighter-decision-process.md) | Lighter decision process: the owner's ok replaces the teach-back | Accepted |
 | [0101](0101-legacy-zncl2-data.md) | Legacy ZnCl2:urea:H2O data stay in place, read-only | Accepted |
 | [0102](0102-dataset-aimd-only-legacy-labels.md) | Dataset from AIMD only; new labels at the legacy level; composition 1:3:1 | Accepted |
+| [0103](0103-partb-inconclusive-labels-kept.md) | Part B inconclusive: the PBE-D3 labels are kept and their error is reported | Accepted |
 
 ## Template
 
