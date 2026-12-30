@@ -94,3 +94,10 @@ One line per term.
 - **Hybrid offset (Part B)**: E(hybrid-ADMM) - E(PBE-D3/TZV2P) of the same frame, in Ha; a
   check of the hybrid total energies (pB-T4 item b), scaled between clusters per molecule
   (pB-T6: o(E3) = 2 o(E1) - 4 w, w the offset of one water), not per valence electron.
+- **Reference uncertain (Part B)**: a frame whose |ΔE(RI-MP2) - ΔE(RPA@PBE)|, both at
+  ccGRB-T, exceeds 1.0 kcal/mol; left out of the test; more than 3 of the 8 frames of a
+  channel make it inconclusive.
+- **Valid output (Part B reading)**: a candidate output that ended, converged its SCF, exited
+  0 and, for a level with HFX, has no hfx:587 warning (`src/partb/read_partb.py`).
+- **Label export**: `src/dataset/export_labels.py`; label sets to `train.xyz`, `test.xyz`
+  (ASE extxyz), `manifest.tsv`, `export.json`, `sha256sums.txt`.

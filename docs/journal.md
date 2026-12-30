@@ -15,6 +15,79 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-29 — neumann — Part B read: inconclusive in E1-E3 (ADR-0103); export and reader tools
+- Goal: `/start-session`; owner: "o que ainda falta para estarmos prontos para treinar o
+  modelo MLFF?", then the label export script, the ledger, the n12 resubmission, the Part B
+  reference amendment, the Part B reader and its provisional reading; `/end-session`.
+- Done:
+  - `/start-session`: in sync with `origin/main` at `d9d04b2`, tree clean, nothing pulled.
+    Idle-node hook: n09 128/128, n12 448/448 CPUs free. Ended since 2026-12-24: 4697 FAILED
+    (51/54; 3 RPA inner SCF loops reached 100 OT DIIS steps, gradient 3-9e-7 > EPS_SCF 1e-7);
+    4698 FAILED (27/27 ccGRB-Q aborted at start, `libint2_init.cc:157 ... max_am <= 4`);
+    4699 NODE_FAIL on n12 2026-12-26 11:42:34 (40/81 done); 4851-4853 COMPLETED on n11
+    (24/24 converged, 0 hfx:587 warnings, empty `.err`). n11 `down*` ("Not responding")
+    since 2026-12-26 11:42:34, still at the end of the session.
+  - MLFF readiness, for the owner: five fronts (Part B verdict; export; the legacy-label
+    question; SDumont setup; training protocol and its reading rule).
+  - `359fc47`: `src/dataset/export_labels.py` + 10 tests (dataset 44/44, repo 52/52; two
+    negative controls fail); `docs/dataset-umbrella-labels.md` Output (owner ok). Dry run in
+    the session scratchpad (not kept): 1020 frames pass (train 900, test 120); ASE 3.28 reads
+    them; 27 sampled frames equal the CP2K files within 5e-11 (eV, eV/Å), positions exact.
+  - `272d0e7`: ledger +6 rows: 4697 FAILED 6754.3467, 4698 FAILED 10.0178, 4699 NODE_FAIL
+    4309.1378, 4851 543.6533, 4852 818.5067, 4853 829.7867 core-hours.
+  - Resubmitted on n12 at `272d0e7`, 18:58:48 (owner ok): 4854 pB-hfx-full-pl (41 inputs
+    left; the 0-byte `.out` of the input 4699 was running renamed `.out.partial-4699`) and
+    4855 pB-rpa-rerun2 (`prod/rerun-scf2`: the 3 RPA with `maxscf=300`; inputs differ from
+    4697's only in PROJECT and MAX_SCF; `cp2k.psmp --check` 3/3). 4855 COMPLETED 20:23:40:
+    3/3 "SCF run converged" (121, 177, 159 steps), RPA energy printed, empty `.err`.
+  - `29716a5`: Part B amended (owner ok): reference RI-MP2/ccGRB-T alone (ccGRB-Q does not
+    run in the module's libint); ID-6 replaces ID-5; glossary ccGRB-T/Q.
+  - `c027657`: `src/partb/read_partb.py` + 6 tests (partb 31/31, repo 52/52; 6 negative
+    controls fail as they should); Part B reading rule specified before any production
+    energy was read (output selection, cost; owner ok); ledger +1 row, 4855 COMPLETED
+    316.8356 core-hours.
+  - Provisional reading at `c027657`: `runs/phase0/partB/read-provisional-2026-12-29/`
+    (`points.tsv`, `profiles.tsv`, `verdicts.tsv`, `read.json`; not registered). Inventory:
+    every point ok except full HFX E2 b3lyp (1/9) and E3 (0/27); one duplicate (E1 δ -0.70
+    pbe0-ADMM, 4645 and pB-T4a) agreeing within 1e-6 Ha.
+  - `378a1e5`: ADR-0103 accepted; `0f529bd`: ADR index.
+  - End of session: ledger 0 rows added (0 ended jobs outside the project skipped); 4854
+    RUNNING on n12. Glossary: "Reference uncertain (Part B)", "Valid output (Part B
+    reading)", "Label export".
+- Results (provisional reading by the Part B rule; claim ID-6 is filled from the final,
+  registered reading):
+  - Reference uncertain frames, of 8 per channel: E1 4, E2 6, E3 7; largest |ΔE(MP2) -
+    ΔE(RPA)| 1.2817, 4.1167, 5.8268 kcal/mol, all at δ +0.15. Every channel inconclusive,
+    every level with it; the labels go to an ADR with the owner -> ADR-0103.
+  - Checks: an `awk` recomputation from `points.tsv` agrees frame by frame; the production
+    E1 δ +0.70 ΔE (MP2 5.0671, RPA 4.5736 kcal/mol) equals pB-T2.
+  - Agent's notes after the results (not a test): in ADR-0103 (label-level errors at the
+    frames where MP2 and RPA agree within 0.5 kcal/mol).
+- Decisions (owner):
+  - "ok, começa pelo script de export"; "ok, aplica o diff no doc e commita"; "ok, faz o
+    ledger dos 6 jobs"; "ok, commita o ledger"; "ok, reenvia o hfx-full-pl e os 3 RPA no n12".
+  - Part B reference: "ok, escreve o diff da emenda com RI-MP2/ccGRB-T"; "ok, aplica o diff
+    e commita; não abri as energias" (the owner had not opened the production MP2/RPA
+    energies).
+  - "ok, faz o ledger do 4855 e começa o script de leitura"; "ok, aplica o diff, commita e
+    roda a leitura provisória" (output selection and cost, specified before the reading).
+  - ADR-0103 (labels kept, error reported, no relabelling or correction now, Part B closes
+    with the final reading): "ok, escreve o rascunho do ADR-0103 e deixa o 4854 rodando";
+    "ok, aprova o ADR-0103 e commita"; "ok, aplica a linha no índice e commita".
+- Problems:
+  - 4698: the module's libint accepts angular momentum up to 4; ccGRB-Q aborts at start.
+    Root cause of the Part B amendment (T -> Q extrapolation dropped).
+  - 4697: 3 RPA inner SCF loops converged slowly (energy changing ~1e-8 Ha per step at 100
+    steps); `maxscf=300` (4855) fixed them.
+  - 4699 NODE_FAIL on n12 at the time n11 stopped responding (2026-12-26 11:42:34); cause
+    unknown (owner's admin matter).
+- Next:
+  - Follow 4854 (n12); ledger when it ends; final Part B reading with the same dirs,
+    register it, fill ID-6 and the label-level error per channel against MP2 and RPA.
+  - Real label export: owner decides now or after the final reading.
+  - Before training: the legacy-label question, extxyz keys and constants, SDumont setup,
+    training protocol with its reading rule.
+
 ## 2026-12-24 — neumann — End of session: E3 ADMM energies read; E3 ADMM queued on n11 (4851-4853)
 - Goal: owner: "ok, aprova a emenda e commita; espera o n11", then "sim, submete já os 3 em
   cadeia no n11"; `/end-session`. The earlier work of this session (backfill of 2026-12-17

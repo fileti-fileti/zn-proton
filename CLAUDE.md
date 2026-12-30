@@ -142,35 +142,36 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-24 — neumann
-- State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-5 pending (ID-2 and
-  ID-4 withdrawn; ID-5 since 2026-12-14: settings fixed, r2SCAN-D3 dropped, RPA at ccGRB-T).
-  Dataset labels complete (ADR-0102): `umbrella-v1` 960/960, `umbrella-v1b` 60/60; frame -> job
-  maps in `runs/labels/*/label_map.tsv`. δ(t) of the 51 windows:
-  `runs/phase0/umbrella-check-2026-12-11/` (not registered). Part B settings fixed (doc, Part B
-  Settings): 800/60 Ry, margin 6 Å (DZVP 650/65), RI LARGE, WFC_GPW default, quadrature 12;
-  `pairlist=full` for every HFX level (2026-12-17); E3 ADMM energies read (pB-T6, 2026-12-24).
-  Part B production (`runs/phase0/partB/prod/`): GGA done (6 SCF aborts rerun in 4658); ADMM
-  E1 and E2 done (4645 outputs without the hfx warning; warned/unrun inputs rerun with
-  `pairlist=full` in 4700-4703 and pB-T4a); ADMM E3: 3 pbe0 in pB-T4b and pB-T5, 24 queued on
-  n11 (4851 -> 4852 -> 4853, FIFO behind 4848 of the other project). n12 chain with
-  `pairlist=full`: 4697 pB-ref-T-pl RUNNING since 2026-12-24 10:16, then 4698 ref-Q-pl and
-  4699 hfx-full-pl. pB-T1, T1d, T2, T2b registered (`results/partb-tests/`); pB-T4a, T4b, T5,
-  T6 read (journal 2026-12-17, 2026-12-24) and registered. SDumont: clone checked 2026-12-14
-  (store dirs empty, no jobs).
+- Updated: 2026-12-29 — neumann
+- State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-6 pending (ID-2,
+  ID-4, ID-5 withdrawn; ID-6 since 2026-12-29: reference RI-MP2/ccGRB-T alone, ccGRB-Q does
+  not run in this CP2K build). Dataset labels complete (ADR-0102): `umbrella-v1` 960/960,
+  `umbrella-v1b` 60/60; maps in `runs/labels/*/label_map.tsv`; export tool
+  `src/dataset/export_labels.py` (dry run passes; real export not run). Part B: provisional
+  reading at `c027657` (`runs/phase0/partB/read-provisional-2026-12-29/`, not registered):
+  reference complete, every channel inconclusive (uncertain frames 4/8, 6/8, 7/8) ->
+  ADR-0103: PBE-D3 labels kept, error reported. 4854 pB-hfx-full-pl (full HFX E2 b3lyp and
+  E3, descriptive only) RUNNING on n12 since 2026-12-29 18:58. δ(t) of the 51 windows:
+  `runs/phase0/umbrella-check-2026-12-11/` (not registered). n11 `down*` since 2026-12-26
+  11:42. SDumont: clone checked 2026-12-14 (store dirs empty, no jobs).
 - Now (neumann):
-  - Follow 4697-4699 (n12) and 4851-4853 (n11); ledger when each ends.
-  - Then read Part B by its rule; claim ID-5.
+  - Follow 4854 (n12); ledger when it ends.
+  - Then the final Part B reading (`read_partb.py --out`, same dirs), register it, fill ID-6
+    and the label-level error per channel against MP2 and RPA (ADR-0103).
 - Later:
-  - Labels to extxyz + manifest + sha256 from `label_map.tsv` (after Part B); copy neumann
-    → laptop → SDumont; merge there.
-  - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3 (after Part B).
+  - Real label export (`--out runs/labels/export-v1`); copy neumann -> laptop -> SDumont;
+    merge there.
+  - Training protocol: experiment doc and pending claim before any test error is seen.
+  - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3.
   - Part B periodic layer (E1, descriptive; check its grid against the wavelet limits).
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
   - `docs/references.bib`: verified entries from the literature review (2026-11-30).
   - SDumont setup: `sdumont.yaml` unknowns (cost unit, purge, modules, `conda_sh`);
     `envs/sdumont.environment.yml`.
 - Waiting on owner:
+  - Real label export now or after the final Part B reading.
+  - extxyz keys (`energy`/`forces` or `REF_*`) and constants: as the legacy MACE training
+    files on SDumont? (`head -2 <file>.xyz | cut -c1-400`).
   - Goal and criterion of pB-T5 (submitted 2026-12-17 morning, not recorded).
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
     labels (`docs/legacy-dataset.md`, open points 1 and 8).
@@ -178,6 +179,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-24, end-of-session commit on top of `9aa19f2`
+- Last sync — neumann: 2026-12-29, end-of-session commit on top of `0f529bd`
 - Last sync — sdumont: 2026-12-14, end-of-session commit on top of `cf38510`
 <!-- END STATUS -->
