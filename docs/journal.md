@@ -15,6 +15,57 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-30 — neumann — Dataset v1 built; atom references and extra legacy labels submitted
+- Goal: `/start-session`; owner: cancel 4854 and resubmit the E3 full HFX in core; review what
+  is missing to train the new model; "ok, monta o dataset no neumann e prepara os inputs dos
+  átomos"; "ok, submete os átomos e prepara os jobs dos frames extras"; "ok, submete os 7 jobs
+  de rotulagem no n09"; `/end-session`.
+- Done:
+  - 4854 cancelled 05:25:17 (owner ok); ledger `8271ca8`: +1 row, CANCELLED, 2338.8711
+    core-hours.
+  - `4361dd0`: option `hfxmem=<MiB>` (HFX MAX_MEMORY per rank, suffix `_hm<MiB>`) in
+    `src/partb/make_cluster_job.py`, accepted by `read_partb.py` (partb 33/33, repo 52/52).
+    The 27 E3 inputs differ from the old ones only in MAX_MEMORY and PROJECT; `cp2k.psmp
+    --check` 27/27. 4856 pB-hfx-E3 (`runs/phase0/partB/prod/hfx-E3-hm`, `hfxmem=11500`, n12,
+    112 MPI x 2, limit 5 d; owner ok) RUNNING.
+  - `ce8ddcd`: `src/dataset/build_dataset.py` and `make_atom_refs.py` + tests (dataset 52/52).
+    `runs/dataset/v1/`: train 3700 (legacy 300/400/500 K 1300/1000/500 from sets 1-4, 6-7, 9;
+    umbrella E1/E2/E3 300 each), test 720 (legacy 200 per temperature, sets 5, 8, 10;
+    umbrella 40 per channel). sha256 OK (4 files); 24 legacy frames equal the CP2K files
+    within 1.3e-9. No validation split inside `train.xyz`.
+  - 4857 atom-refs (`runs/dataset/atom-refs-v1`, H C N O Cl Zn, UKS, label level, n09; owner
+    ok) RUNNING: H converged, C in its SCF.
+  - `daecbf1`: `src/dataset/select_legacy_extra.py` + tests (dataset 55/55).
+    `runs/labels/legacy-extra-v1/`: 287 unlabelled frames of the 7 training runs (41 per run,
+    2000-3000 fs, every 25 fs). 7 jobs, one per run, 4858-4864 on n09, singleton chain (owner
+    ok); `--check` 7/7. PENDING behind 4857.
+  - End of session: ledger 0 rows added (0 ended jobs outside the project skipped).
+    Glossary: "Dataset v1", "legacy-extra-v1", "Atom reference (E0)".
+- Results: none for a claim. Findings:
+  - The legacy labels cover about 1 ps per run (1000.5 to ~1934-1980 fs), 1 fs apart, not the
+    5 ps of the SI. Their trajectories go to 3000 fs. The published SI may need a correction
+    if the published model used them.
+  - set-4 relives stretches after AIMD restarts (near-identical geometries at new times): 82
+    of its 973 labelled frames dropped by geometry (0.01 Å).
+  - H atom at the label level: -0.464002 Ha, spin density 1.0. Interactive tests in scratch
+    (not kept), 9 Å box: TZV2P-MOLOPT-PBE-GTH-q1 -0.498441, ccGRB-T -0.499805; the label basis
+    gives the same value in 9 and 12 Å boxes. The error is the DZVP-MOLOPT-SR contraction for
+    the free atom, not the box or the grid. At fixed composition an E0 error is a constant in
+    the total energy; forces do not change.
+- Decisions: owner ok to build the merged dataset on neumann, not on SDumont (changes ADR-0102
+  item 5). E0 level: proposed, not decided (keep the label level; compare with MACE-MP-0 on
+  SDumont and correct the constant if large).
+- Problems:
+  - 4854, E3 full HFX: at MAX_MEMORY 6000, 41 % of the ERIs were recomputed at every SCF step
+    (~2160 s per step). Whether 11500 keeps them all in core: not seen yet in 4856.
+  - The agent first gave ~600 core-hours for the extra labels, from n12 timings. From n09
+    timings: ~2.2 h per job, ~16 h for the chain, ~2000 core-hours in the ledger unit.
+  - Sound alerts (user hooks, port 47123) not heard: a dead SSH connection held the port. It
+    is free since 05:45; the owner reloads the VS Code window, then the agent retests.
+  - n10 is `down*` ("Not responding") as well as n11.
+- Next: check 4856 (HFX memory), 4857 and 4858-4864; ledger; label map and export of
+  `legacy-extra-v1`; dataset v2; then the copy to SDumont and the training protocol.
+
 ## 2026-12-29 — neumann — Real label export (export-v1)
 - Goal: owner: "ok, roda o export real agora", after the end-of-session commit `71fe6e2`.
 - Done:

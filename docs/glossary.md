@@ -101,3 +101,9 @@ One line per term.
   0 and, for a level with HFX, has no hfx:587 warning (`src/partb/read_partb.py`).
 - **Label export**: `src/dataset/export_labels.py`; label sets to `train.xyz`, `test.xyz`
   (ASE extxyz), `manifest.tsv`, `export.json`, `sha256sums.txt`.
+- **Dataset v1**: `runs/dataset/v1/`, by `src/dataset/build_dataset.py`; legacy labels plus
+  `export-v1`, split into train and test by whole AIMD runs and whole umbrella windows.
+- **legacy-extra-v1**: `runs/labels/legacy-extra-v1/`; frames of the legacy training runs from
+  2 to 3 ps, which the legacy labels do not cover, labelled at the legacy level.
+- **Atom reference (E0)**: energy of the isolated atom at the label level
+  (`src/dataset/make_atom_refs.py`); MACE subtracts the E0s from the total energy.

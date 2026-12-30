@@ -142,26 +142,30 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2026-12-29 — neumann
+- Updated: 2026-12-30 — neumann
 - State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-6 pending (ID-2,
-  ID-4, ID-5 withdrawn; ID-6 since 2026-12-29: reference RI-MP2/ccGRB-T alone, ccGRB-Q does
-  not run in this CP2K build). Dataset labels complete (ADR-0102): `umbrella-v1` 960/960,
-  `umbrella-v1b` 60/60; maps in `runs/labels/*/label_map.tsv`; exported to
-  `runs/labels/export-v1/` at `71fe6e2` (train 900, test 120; keys `energy`/`forces`, legacy
-  constants), not yet on SDumont. Part B: provisional
-  reading at `c027657` (`runs/phase0/partB/read-provisional-2026-12-29/`, not registered):
-  reference complete, every channel inconclusive (uncertain frames 4/8, 6/8, 7/8) ->
-  ADR-0103: PBE-D3 labels kept, error reported. 4854 pB-hfx-full-pl (full HFX E2 b3lyp and
-  E3, descriptive only) RUNNING on n12 since 2026-12-29 18:58. δ(t) of the 51 windows:
-  `runs/phase0/umbrella-check-2026-12-11/` (not registered). n11 `down*` since 2026-12-26
-  11:42. SDumont: clone checked 2026-12-14 (store dirs empty, no jobs).
+  ID-4, ID-5 withdrawn). Part B: provisional reading at `c027657`
+  (`runs/phase0/partB/read-provisional-2026-12-29/`, not registered): every channel
+  inconclusive -> ADR-0103: PBE-D3 labels kept, error reported. 4856 pB-hfx-E3 (27 full HFX,
+  larger HFX memory, descriptive only; replaces 4854, cancelled) RUNNING on n12; nothing
+  else there (memory). Dataset (ADR-0102): umbrella labels complete (`runs/labels/export-v1/`);
+  `runs/dataset/v1/` built at `ce8ddcd` (train 3700, test 720), no validation split yet.
+  4857 atom-refs (E0s, `runs/dataset/atom-refs-v1`) RUNNING on n09; 4858-4864 lab-n09 (287
+  extra legacy frames, `runs/labels/legacy-extra-v1`) PENDING behind it, ~16 h in a chain.
+  δ(t) of the 51 windows: `runs/phase0/umbrella-check-2026-12-11/` (not registered). n10 and
+  n11 `down*`. SDumont: clone checked 2026-12-14 (store dirs empty, no jobs).
 - Now (neumann):
-  - Follow 4854 (n12); ledger when it ends.
-  - Then the final Part B reading (`read_partb.py --out`, same dirs), register it, fill ID-6
-    and the label-level error per channel against MP2 and RPA (ADR-0103).
+  - Check 4856: HFX integrals all in core? If not, take the numbers to the owner.
+  - Check 4857 (six atoms: convergence, spin) and 4858-4864 (SCF, 41 frames each); ledger.
+  - `legacy-extra-v1`: label map, export (its manifest differs from the umbrella one), then
+    `runs/dataset/v2`; only then copy to SDumont.
+  - Docs, diff first: merge on neumann (ADR-0102 item 5), legacy label coverage of ~1 ps
+    (`docs/legacy-dataset.md`, points 1, 3, 8).
+  - When 4856 ends: final Part B reading (`read_partb.py --out`, same dirs plus `hfx-E3-hm`),
+    register it, fill ID-6 and the label-level error per channel (ADR-0103).
 - Later:
-  - Merge `export-v1` with the legacy dataset on SDumont.
-  - Training protocol: experiment doc and pending claim before any test error is seen.
+  - Training protocol: experiment doc and pending claim before any test error is seen
+    (validation split by time blocks, E0s, weights, seeds: proposals of 2026-12-30).
   - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3.
   - Part B periodic layer (E1, descriptive; check its grid against the wavelet limits).
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
@@ -169,8 +173,11 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - SDumont setup: `sdumont.yaml` unknowns (cost unit, purge, modules, `conda_sh`);
     `envs/sdumont.environment.yml`.
 - Waiting on owner:
-  - Copy `runs/labels/export-v1` neumann -> laptop -> SDumont (scp given 2026-12-29) and
-    `sha256sum -c sha256sums.txt` there.
+  - SDumont: output of the MACE env and GPU partition commands (given 2026-12-30). Do not
+    copy `export-v1`: dataset v2 replaces it.
+  - E0 level: keep the label level (H is ~1 eV high, basis) and correct the constant against
+    MACE-MP-0 if large? (proposed 2026-12-30).
+  - Reload the VS Code window, then the agent retests the sound alerts.
   - extxyz keys (`energy`/`forces` or `REF_*`) and constants: as the legacy MACE training
     files on SDumont? (`head -2 <file>.xyz | cut -c1-400`).
   - Goal and criterion of pB-T5 (submitted 2026-12-17 morning, not recorded).
@@ -180,6 +187,6 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
   - Paths of the published MACE model and its MLMD.
-- Last sync — neumann: 2026-12-29, end-of-session commit on top of `71fe6e2`
+- Last sync — neumann: 2026-12-30, end-of-session commit on top of `daecbf1`
 - Last sync — sdumont: 2026-12-14, end-of-session commit on top of `cf38510`
 <!-- END STATUS -->
