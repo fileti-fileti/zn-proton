@@ -104,3 +104,14 @@ result and never changed afterwards; a changed rule makes a new claim.
 - Evidence: none yet.
 - Method: `docs/phase0-event-audit.md`, Part B. Jobs: listed here when read (from
   `runs/phase0/partB/prod/submitted.log`). Cost: from the ledger, when read.
+
+### ID-7. Does the MACE model trained on dataset v2 reproduce PBE-D3 forces on held-out AIMD runs and umbrella windows well enough for MLMD? (pending)
+- Rule, fixed before the result: `docs/training-protocol.md`, Reading rule (fixed 2026-12-31,
+  owner's ok). Verdict on seed 1: adequate / not adequate / inconclusive.
+- Numbers: none yet.
+- Reading: none yet.
+- Limits: errors against the PBE-D3 labels, not against experiment or a higher level (Part B,
+  ADR-0103); one pair per channel; the δ-force bias uses DFT-sampled geometries, so it is not the
+  free-energy error; one composition (16:49:17); stability in long MLMD is not tested.
+- Evidence: none yet.
+- Method: `docs/training-protocol.md`. Jobs: none. Cost: none.
