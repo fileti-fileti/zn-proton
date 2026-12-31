@@ -107,3 +107,11 @@ One line per term.
   2 to 3 ps, which the legacy labels do not cover, labelled at the legacy level.
 - **Atom reference (E0)**: energy of the isolated atom at the label level
   (`src/dataset/make_atom_refs.py`); MACE subtracts the E0s from the total energy.
+- **legacy-extra-test-v1**: `runs/labels/legacy-extra-test-v1/`; as legacy-extra-v1, for the
+  held-out test runs (sets 5, 8, 10): 123 frames.
+- **Dataset v2**: `runs/dataset/v2/`, by `build_dataset.py` from `runs/labels/export-v2` (umbrella
+  and both legacy-extra sets) plus the legacy labels; expected 3987 train, 843 test.
+- **Naive fine-tuning**: MACE training restarted from a foundation model on the new data only, one
+  head (`--multiheads_finetuning=False`; the default is True).
+- **δ-force bias (b)**: mean over a test window of the model's error in the force on H along δ
+  (`docs/training-protocol.md`, Reading rule).

@@ -15,6 +15,52 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2026-12-31 — neumann — Carbon E0, extra test frames, export for v2, training protocol fixed
+- Goal: `/start-session`; owner: "ok, submete o átomo C e prepara os 123 frames"; "SIM" (submit C
+  with MAX_SCF 400, apply the diff, generate and submit the 123 test frames); "ok, aplica o diff,
+  commita e gera o v2 depois"; "ok, aprovo as 7 propostas, passa o rascunho pra docs"; "commita,
+  pusha e encerra a sessao".
+- Done:
+  - Checked: 4858-4864, 287/287 frames with the SCF converged; label map written
+    (`runs/labels/legacy-extra-v1/label_map.tsv`). 4856: the 9 pbe0 points ended with every ERI in
+    core (0 computed on the fly), ~9,000 s per input.
+  - Carbon atom: 4867 (`runs/dataset/atom-refs-v1b`, OT/CG) failed; 4868
+    (`runs/dataset/atom-refs-v1c`, OT/CG, inner MAX_SCF 400) converged. Inputs derived from
+    `atom-refs-v1` by `sed`; the changes are in each `job.json`.
+  - `75afb3b`: `select_legacy_extra.py --split` (dataset 56/56). `runs/labels/legacy-extra-test-v1/`:
+    123 frames of the test runs (sets 5, 8, 10; 41 per run, 2000-3000 fs, every 25 fs); 3 jobs,
+    4869-4871 on n09 (owner ok), `--check` 3/3. 4869 RUNNING since 06:29.
+  - `9bc6aaf`: `export_labels.py` and `build_dataset.py` accept the legacy extra sets (dataset
+    59/59, repo 52/52). Rehearsal in scratch (not kept): the umbrella `train.xyz` and `test.xyz`
+    byte-identical to `export-v1`; 25 extra frames equal the CP2K files within 1.3e-8 eV and
+    5e-11 eV/Å; ASE 3.28 reads them; v2 without the 123 test frames: train 3987, test 720.
+  - `70258a6`: `docs/training-protocol.md`, reading rule fixed; claim ID-7 pending.
+  - Ledger: +10 rows (4857-4864, 4867, 4868), 2167.8579 core-hours; 2 ended jobs outside the
+    project skipped. Glossary: 4 terms.
+- Results: none for a claim. Findings:
+  - C atom at the label level: -5.37916236546722 Ha, spin density 2.0054, S**2 2.0024 (ideal 2).
+    The six E0s are complete.
+  - Train side of the v2 rehearsal: within one config type the label energies vary by 1.41-2.80
+    meV/atom (standard deviation), about the published test energy RMSE (1.9 meV/atom over three
+    temperatures). An energy RMSE says little alone.
+  - MACE source (v0.3.13 and `main` 0.3.17): the default keys are REF_energy and REF_forces, and
+    `multiheads_finetuning` is True by default; `small-omat-0` is absent in v0.3.13 and present in
+    v0.3.14. The MACE fine-tuning guidance advises lr 1e-3, clip 1.0 and no stage two; the published
+    model used lr 0.01 and clip 10.
+- Decisions (owner ok to the agent's 7 proposals; `docs/training-protocol.md`): foundation
+  `small-omat-0`; naive fine-tuning, 3 seeds, seed 1 to MLMD; E0s from the label-level atoms plus one
+  constant per atom; umbrella weight 3.0; validation by time; limits 31 meV/Å and 43 meV/Å; DFT on
+  MLMD frames, yes (closes the open point of ADR-0102). The agent added, before any test error:
+  minimum image, the SE formula, the pooled legacy RMSE and the rule for an aborted seed 1.
+- Problems:
+  - 4857 (carbon) and 4867: "SCF run NOT converged" (qs_scf.F:605). OT/DIIS stalled at gradient
+    1.3e-7; OT/CG oscillated and stopped at the 100-step inner limit. An inner loop that ends between
+    1e-7 and 1e-6 aborts (glossary, Outer SCF). Energies of the three runs agree within 3.1e-7 Ha.
+- Next: when 4869-4871 end with 123/123 converged SCFs: label map of `legacy-extra-test-v1`,
+  `runs/labels/export-v2` (umbrella-v1, umbrella-v1b, legacy-extra-v1, legacy-extra-test-v1),
+  `runs/dataset/v2` (owner ok given), then checks (sha256, sample against CP2K, ASE). Scripts of the
+  training protocol. 4856, then the final Part B reading.
+
 ## 2026-12-30 — neumann — Dataset v1 built; atom references and extra legacy labels submitted
 - Goal: `/start-session`; owner: cancel 4854 and resubmit the E3 full HFX in core; review what
   is missing to train the new model; "ok, monta o dataset no neumann e prepara os inputs dos
