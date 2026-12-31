@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Select unlabelled frames of the legacy AIMD training runs for labelling at the legacy level.
+"""Select unlabelled frames of the legacy AIMD runs for labelling at the legacy level.
 
 The legacy labels stop near 1.95 ps of each run (they cover about 1 ps, 1 fs apart), while the
-AIMD goes to 3.0 ps. This takes the later stretch of the training runs only (RUNS of
-build_dataset.py; the test runs 5, 8 and 10 are left alone): MD times --start to --end every
---every fs (default 2000, 3000, 25), from PRODUCTION-pos-1.xyz. The time comes from the
+AIMD goes to 3.0 ps. This takes the later stretch of the runs of one split (RUNS of
+build_dataset.py; --split train, the default, or test: runs 5, 8 and 10): MD times --start to
+--end every --every fs (default 2000, 3000, 25), from PRODUCTION-pos-1.xyz. The time comes from the
 comment line. A frame that repeats a labelled or an already selected one (every coordinate
 within 0.01 A) is an error.
 Output (a new dir; clean tree), as select_frames.py, so that make_label_jobs.py and label_map.py
@@ -13,6 +13,7 @@ Frames are ordered by run, one contiguous range per run, printed at the end: one
 run, because the SCF guess is extrapolated from the previous frames of a job.
 Standard library only (Python >= 3.6). From the repo root:
   python3 -I src/dataset/select_legacy_extra.py --out runs/labels/legacy-extra-v1
+  python3 -I src/dataset/select_legacy_extra.py --split test --out runs/labels/legacy-extra-test-v1
 """
 import argparse
 import datetime
@@ -23,7 +24,7 @@ import socket
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_dataset import RUNS, TIME, repeats  # noqa: E402
+from build_dataset import RUNS, SPLITS, TIME, repeats  # noqa: E402
 from check_labels import read_xyz  # noqa: E402
 from export_labels import rel  # noqa: E402
 from label_map import ERRORS, git_state  # noqa: E402
@@ -66,6 +67,7 @@ def run_frames(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", default=os.path.expanduser("~/zinco-ml/reftraj"))
+    ap.add_argument("--split", choices=SPLITS, default="train")
     ap.add_argument("--start", type=float, default=2000.0)
     ap.add_argument("--end", type=float, default=3000.0)
     ap.add_argument("--every", type=float, default=25.0)
@@ -77,7 +79,7 @@ def main(argv=None):
         print("refusing: %s" % ("the repo tree is dirty (commit first)" if dirty
                                 else a.out + " exists"), file=sys.stderr)
         return 1
-    runs = [r for r in RUNS if r[2] == "train"]
+    runs = [r for r in RUNS if r[2] == a.split]
     try:
         wanted = times(a.start, a.end, a.every)
         tasks = [(a.root, t, n, wanted) for t, n, _ in runs]

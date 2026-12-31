@@ -34,12 +34,12 @@ class Extra(unittest.TestCase):
     def restore(self):
         se.git_state = self.saved
 
-    def run_main(self, start, end, every):
+    def run_main(self, start, end, every, *more):
         out = os.path.join(self.tmp.name, "x")
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = se.main(["--root", self.root, "--start", start, "--end", end, "--every", every,
-                          "--procs", "1", "--out", out])
+                          "--procs", "1", "--out", out] + list(more))
         return rc, out, buf.getvalue()
 
     def test_frames_of_training_runs_only(self):
@@ -54,6 +54,18 @@ class Extra(unittest.TestCase):
                 self.assertEqual(a[0], b[0])
                 self.assertAlmostEqual(a[1], b[1], 9)
         self.assertIn("500 K set-9: frames 13-14", text)
+
+    def test_frames_of_test_runs_only(self):
+        rc, out, text = self.run_main("6.0", "7.0", "1.0", "--split", "test")
+        self.assertEqual(rc, 0, text)
+        got = read_xyz(os.path.join(out, "frames.xyz"))
+        want = [geom(n, s) for n in (5, 8, 10) for s in (12, 14)]
+        self.assertEqual(len(got), len(want))
+        for k, w in enumerate(want, start=1):
+            for a, b in zip(got[k][1], w):
+                self.assertAlmostEqual(a[1], b[1], 9)
+        with open(os.path.join(out, "manifest.tsv")) as fh:
+            self.assertEqual({row.split("\t")[3] for row in list(fh)[1:]}, {"test"})
 
     def test_labelled_frame_refused(self):
         rc, out, text = self.run_main("6.5", "6.5", "1.0")   # snapshot 13 has a label
