@@ -24,8 +24,9 @@ INP = ("&FORCE_EVAL\n  &SUBSYS\n    &CELL\n      ABC 10.5 10.5 10.5\n    &END CE
        "  &END SUBSYS\n&END FORCE_EVAL\n")
 
 
-def make_export_set(root, channel="E1", test=(3, 8), jobs=GOOD, ntraj=10):
-    """make_set + REFTRAJ.inp with a cell, .out energies = .ener, manifest, selection, map."""
+def make_export_set(root, channel="E1", test=(3, 8), jobs=GOOD, ntraj=10, legacy=None):
+    """make_set + REFTRAJ.inp with a cell, .out energies = .ener, manifest, selection, map.
+    legacy=(T, run): a manifest as select_legacy_extra.py writes it."""
     make_set(root, ntraj, jobs)
     for job in jobs:
         d = os.path.join(root, "jobs", job[0])
@@ -39,11 +40,16 @@ def make_export_set(root, channel="E1", test=(3, 8), jobs=GOOD, ntraj=10):
         with open(os.path.join(d, "REFTRAJ.inp"), "w") as fh:
             fh.write(INP)
     with open(os.path.join(root, "manifest.tsv"), "w") as fh:
-        fh.write("index\tchannel\tdelta0\tsplit\tstep\ttime_fs\twindow\tsource\tcomment\n")
+        fh.write("index\ttemp_K\trun\tsplit\tsnapshot\ttime_fs\tsource\tcomment\n" if legacy else
+                 "index\tchannel\tdelta0\tsplit\tstep\ttime_fs\twindow\tsource\tcomment\n")
         for k in range(1, ntraj + 1):
+            split = "test" if k in test else "train"
+            if legacy:
+                fh.write("%d\t%s\t%s\t%s\t%d\t%.1f\t/x/PRODUCTION-pos-1.xyz\ti = %d\n"
+                         % ((k,) + legacy + (split, 2950 + 50 * k, 1975.0 + 25 * k, k)))
+                continue
             fh.write("%d\t%s\t-0.70\t%s\t%d\t%.1f\t/x/v3/%s/w-0.70\t/x/UMB-pos-1.xyz\ti = %d\n"
-                     % (k, channel, "test" if k in test else "train", 500 + 50 * k,
-                        250.0 + 25 * k, channel, k))
+                     % (k, channel, split, 500 + 50 * k, 250.0 + 25 * k, channel, k))
     with open(os.path.join(root, "selection.json"), "w") as fh:
         json.dump({"files": {f: sha256(os.path.join(root, f))
                              for f in ("frames.xyz", "manifest.tsv")}}, fh)
@@ -123,8 +129,9 @@ class Export(unittest.TestCase):
         self.assertEqual(len(lines), 11)
         self.assertEqual(lines[3].split("\t")[:4], ["train.xyz", "3", "set-a", "4"])
         self.assertEqual(lines[9].split("\t")[:4], ["test.xyz", "1", "set-a", "3"])
-        self.assertEqual(lines[9].split("\t")[9:], ["jobs/f01-06", "100", "3",
-                                                     "%.15f" % -3.0])
+        self.assertEqual(lines[9].split("\t")[4:], [
+            "E1", "-0.70", "-", "-", "test", "650", "/x/v3/E1/w-0.70", "-", "-",
+            "jobs/f01-06", "100", "3", "%.15f" % -3.0])
         self.assertEqual(files["train.xyz"], sha256(os.path.join(out, "train.xyz")))
 
     def test_two_sets_in_order(self):
@@ -138,6 +145,34 @@ class Export(unittest.TestCase):
         self.assertEqual([field(c, "label_set") for c, _ in train], ["set-a"] * 8 + ["set-b"] * 10)
         self.assertEqual(field(train[8][0], "config_type"), "umbrella_E3")
         self.assertEqual(len(read_extxyz(os.path.join(out, "test.xyz"))), 2)
+
+    def test_legacy_extra_set(self):
+        make_export_set(self.root)
+        b = os.path.join(self.tmp.name, "set-b")
+        os.makedirs(b)
+        make_export_set(b, test=(), legacy=("300", "set-1"))
+        out, _ = self.export([self.root, b])
+        train = read_extxyz(os.path.join(out, "train.xyz"))
+        self.assertEqual(field(train[7][0], "config_type"), "umbrella_E1")
+        self.assertIn(" config_type=legacy_300K label_set=set-b frame=1 temp_K=300 run=set-1 "
+                      "split=train snapshot=3000 time_fs=2000.0 job_id=100", train[8][0])
+        self.assertNotIn("window=", train[8][0])
+        with open(os.path.join(out, "manifest.tsv")) as fh:
+            row = dict(zip(ex.MANIFEST, fh.read().splitlines()[9].split("\t")))
+        self.assertEqual([row[c] for c in ex.ORIGIN],
+                         ["-", "-", "300", "set-1", "train", "-", "-", "3000", "2000.0"])
+        self.assertEqual((row["job_id"], row["energy_Ha"]), ("100", "%.15f" % -1.0))
+
+    def test_unknown_manifest_columns_fail(self):
+        make_export_set(self.root)
+        edit(os.path.join(self.root, "manifest.tsv"), "delta0", "delta")
+        sel = os.path.join(self.root, "selection.json")
+        with open(sel) as fh:
+            info = json.load(fh)
+        info["files"]["manifest.tsv"] = sha256(os.path.join(self.root, "manifest.tsv"))
+        with open(sel, "w") as fh:
+            json.dump(info, fh)
+        self.assertIn("columns of 0 known kinds", self.errors()[0])
 
     def test_map_file_that_differs_fails(self):
         make_export_set(self.root)
@@ -184,8 +219,8 @@ class Export(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(ex.main([self.root]), 0)
-        self.assertIn("set-a train: E1 8", out.getvalue())
-        self.assertIn("set-a test: E1 2", out.getvalue())
+        self.assertIn("set-a train: umbrella_E1 8", out.getvalue())
+        self.assertIn("set-a test: umbrella_E1 2", out.getvalue())
         self.assertIn("frames 10, atoms per frame 3, cell 10.5 10.5 10.5 A", out.getvalue())
         err = io.StringIO()
         with contextlib.redirect_stderr(err):

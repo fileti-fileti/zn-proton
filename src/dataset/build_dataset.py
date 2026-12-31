@@ -223,8 +223,14 @@ def build(root, export, asked, procs=5):
         for comment, body, elements, key in split_frames(os.path.join(export, split + ".xyz")):
             if field(comment, "split") != split:
                 raise ValueError("%s.xyz: a frame says split=%s" % (split, field(comment, "split")))
-            add(split, comment, body, elements, key, source=field(comment, "window"),
-                frame=field(comment, "frame"), time="%.1f" % (0.5 * int(field(comment, "step"))))
+            if field(comment, "config_type").startswith("legacy_"):  # select_legacy_extra.py
+                source = "%s/%s" % (field(comment, "label_set"), field(comment, "run"))
+                time = field(comment, "time_fs")
+            else:
+                source = field(comment, "window")
+                time = "%.1f" % (0.5 * int(field(comment, "step")))
+            add(split, comment, body, elements, key, source=source,
+                frame=field(comment, "frame"), time=time)
     if len(orders) != 1:
         raise ValueError("%d element orders" % len(orders))
     counts = {}

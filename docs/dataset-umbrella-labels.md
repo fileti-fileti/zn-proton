@@ -139,7 +139,8 @@ the owner's ok first.
 
 ## Output, for SDumont
 - **Per frame:** energy, forces, `config_type` (umbrella_E1/E2/E3), source window and
-  step, split. Written as extxyz, with the manifest and sha256.
+  step, split. Written as extxyz, with the manifest and sha256. Sets of
+  `select_legacy_extra.py`: `config_type` legacy_300K/400K/500K, run, AIMD snapshot and time.
 - **Tool.** `src/dataset/export_labels.py`, tested in `src/dataset/tests/` (agent,
   2026-12-29). Rebuilds the frame -> job map and requires it to equal `label_map.tsv`;
   checks selection sha256, .out vs .ener energy (1e-8 Ha), one cell and one element order.

@@ -3,9 +3,9 @@
 (docs/dataset-umbrella-labels.md, Output; ADR-0102).
 
 Input: one or more label set dirs (runs/labels/umbrella-v1, ...), each with frames.xyz,
-manifest.tsv and selection.json (select_frames.py), jobs/*/ (make_label_jobs.py, run) and
-label_map.tsv (label_map.py). The labels of a frame come from the job dir and output row
-that label_map.tsv names.
+manifest.tsv and selection.json (select_frames.py or select_legacy_extra.py), jobs/*/
+(make_label_jobs.py, run) and label_map.tsv (label_map.py). The labels of a frame come from the
+job dir and output row that label_map.tsv names.
 
 Checks (any failure: nothing is written, exit 1):
   - selection.json sha256 of frames.xyz and manifest.tsv = the files now; manifest index
@@ -22,11 +22,14 @@ Checks (any failure: nothing is written, exit 1):
 Output with --out (a new dir; clean tree; commit recorded):
   <split>.xyz     extxyz (ASE convention), one file per split of the manifests (train,
                   test). Comment line: Lattice, Properties species:S:1:pos:R:3:<forces
-                  key>:R:3, <energy key> (eV), pbc "T T T", config_type umbrella_<channel>,
-                  label_set, frame, channel, delta0, split, step (umbrella MD step),
-                  window, job_id. Positions (A) from frames.xyz, i.e. the input frames.
-  manifest.tsv    one row per exported frame: file, position in it, set, frame, channel,
-                  delta0, split, step, window, job dir, job ID, output row, energy (Ha).
+                  key>:R:3, <energy key> (eV), pbc "T T T", config_type, label_set, frame,
+                  the origin of the frame, job_id. Positions (A) from frames.xyz, i.e. the
+                  input frames. Origin and config_type (KINDS below):
+                    umbrella_<channel>  channel, delta0, split, step (umbrella MD step), window
+                    legacy_<T>K         temp_K, run, split, snapshot, time_fs (AIMD run), as the
+                                        legacy frames of build_dataset.py
+  manifest.tsv    one row per exported frame: file, position in it, set, frame, origin ("-":
+                  not a field of that kind), job dir, job ID, output row, energy (Ha).
   export.json     arguments, commit, units, constants, keys, cell, counts, sha256 of every
                   input file read and of every output.
   sha256sums.txt  the outputs, for `sha256sum -c sha256sums.txt` after the copy to SDumont.
@@ -60,11 +63,16 @@ DE_MAX = 1e-8  # Ha, REFTRAJ.out vs .ener energy of a frame
 SPLITS = ("train", "test")
 JOB_FILES = ("REFTRAJ.inp", "REFTRAJ.out", "REFTRAJ-1.ener", "REFTRAJ-frc-1.xyz")
 SET_FILES = ("frames.xyz", "manifest.tsv", "selection.json", "label_map.tsv")
-MANIFEST = ("file", "position", "label_set", "frame", "channel", "delta0", "split", "step",
-            "window", "job_dir", "job_id", "row", "energy_Ha")
+# config_type (filled with the first column) and origin columns of a set's manifest.tsv:
+# select_frames.py, select_legacy_extra.py
+KINDS = (("umbrella_%s", ("channel", "delta0", "split", "step", "window")),
+         ("legacy_%sK", ("temp_K", "run", "split", "snapshot", "time_fs")))
+ORIGIN = ("channel", "delta0", "temp_K", "run", "split", "step", "window", "snapshot", "time_fs")
+MANIFEST = (("file", "position", "label_set", "frame") + ORIGIN
+            + ("job_dir", "job_id", "row", "energy_Ha"))
 KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 RESERVED = {"species", "pos", "lattice", "properties", "pbc", "config_type", "label_set",
-            "frame", "channel", "delta0", "split", "step", "window", "job_id"}
+            "frame", "job_id"} | {c.lower() for c in ORIGIN}
 CELL = re.compile(r"&CELL\b(.*?)&END\s+CELL", re.S | re.I)
 
 
@@ -116,19 +124,19 @@ def read_map(path):
 
 
 def read_manifest(path):
-    """manifest.tsv (select_frames.py) -> list of dicts, one per frame."""
+    """manifest.tsv of a set -> (its entry of KINDS, list of dicts, one per frame)."""
     with open(path) as fh:
         lines = [l.rstrip("\n").split("\t") for l in fh if l.strip()]
     cols = lines[0]
-    missing = [c for c in ("index", "channel", "delta0", "split", "step", "window")
-               if c not in cols]
-    if missing:
-        raise ValueError("%s: no column %s" % (path, ", ".join(missing)))
+    kinds = [k for k in KINDS if {"index"}.union(k[1]) <= set(cols)]
+    if len(kinds) != 1:
+        raise ValueError("%s: columns of %d known kinds (KINDS): %s"
+                         % (path, len(kinds), " ".join(cols)))
     bad = [k + 2 for k, l in enumerate(lines[1:]) if len(l) != len(cols)]
     if bad:
         raise ValueError("%s: line %d has %d fields, not %d"
                          % (path, bad[0], len(lines[bad[0] - 1]), len(cols)))
-    return [dict(zip(cols, l)) for l in lines[1:]]
+    return kinds[0], [dict(zip(cols, l)) for l in lines[1:]]
 
 
 def rel(path):
@@ -176,7 +184,7 @@ def load_set(setdir, name, cells):
         m = INDEX.search(comment)
         if not m or int(m.group(1)) != k:
             raise ValueError("frames.xyz frame %d: comment %r is not 'i = %d'" % (k, comment, k))
-    man = read_manifest(path["manifest.tsv"])
+    (config, cols), man = read_manifest(path["manifest.tsv"])
     if [int(r["index"]) for r in man] != list(range(1, len(src) + 1)):
         raise ValueError("manifest index is not 1..%d" % len(src))
 
@@ -202,9 +210,8 @@ def load_set(setdir, name, cells):
         if m["split"] not in SPLITS:
             raise ValueError("frame %d: split %r not in %s" % (f, m["split"], SPLITS))
         records.append({
-            "set": name, "frame": f, "channel": plain(m["channel"], "channel"),
-            "delta0": plain(m["delta0"], "delta0"), "split": m["split"],
-            "step": plain(m["step"], "step"), "window": plain(rel(m["window"]), "window"),
+            "set": name, "frame": f, "split": m["split"], "config_type": config % m[cols[0]],
+            "origin": {c: plain(rel(m[c]) if c == "window" else m[c], c) for c in cols},
             "job_dir": jdir, "job_id": plain(jid, "job ID"), "row": row,
             "energy_ha": e_out, "atoms": atoms, "forces": forces})
     inputs = {"setdir": rel(setdir), "files": sha,
@@ -240,11 +247,10 @@ def collect(setdirs):
 def comment_line(r, cell, ekey, fkey):
     lattice = "%s 0.0 0.0 0.0 %s 0.0 0.0 0.0 %s" % cell
     return ('Lattice="%s" Properties=species:S:1:pos:R:3:%s:R:3 %s=%.10f pbc="T T T" '
-            'config_type=umbrella_%s label_set=%s frame=%d channel=%s delta0=%s split=%s '
-            'step=%s window=%s job_id=%s'
-            % (lattice, fkey, ekey, r["energy_ha"] * HARTREE_EV, r["channel"], r["set"],
-               r["frame"], r["channel"], r["delta0"], r["split"], r["step"], r["window"],
-               r["job_id"]))
+            'config_type=%s label_set=%s frame=%d %s job_id=%s'
+            % (lattice, fkey, ekey, r["energy_ha"] * HARTREE_EV, r["config_type"], r["set"],
+               r["frame"], " ".join("%s=%s" % (c, r["origin"][c]) for c in ORIGIN
+                                    if c in r["origin"]), r["job_id"]))
 
 
 def write_export(out, records, cell, ekey, fkey):
@@ -263,9 +269,9 @@ def write_export(out, records, cell, ekey, fkey):
                     fh.write("%-2s %16.10f %16.10f %16.10f %16.10f %16.10f %16.10f\n"
                              % (el, x, y, z, fx * HARTREE_BOHR_EV_A, fy * HARTREE_BOHR_EV_A,
                                 fz * HARTREE_BOHR_EV_A))
-                man.append((fn, k, r["set"], r["frame"], r["channel"], r["delta0"], split,
-                            r["step"], r["window"], r["job_dir"], r["job_id"], r["row"],
-                            "%.15f" % r["energy_ha"]))
+                man.append((fn, k, r["set"], r["frame"])
+                           + tuple(r["origin"].get(c, "-") for c in ORIGIN)
+                           + (r["job_dir"], r["job_id"], r["row"], "%.15f" % r["energy_ha"]))
     with open(os.path.join(out, "manifest.tsv"), "w") as fh:
         fh.write("\t".join(MANIFEST) + "\n")
         fh.writelines("\t".join(str(v) for v in m) + "\n" for m in man)
@@ -273,11 +279,11 @@ def write_export(out, records, cell, ekey, fkey):
 
 
 def counts(records):
-    """-> {set: {split: {channel: n}}}."""
+    """-> {set: {split: {config_type: n}}}."""
     c = {}
     for r in records:
         s = c.setdefault(r["set"], {}).setdefault(r["split"], {})
-        s[r["channel"]] = s.get(r["channel"], 0) + 1
+        s[r["config_type"]] = s.get(r["config_type"], 0) + 1
     return c
 
 
@@ -313,7 +319,7 @@ def main(argv=None):
         for split in SPLITS:
             if split in c[name]:
                 print("%s %s: %s" % (name, split, ", ".join(
-                    "%s %d" % (ch, n) for ch, n in sorted(c[name][split].items()))))
+                    "%s %d" % (ct, n) for ct, n in sorted(c[name][split].items()))))
     print("frames %d, atoms per frame %s, cell %s A"
           % (len(records), len(records[0]["atoms"]) if records else "none",
              " ".join(cell) if cell else "none"))

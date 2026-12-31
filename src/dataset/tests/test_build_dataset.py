@@ -102,6 +102,18 @@ class Dataset(unittest.TestCase):
         self.assertAlmostEqual(float(bd.field(comment, "energy")), -10.001 * 27.211386, 9)
         self.assertAlmostEqual(float(body.split()[4]), 0.01 * 51.422067, 9)
 
+    def test_extra_legacy_frames_in_the_export(self):
+        lset = os.path.join(self.tmp.name, "x1")
+        os.makedirs(lset)
+        make_export_set(lset, legacy=("500", "set-9"))
+        self.exp = os.path.join(self.tmp.name, "exp-x")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ex.main([lset, "--out", self.exp]), 0)
+        data, info = self.build()
+        self.assertEqual(info["counts"]["train"], {"legacy_300K": 6, "legacy_400K": 4,
+                                                   "legacy_500K": 3 + 8})
+        self.assertEqual(data["train"][-8][2][:4], ("legacy_500K", "x1/set-9", "1", "2000.0"))
+
     def test_relived_frame_is_dropped(self):
         _, info = self.build()
         distinct = {r["dir"].split("set-")[1]: r["distinct"] for r in info["runs"]}
