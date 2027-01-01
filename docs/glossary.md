@@ -121,3 +121,7 @@ One line per term.
   starts with zero mean energy error on the training frames (`src/train/shift_e0s.py`).
 - **Starting error**: energy and force RMSE on valid.xyz before the first training step; MACE prints
   it in its `Initial:` log line, and `shift_e0s.py` predicts it. Equal values: right E0s and model.
+- **Foundation evaluation**: energies and forces of the unchanged foundation model on train.xyz and
+  valid.xyz (`make_train_job.py eval`, `runs/train/v1/foundation-eval`); the input of `shift_e0s.py`.
+- **Timing job**: the seed-1 training stopped after one epoch (`make_train_job.py train --epochs 1`);
+  gives the time per epoch, the memory and the `Initial:` line. A benchmark: supports no claim.

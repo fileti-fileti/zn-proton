@@ -15,6 +15,38 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2027-01-01 — sdumont — Validation split, training job generator, foundation evaluation submitted
+- Goal: `/start-session`; owner: "ok, grava o split e me mostra o diff dos scripts"; "ok, aplica o
+  patch, commita e submete a avaliação da foundation"; "pusha o commit".
+- Done:
+  - Fast-forward pull of 2 commits, to `66bfb5f`.
+  - Dataset v2 and the atom references arrived (owner's copy): every line of `v2/sha256sums.txt` and
+    `atom-refs.sha256` OK; train 3987, test 843 frames.
+  - `runs/train/v1/data` by `split_train.py` at `66bfb5f`: train 3737, valid 198, dropped 52, as the
+    protocol; checksums OK.
+  - `9f4b857`: `src/train/make_train_job.py` (foundation evaluation, timing and seed jobs; does not
+    submit) and 5 tests, `configs/train/v1.yaml`, protocol steps 3-5, `conda_sh` of SDumont. The
+    options of `v1.yaml` were read back with the argument parser of the installed MACE.
+  - 11804748 (`runs/train/v1/foundation-eval`, 1 V100, `sequana_gpu`, limit 1 h; owner ok): RUNNING
+    since 19:17; `pred_valid.xyz` written with 198 frames, `pred_train.xyz` not yet (19:27).
+  - Cost: `cost_ledger.py add --since 2026-11-18`: 0 rows (11804748 had not ended). No ledger file
+    yet on SDumont: the next `add` still needs `--since`.
+- Results: none for a claim. Findings on MACE 0.3.15 (`docs/training-protocol.md`):
+  - On one GPU `patience` only logs "Stopping optimization"; the training goes on (source, and the
+    owner's `pb` logs). Each seed takes the 130 epochs; the best checkpoint is kept.
+  - The validation loss carries `config_type_weights`: the umbrella frames hold 88 % of its weight.
+  - A restart starts from the best checkpoint and forgets its loss: one job per seed, no restart.
+- Decisions (owner ok to the patch): timing job = the seed-1 job with one epoch on `sequana_gpu`,
+  not a subset on `_dev`. The reading rule of ID-7 is unchanged.
+- Problems:
+  - `sequana_gpu_dev` takes one submitted job per account, and 11804735 (dmim-proton) holds it until
+    11804707 ends.
+  - The owner's dmim-proton jobs exclude sdumont8042; the reason is not recorded there. Kept in the
+    generator. TODO(owner): why?
+- Next: when 11804748 ends: 198 and 3737 predictions, `shift_e0s.py` on the login node, generate the
+  timing job and submit it (ask first); then the cost estimate and the three seeds (ask). neumann:
+  4856, final Part B reading.
+
 ## 2027-01-01 — neumann — Dataset v2 built, legacy AIMD functional settled
 - Goal: `/start-session`; owner: "o q tenho q levar para SDumont para inicar os treinos? Já ta tudo
   pronto?"; "ok, lança no ledger e me mostra o diff dos docs"; "aplica, commita e pusha."
