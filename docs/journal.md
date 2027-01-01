@@ -15,6 +15,47 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2027-01-01 — sdumont — Training scripts, small-omat-0, published model found
+- Goal: `/start-session`; owner: "ok, escreve os três scripts e me mostra o diff"; "aplica"; "pode
+  baixar o small-omat-0"; "ok, aplica o diff e commita".
+- Done:
+  - Fast-forward pull of 29 commits, to `12c42ca`.
+  - `c93cd1f`: `src/train/split_train.py`, `shift_e0s.py`, `eval_model.py` and their tests (10); facts
+    read on SDumont in `sdumont.yaml`, `docs/training-protocol.md`, `docs/legacy-dataset.md`,
+    `docs/dataset-umbrella-labels.md` and a comment of `export_labels.py`.
+  - Checks of the scripts: the tests catch 8 of 8 errors planted in the code. Toy of 12 atoms on the
+    login node (CPU, scratch, not kept): the starting errors predicted by `shift_e0s.py` equal the
+    `Initial:` line of MACE, with MACE-MP-0 small (48.19 meV/atom, 819.97 meV/Å) and with
+    small-omat-0 (50.54, 901.36); `eval_model.py` equals the error table of MACE (118.9, 686.8). The
+    δ-force bias was tested on synthetic data only.
+  - `ee6dddf`: `small-omat-0` at `data/foundation/mace-omat-0-small.model`; sha256 = the GitHub digest.
+    It loads in `mace_env`: float64, one head (`omat_pbe`), 89 elements, r_max 6 Å.
+  - Copy commands given to the owner (laptop): `runs/dataset/v2` and `atom-refs-v1*`, neumann ->
+    laptop -> SDumont, with checksums.
+  - Cost: `cost_ledger.py add --since 2026-11-18`: 0 rows; 161 ended jobs outside the project
+    skipped. No ledger file yet on SDumont: the next `add` still needs `--since`.
+- Results: none for a claim. Findings (`docs/legacy-dataset.md`, Checked on SDumont):
+  - Published model: `zncl2/mace_sr/training/zncl2_lammps_f64.model`, loaded by the MLMD inputs in
+    `zncl2/mace_sr/md/production/`. Trained on 2737 frames, test file of 576 (SI: ~2,800 and 600);
+    log ends at epoch 186, no stage two.
+  - Its xyz files use the same keys and slightly different constants: never mix them with ours.
+  - MACE 0.3.15 in `mace_env`; limits of the account per partition in `sdumont.yaml`.
+- Decisions (owner ok): `scheduler_patience` 5 in the training protocol. The MACE default, 50, is above
+  `patience` 20, so the training would stop before any learning-rate drop. The reading rule of ID-7
+  is unchanged. `small-omat-0` downloaded (ASL licence).
+- Problems:
+  - The 0.5 eV/atom check of the protocol cannot fail because of the E0s (the shift zeroes the mean):
+    the comparison with the `Initial:` line was added.
+  - `zncl2/PROJETO.md` says the AIMD functional was BLYP-D3; `PRODUCTION.inp` of set-1 says PBE-D3.
+    Not settled for the other nine runs, and ID-1 says PBE-D3.
+  - 4869-4871 and 4856 are on neumann: not seen from here.
+  - `tests/` 51 of 52: `test_empty_ledger_uses_status_date` expects "since 2026-" and the status date
+    is now 2027-01-01. The year is fixed in the test; `session_facts.py` is right. Fix proposed to
+    the owner, not applied. The other suites pass (59, 33, 10).
+- Next: fix of that test (owner's ok; `lab-template` may have the same line). neumann: 4869-4871, `export-v2`, dataset v2, the functional in the ten `PRODUCTION.inp`, 4856.
+  Owner: copy v2 and the atom references to SDumont. SDumont: `split_train.py`, then the timing job
+  (ask first).
+
 ## 2026-12-31 — neumann — Carbon E0, extra test frames, export for v2, training protocol fixed
 - Goal: `/start-session`; owner: "ok, submete o átomo C e prepara os 123 frames"; "SIM" (submit C
   with MAX_SCF 400, apply the diff, generate and submit the 123 test frames); "ok, aplica o diff,

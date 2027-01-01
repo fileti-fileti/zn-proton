@@ -115,3 +115,7 @@ One line per term.
   head (`--multiheads_finetuning=False`; the default is True).
 - **δ-force bias (b)**: mean over a test window of the model's error in the force on H along δ
   (`docs/training-protocol.md`, Reading rule).
+- **E0 shift (c)**: the constant per atom added to the six atom references so that the fine-tuning
+  starts with zero mean energy error on the training frames (`src/train/shift_e0s.py`).
+- **Starting error**: energy and force RMSE on valid.xyz before the first training step; MACE prints
+  it in its `Initial:` log line, and `shift_e0s.py` predicts it. Equal values: right E0s and model.
