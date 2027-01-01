@@ -1,6 +1,7 @@
 """session_facts.py: never fails; reads status block, journal and git state."""
 import io
 import contextlib
+import re
 import unittest
 
 import session_facts as sf
@@ -57,7 +58,8 @@ class FactsTest(unittest.TestCase):
         cfg = {"cost": {"unit": "core-hours"}}
         out = sf.unledgered(self.repo, "neumann", cfg)
         if "sacct not found" not in out:
-            self.assertIn("since 2026-", out)
+            updated = re.search(r"Updated: (\S+)", sf.status_block(self.repo)).group(1)
+            self.assertIn("since " + updated, out)
 
     def test_dirty_tree_reported(self):
         (self.repo / "new.txt").write_text("x\n")
