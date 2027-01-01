@@ -129,9 +129,10 @@ A change after that is a new model version, a new claim, and needs new test data
 3. DFT on MLMD frames (decision 7); number of frames and criterion fixed there.
 
 ## How to run (SDumont; every job asks first)
-1. MACE and partition limits: `configs/machines/sdumont.yaml`. `small-omat-0` is not on SDumont
-   (`mace-omat-0-small.model`, ASL licence; URL in `mace/calculators/foundations_models.py`).
-   TODO(owner): ok to download it on the login node, and where to keep it?
+1. MACE and partition limits: `configs/machines/sdumont.yaml`. `small-omat-0`:
+   `data/foundation/mace-omat-0-small.model` on SDumont (release `mace_omat_0` of ACEsuit/mace-mp,
+   ASL licence, downloaded 2027-01-01, owner ok), sha256
+   `0abfde07862cf1e93b8b4d03cb702f29ce9c344ff2fc4de2ec0d7166d6c113a5` (= the GitHub digest).
 2. Copy dataset v2 (neumann -> laptop -> SDumont) and run `sha256sum -c`.
 3. Scripts in `src/train/`, tested in `src/train/tests/`; usage in each header. `split_train.py`
    (validation); `mace.cli.eval_configs` with the foundation model, then `shift_e0s.py`;
