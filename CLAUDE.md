@@ -142,34 +142,27 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
 
 ## Status
 <!-- BEGIN STATUS -->
-- Updated: 2027-01-01 — sdumont
+- Updated: 2027-01-01 — neumann
 - State: phase 0 (`docs/phase0-event-audit.md`): ID-1 final; ID-3 and ID-6 pending (ID-2,
   ID-4, ID-5 withdrawn). Part B: provisional reading at `c027657`
   (`runs/phase0/partB/read-provisional-2026-12-29/`, not registered): every channel
   inconclusive -> ADR-0103: PBE-D3 labels kept, error reported. 4856 pB-hfx-E3 (27 full HFX,
-  descriptive only) RUNNING on n12, all ERIs in core, 9 of 27 done, end expected ~2027-01-02
-  (last seen 2026-12-31); nothing else on n12 (memory). Training: `docs/training-protocol.md`, rule
-  fixed 2026-12-31, ID-7 pending; scripts in `src/train/`, tested (`c93cd1f`).
-  Labels complete: umbrella (`export-v1`), `legacy-extra-v1` (287, label map written). 4869-4871
-  lab-n09 (123 frames, `runs/labels/legacy-extra-test-v1`): end expected ~13:20 of 2026-12-31, not
-  checked yet. E0s complete (`runs/dataset/atom-refs-v1`; C from
-  `atom-refs-v1c`, 4868). `runs/dataset/v1/` is superseded by v2 (not built).
+  descriptive only) RUNNING on n12, 24 of 27 done (2027-01-01 18:59), end expected ~01:30 of
+  2027-01-02; nothing else on n12 (memory). Training: `docs/training-protocol.md`, rule fixed
+  2026-12-31, ID-7 pending; scripts in `src/train/`, tested; no job scripts yet. Dataset v2 built
+  and checked on neumann (`runs/dataset/v2`, train 3987, test 843, `c131ced`), not copied to SDumont
+  yet; `runs/dataset/v1/` superseded. Six E0s: `runs/dataset/atom-refs-v1` (C from `atom-refs-v1c`).
+  Legacy AIMD: PBE-D3 in the ten runs; cutoff 400 or 350 Ry open (`docs/legacy-dataset.md`).
   δ(t) of the 51 windows: `runs/phase0/umbrella-check-2026-12-11/` (not registered). n10 and
-  n11 `down*` (2026-12-31). SDumont: `small-omat-0` in `data/foundation/`, MACE 0.3.15; no dataset
-  yet, no jobs.
-- Now (neumann):
-  - Check 4869-4871 (SCF, 41 frames each); ledger. All converged: label map, `export-v2` (4 sets),
-    `runs/dataset/v2`, checks (owner ok given 2026-12-31). Any failure: to the owner first.
-  - Functional in the ten legacy `PRODUCTION.inp`: PBE-D3 (ID-1) or BLYP-D3 (`zncl2/PROJETO.md`)?
-  - Docs, diff first: merge on neumann (ADR-0102 item 5), legacy label coverage of ~1 ps
-    (`docs/legacy-dataset.md`, points 1, 3, 8), DFT on MLMD frames decided
-    (`docs/dataset-umbrella-labels.md`, last point).
-  - When 4856 ends: final Part B reading (`read_partb.py --out`, same dirs plus `hfx-E3-hm`),
-    register it, fill ID-6 and the label-level error per channel (ADR-0103).
+  n11 `down*`. SDumont: `small-omat-0` in `data/foundation/`, MACE 0.3.15; no jobs.
+- Now:
+  - neumann, when 4856 ends: final Part B reading (`read_partb.py --out`, same dirs plus
+    `hfx-E3-hm`), register it, fill ID-6 and the label-level error per channel (ADR-0103); ledger.
+  - SDumont, once v2 and the atom references are copied: `sha256sum -c`; `split_train.py --out`; job
+    scripts (foundation evaluation, timing, training), diff first; `shift_e0s.py`; timing job (ask).
 - Later:
-  - Training on SDumont, once v2 and the atom references are copied: `split_train.py`, timing job
-    (ask), `shift_e0s.py`, 3 seeds (ask), one test reading (ID-7); then the MLMD protocol
-    (stability, umbrella MLMD against AIMD, DFT on MLMD frames).
+  - SDumont: 3 seeds (ask), one test reading (ID-7); then the MLMD protocol (stability, umbrella MLMD
+    against AIMD, DFT on MLMD frames).
   - OVL in `umbrella_check.py`, register the δ run; Part D (MBAR), claim ID-3.
   - Part B periodic layer (E1, descriptive; check its grid against the wavelet limits).
   - Read the published article once copied; paper plan (analyses: journal 2026-12-09).
@@ -177,14 +170,16 @@ A finished task leaves the block and goes to the journal entry (Done or Problems
   - SDumont setup: `sdumont.yaml` unknowns (cost unit, purge, modules, `conda_sh`);
     `envs/sdumont.environment.yml`.
 - Waiting on owner:
-  - Copy `runs/dataset/v2` (once built) and `atom-refs-v1*` neumann -> laptop -> SDumont (commands
-    given 2027-01-01). Do not copy `export-v1`: dataset v2 replaces it.
+  - Copy `v2`, `atom-refs-v1`, `atom-refs-v1c` and `atom-refs.sha256` from `runs/dataset/`, neumann ->
+    laptop -> SDumont (commands given 2027-01-01). Not v1, `atom-refs-v1b` or the exports.
+  - Cutoff of the ten legacy AIMD runs (350 or 400 Ry), and whether the SI needs a correction (also:
+    5 ps per run in the SI, ~1 ps in the legacy labels).
   - Reload the VS Code window, then the agent retests the sound alerts.
   - Goal and criterion of pB-T5 (submitted 2026-12-17 morning, not recorded).
   - Whether the legacy labels of `~/zinco-ml/reftraj` are the published model's training
     labels (`docs/legacy-dataset.md`, open points 1 and 8).
   - Copy `acs.jpcb.6c04316.pdf` to `data/background/` (scp given 2026-12-09); it may give
     the citation of the published paper.
-- Last sync — neumann: 2026-12-31, end-of-session commit on top of `70258a6`
+- Last sync — neumann: 2027-01-01, end-of-session commit on top of `c3def3e`
 - Last sync — sdumont: 2027-01-01, end-of-session commit on top of `ee6dddf`
 <!-- END STATUS -->

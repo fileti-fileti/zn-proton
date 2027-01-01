@@ -111,6 +111,8 @@ One line per term.
   held-out test runs (sets 5, 8, 10): 123 frames.
 - **Dataset v2**: `runs/dataset/v2/`, by `build_dataset.py` from `runs/labels/export-v2` (umbrella
   and both legacy-extra sets) plus the legacy labels; 3987 train, 843 test.
+- **Label offset**: energy of the label (650/65 Ry) minus energy of the MD on the same frame; about
+  0.020 Ha per cell for PBE-D3 MD at 400/40 Ry (`docs/legacy-dataset.md`, Checked on neumann).
 - **Naive fine-tuning**: MACE training restarted from a foundation model on the new data only, one
   head (`--multiheads_finetuning=False`; the default is True).
 - **δ-force bias (b)**: mean over a test window of the model's error in the force on H along δ

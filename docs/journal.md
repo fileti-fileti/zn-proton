@@ -15,6 +15,35 @@ Title: `## YYYY-MM-DD — <machine> — <short title>`.
 
 <!-- NEW ENTRIES BELOW -->
 
+## 2027-01-01 — neumann — Dataset v2 built, legacy AIMD functional settled
+- Goal: `/start-session`; owner: "o q tenho q levar para SDumont para inicar os treinos? Já ta tudo
+  pronto?"; "ok, lança no ledger e me mostra o diff dos docs"; "aplica, commita e pusha."
+- Done:
+  - Fast-forward pull of 4 commits, to `c131ced`.
+  - 4869-4871 COMPLETED, 123/123 SCFs converged. Label map
+    `runs/labels/legacy-extra-test-v1/label_map.tsv`; `runs/labels/export-v2` (4 sets, 1430 frames);
+    `runs/dataset/v2` (train 3987, test 843, 240 MB), all at `c131ced` (owner's ok of 2026-12-31).
+  - Checks of v2: sha256; ASE 3.28 reads both files; 54 sampled frames against the CP2K files: max
+    4.4e-11 eV, 5.0e-11 eV/Å, positions exact; no run or window in both train and test;
+    `split_train.py` without `--out`: 3737/198/52, as the protocol.
+  - `runs/dataset/atom-refs.sha256`: the six atom outputs (H N O Cl Zn from v1, C from v1c).
+  - `c3def3e`: docs (v2, functional, cutoff, merge on neumann, DFT on MLMD frames) and ledger: +3
+    rows (4869-4871), 882.6667 core-hours.
+  - Copy commands given to the owner (neumann -> laptop -> SDumont).
+- Results: none for a claim. Findings (`docs/legacy-dataset.md`, Checked on neumann):
+  - The ten legacy AIMD runs are PBE-D3, as ID-1 says: label minus AIMD energy on the same frames has
+    means of 0.0196 to 0.0214 Ha per cell.
+  - `300/set-1/PRODUCTION.inp` is the input of another system (BLYP-D3, with Na, S and F). Our doc
+    had taken 350/40 Ry and EPS_SCF 1e-6 from it; the SI gives the same three values. The inputs of
+    set-4 and set-10 say 400/40 Ry and 1e-7. The energies fit 400 Ry (51 umbrella windows: 0.0194 to
+    0.0210 Ha); 350 Ry was not compared.
+  - The energies in the umbrella outputs include the restraint energy. The labels do not.
+- Decisions: none new.
+- Problems: none in the jobs. 4856: 24 of 27 points ended, all converged (18:59); ~2.5 h per point.
+- Next: neumann: 4856 ends ~01:30 of 2027-01-02, then the final Part B reading. Owner: copy v2 and the
+  atom references; AIMD cutoff and SI. SDumont: `split_train.py --out`, job scripts (none written
+  yet), foundation evaluation and `shift_e0s.py`, timing job (ask first).
+
 ## 2027-01-01 — sdumont — Training scripts, small-omat-0, published model found
 - Goal: `/start-session`; owner: "ok, escreve os três scripts e me mostra o diff"; "aplica"; "pode
   baixar o small-omat-0"; "ok, aplica o diff e commita".
