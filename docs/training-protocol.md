@@ -27,7 +27,8 @@ and `main` (0.3.17). `mace_env` on SDumont has 0.3.15 (agent, 2027-01-01).
 
 ## Design
 ### Data
-`runs/dataset/v2/` (not built yet: waits for 4869-4871). Expected: train 3987, test 843.
+`runs/dataset/v2/`, built on neumann 2027-01-01 at `c131ced`: train 3987, test 843, as expected.
+Checks: 54 sampled frames equal the CP2K files; no run or window in both train and test.
 
 | Part | Train | Test |
 |---|---|---|
@@ -133,7 +134,8 @@ A change after that is a new model version, a new claim, and needs new test data
    `data/foundation/mace-omat-0-small.model` on SDumont (release `mace_omat_0` of ACEsuit/mace-mp,
    ASL licence, downloaded 2027-01-01, owner ok), sha256
    `0abfde07862cf1e93b8b4d03cb702f29ce9c344ff2fc4de2ec0d7166d6c113a5` (= the GitHub digest).
-2. Copy dataset v2 (neumann -> laptop -> SDumont) and run `sha256sum -c`.
+2. Copy `v2`, `atom-refs-v1`, `atom-refs-v1c` and `atom-refs.sha256` from `runs/dataset/` (neumann ->
+   laptop -> SDumont); `sha256sum -c` on `v2/sha256sums.txt` and on `atom-refs.sha256`.
 3. Scripts in `src/train/`, tested in `src/train/tests/`; usage in each header. `split_train.py`
    (validation); `mace.cli.eval_configs` with the foundation model, then `shift_e0s.py`;
    `eval_model.py` on the `eval_configs` output of each seed (the quantities and verdict above).

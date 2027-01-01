@@ -110,7 +110,7 @@ One line per term.
 - **legacy-extra-test-v1**: `runs/labels/legacy-extra-test-v1/`; as legacy-extra-v1, for the
   held-out test runs (sets 5, 8, 10): 123 frames.
 - **Dataset v2**: `runs/dataset/v2/`, by `build_dataset.py` from `runs/labels/export-v2` (umbrella
-  and both legacy-extra sets) plus the legacy labels; expected 3987 train, 843 test.
+  and both legacy-extra sets) plus the legacy labels; 3987 train, 843 test.
 - **Naive fine-tuning**: MACE training restarted from a foundation model on the new data only, one
   head (`--multiheads_finetuning=False`; the default is True).
 - **δ-force bias (b)**: mean over a test window of the model's error in the force on H along δ

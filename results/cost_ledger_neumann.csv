@@ -187,3 +187,6 @@ neumann,4863,lab-n09,batch,COMPLETED,0:0,2026-12-30T18:21:02,2026-12-30T20:39:18
 neumann,4864,lab-n09,batch,COMPLETED,0:0,2026-12-30T20:39:18,2026-12-30T22:56:54,8256,128,n09,/home/eudes/zn-proton-store/runs/labels/legacy-extra-v1/jobs/f0247-0287,293.5467,core-hours,2026-12-31T09:31:11+00:00
 neumann,4867,atom-C,batch,FAILED,1:0,2026-12-31T05:30:00,2026-12-31T05:36:28,388,128,n09,/home/eudes/zn-proton-store/runs/dataset/atom-refs-v1b,13.7956,core-hours,2026-12-31T09:31:11+00:00
 neumann,4868,atom-C,batch,COMPLETED,0:0,2026-12-31T06:11:27,2026-12-31T06:29:34,1087,128,n09,/home/eudes/zn-proton-store/runs/dataset/atom-refs-v1c,38.6489,core-hours,2026-12-31T09:31:11+00:00
+neumann,4869,lab-n09,batch,COMPLETED,0:0,2026-12-31T06:29:34,2026-12-31T08:44:19,8085,128,n09,/home/eudes/zn-proton-store/runs/labels/legacy-extra-test-v1/jobs/f0001-0041,287.4667,core-hours,2027-01-01T21:55:30+00:00
+neumann,4870,lab-n09,batch,COMPLETED,0:0,2026-12-31T08:44:19,2026-12-31T11:03:16,8337,128,n09,/home/eudes/zn-proton-store/runs/labels/legacy-extra-test-v1/jobs/f0042-0082,296.4267,core-hours,2027-01-01T21:55:30+00:00
+neumann,4871,lab-n09,batch,COMPLETED,0:0,2026-12-31T11:03:16,2026-12-31T13:23:19,8403,128,n09,/home/eudes/zn-proton-store/runs/labels/legacy-extra-test-v1/jobs/f0083-0123,298.7733,core-hours,2027-01-01T21:55:30+00:00

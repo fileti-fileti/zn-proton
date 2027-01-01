@@ -37,9 +37,10 @@ Data on neumann: `~/zinco-dados-brutos`, `~/zinco-ml` (ADR-0101).
   + 17 H2O (1 : 3.06 : 1.06); cubic cell 17.8594 Å (`REFTRAJ.inp`).
 - **Starts (owner, 2026-12-01).** Each of the 10 runs starts from a different frame of
   one long classical MD run: same size and composition, decorrelated starts.
-- **AIMD input (300/set-1, `PRODUCTION.inp`).** PBE-D3 (DFTD3 pair potential), 350/40 Ry,
-  EPS_SCF 1e-6, NVT Nosé (TIMECON 100 fs), timestep 0.5 fs, 300 K. Run with 448 MPI x 1
-  thread on n12; 14.8 s per MD step (mean of the time column of `PRODUCTION-1.ener`).
+- **AIMD input.** PBE-D3 (DFTD3 pair potential), NVT Nosé (TIMECON 100 fs), timestep 0.5 fs;
+  functional and cutoff: Checked on neumann, below. Set-1 ran with 448 MPI x 1 thread on n12;
+  14.8 s per MD step (mean of the time column of `PRODUCTION-1.ener`). Corrected 2027-01-01:
+  the 350/40 Ry and EPS_SCF 1e-6 given here came from a file of another system.
 - **Label input (300/set-1, `REFTRAJ.inp`).** PBE-D3, 650/65 Ry (the SI gives no relative
   cutoff for the labels), EPS_SCF 1e-7 (outer 1e-6), snapshots 1001–5999 of
   `PRODUCTION-pos-1.xyz` with stride 2. Job `script-epyc`: 224 MPI x 2 threads on n12;
@@ -61,14 +62,30 @@ Paths relative to `/scratch/acmes/eudes.fileti3/projects/zncl2/`.
 - **Units.** `shared/scripts/build_dataset.py` uses 27.2114 eV and 0.529177 Å; this project uses
   27.211386 eV and 51.422067 eV/Å. Energies differ by a constant 0.11 meV/atom, forces by 1e-6
   (relative). Never mix these xyz files with our datasets.
-- **Not settled.** `PROJETO.md` says the AIMD functional was BLYP-D3; `PRODUCTION.inp` of set-1
-  says PBE-D3 (section above). To check on neumann: the functional in all ten `PRODUCTION.inp`.
+- **Functional.** `PROJETO.md` says the AIMD functional was BLYP-D3. It was PBE-D3 (next section).
+
+## Checked on neumann (agent, 2027-01-01, read-only)
+- **Stray input.** `300/set-1/PRODUCTION.inp` and `EQUIL.inp` (in `~/zinco-dados-brutos` and
+  `~/zinco-ml/reftraj`) belong to another system: BLYP-D3, kinds C H O N S F Na, cell 19.46 Å,
+  350/40 Ry, EPS_SCF 1e-6. Only set-4 and set-10 keep the input of their AIMD (last restart):
+  PBE-D3, 400/40 Ry, EPS_SCF 1e-7. The `.out` files do not print the functional or the cutoff.
+- **Functional: PBE-D3 in the ten runs.** Energy of the PBE-D3 label (650/65 Ry) minus energy of
+  the AIMD on the same frame, 934-980 frames per run: means of 0.0196 to 0.0214 Ha per cell,
+  standard deviation 0.0012-0.0014 Ha within a run. Another functional would not give one small
+  constant.
+- **Cutoff: 400/40 Ry fits, 350/40 Ry is not excluded.** The 51 umbrella windows (400/40 Ry, same
+  labels) give means of 0.0194 to 0.0210 Ha once the restraint energy, which their `.out` includes,
+  is removed. No run at 350 Ry was compared. The SI gives the values of the stray input (350/40 Ry,
+  1e-6). TODO(owner): which cutoff did the ten runs use, and does the SI need a correction?
+- **Effect here: none on the labels**, all at 650/65 Ry (ten identical `REFTRAJ.inp`).
 
 ## Open points (agent, 2026-11-30)
 Each matters for phase 0 or for any new training; none is checked yet.
 1. **Mapping.** Which directories hold the ten runs, the 650 Ry labels and the test runs?
    What are `reftraj_dipole/` (labels with dipoles for MACE-LES?) and `full-trajectories/`?
-   TODO(owner).
+   TODO(owner). Partly answered 2027-01-01: runs and labels in `<T>/set-<n>/`, test runs 5, 8 and
+   10; `full-trajectories/` has PBE-D3 inputs at 650/65 Ry for the ten runs, but a trajectory only
+   for 300/set-1 (97 frames, to 298.5 fs).
 2. **Composition.** One 1:3:1 formula unit has 30 atoms (ZnCl2 3, three urea 24, water 3);
    491 is not a multiple of 30. TODO(owner): the actual numbers of ZnCl2, urea and water
    in the 491-atom cell. Answered for the AIMD cell: 16:49:17 (section above).
@@ -84,6 +101,8 @@ Each matters for phase 0 or for any new training; none is checked yet.
 3. **Frame correlation.** ~1,000 frames from 5 ps of production is a stride of ~5 fs. The
    random 90/10 split then puts near-duplicates of training frames in validation. The
    train/validation agreement therefore does not test overfitting; the held-out test runs do.
+   Checked 2026-12-30: the labels are 1 fs apart and cover about 1 ps per run (1000.5 to
+   1934-1980 fs), not 5 ps. `legacy-extra-v1` and `legacy-extra-test-v1` add 2-3 ps.
 4. **500 K.** With two runs at 500 K and one held out for testing, the 500 K training
    frames come from a single 6 ps run.
 5. **Weights vs rare events.** The 1.0 / 0.8 / 0.3 weights lower the hot frames, which are
@@ -99,7 +118,8 @@ Each matters for phase 0 or for any new training; none is checked yet.
    frames per run" (S1.1): check which count the raw directories hold.
    The scout report (Oct 2026) gives 3,313 labelled frames for this campaign; the SI
    gives ~2,800 training + 600 test. TODO(owner): which count the label dirs hold.
-   The 3,313 are the published train and test files (2737 + 576, section above).
+   The 3,313 are the published train and test files (2737 + 576, Checked on SDumont).
+   Answered 2027-01-01: the label dirs hold 9,648 labelled frames, 934-980 per run.
 9. **Thermal stability at 400 K.** S1.1 says the elevated AIMD temperatures (read as 400
    and 500 K) lie above the electrolyte's estimated thermal stability range; S1.4 calls
    300–400 K "the physically accessible liquid range". The two disagree at 400 K, where

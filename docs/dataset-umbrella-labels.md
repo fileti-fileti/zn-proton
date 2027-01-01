@@ -150,7 +150,10 @@ the owner's ok first.
   (`docs/legacy-dataset.md`, Checked on SDumont).
   Dry run 2026-12-29 (scratch, not kept): 1020 frames pass; ASE 3.28 reads 900 + 120;
   27 sampled frames equal the CP2K files within 5e-11 (eV, eV/Å), positions exact.
-- **Merge.** Merged with the legacy training files on SDumont (owner, 2026-12-09).
+- **Merge.** On neumann, by `src/dataset/build_dataset.py` (owner's ok, 2026-12-30; changes ADR-0102
+  item 5, which had it on SDumont). Current: `runs/labels/export-v2` (1430 frames) and
+  `runs/dataset/v2` (2027-01-01).
 - **Copy path:** neumann → laptop → SDumont.
-- **Open: validation of the trained model.** DFT on MLMD frames; criterion fixed before.
-  TODO(owner).
+- **Validation of the trained model.** DFT on MLMD frames: yes (owner, 2026-12-31;
+  `docs/training-protocol.md`, decision 7). Number of frames and criterion: in the MLMD protocol,
+  fixed before its data.
