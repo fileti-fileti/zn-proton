@@ -13,15 +13,16 @@ storage:
   store_parent: /scratch/acmes/eudes.fileti3/projects   # owner-reported area; unknown purge accepted (ADR-0012)
   purge: unknown                                    # TODO(owner): /scratch purge rule (LNCC)
   notes: "$HOME=/prj/acmes/eudes.fileti3 (NFS, 250G); /scratch Lustre; login ulimit -t 1800"
-partitions:           # owner-reported
-  - sequana_cpu
-  - sequana_cpu_long
-  - sequana_cpu_dev
-  - sequana_cpu_bigmem
-  - sequana_cpu_bigmem_long
-  - sequana_gpu
-  - sequana_gpu_long
-  - sequana_gpu_dev
+partitions:           # owner-reported. Limits of account acmes (sacctmgr, checked 2027-01-01):
+                      # wall time, running jobs, submitted jobs. GPU nodes: 4 V100, 48 CPUs, 384 GB
+  - sequana_cpu              # 4 days, 4, 24
+  - sequana_cpu_long         # 31 days, 3, 18
+  - sequana_cpu_dev          # 20 min, 1, 1
+  - sequana_cpu_bigmem       # 4 days, 4, 24
+  - sequana_cpu_bigmem_long  # 31 days, 3, 18
+  - sequana_gpu              # 4 days, 4, 24
+  - sequana_gpu_long         # 31 days, 3, 18
+  - sequana_gpu_dev          # 20 min, 1, 1
 toy_job_partition: sequana_cpu_dev
 modules:
   cp2k: unknown       # TODO(owner)
@@ -29,5 +30,6 @@ modules:
   lammps: unknown     # TODO(owner): LAMMPS+MACE build
 python:
   conda_sh: unknown   # TODO(owner)
-  envs:
+  envs:               # mace_env (checked 2027-01-01): MACE 0.3.15 (editable, shared/source/mace_source
+                      # at 667eee4), torch 2.2.0+cu121, ASE 3.28.0
     - /scratch/acmes/eudes.fileti3/projects/shared/envs/mace_env   # owner-reported; untouchable

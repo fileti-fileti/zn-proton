@@ -23,7 +23,7 @@ model against its labels. The error of the labels themselves is Part B (ADR-0103
 
 [G] MACE docs, "Fine-tuning Guidance" (mace-docs.readthedocs.io, read 2026-12-31), a summary of
 Tompa et al., arXiv:2606.12704. Options and defaults below were read in the MACE source, v0.3.13
-and `main` (0.3.17). TODO(owner): the version installed in `mace_env` on SDumont.
+and `main` (0.3.17). `mace_env` on SDumont has 0.3.15 (agent, 2027-01-01).
 
 ## Design
 ### Data
@@ -60,6 +60,9 @@ and `main` (0.3.17). TODO(owner): the version installed in `mace_env` on SDumont
   0.3.15) for the energy, and forces do not change. The model is then valid for this composition
   only: no energies of clusters, single molecules or other water contents.
 - Check before training: starting energy error of the shifted model below 0.5 eV/atom.
+  The shift makes the mean error zero, so this alone cannot show a wrong use of the E0s. The
+  `Initial:` line of the MACE log must also equal the energy and force RMSE that `shift_e0s.py`
+  predicts for valid.xyz (agent, 2027-01-01).
 
 ### Weights
 - Loss: `weighted`, energy 10, forces 10, constant [G]. MACE squares the energy error per atom.
@@ -74,7 +77,9 @@ and `main` (0.3.17). TODO(owner): the version installed in `mace_env` on SDumont
 |---|---|---|
 | `multiheads_finetuning` | False (the default is True) | [G], single system |
 | `lr`, `ema_decay`, `clip_grad`, `weight_decay` | 1e-3, 0.999, 1.0, 0 | [G], naive |
-| `batch_size` | 2, if it fits in the GPU | MACE docs example; timing job |
+| `ema` | on | `ema_decay` has no effect without it |
+| `batch_size`, `valid_batch_size` | 2, if it fits in the GPU | MACE docs example; timing job. Published training: 10 ran out of memory, 4 ran (V100, 32 GB). `valid_batch_size` defaults to 10 |
+| `scheduler_patience` | 5 | the default, 50, is above `patience`: the training would stop before any learning-rate drop |
 | `max_num_epochs`, `patience` | 130, 20 | 130 x 3737 = the published frame passes (200 x ~2,500) |
 | `default_dtype` | float64 | as published |
 | `energy_key`, `forces_key` | energy, forces | must be given: the defaults are REF_energy, REF_forces |
@@ -124,13 +129,17 @@ A change after that is a new model version, a new claim, and needs new test data
 3. DFT on MLMD frames (decision 7); number of frames and criterion fixed there.
 
 ## How to run (SDumont; every job asks first)
-1. TODO(owner): MACE version, GPU partition and limits, path of the foundation model (compute nodes
-   may have no internet).
+1. MACE and partition limits: `configs/machines/sdumont.yaml`. `small-omat-0` is not on SDumont
+   (`mace-omat-0-small.model`, ASL licence; URL in `mace/calculators/foundations_models.py`).
+   TODO(owner): ok to download it on the login node, and where to keep it?
 2. Copy dataset v2 (neumann -> laptop -> SDumont) and run `sha256sum -c`.
-3. Scripts to write: `split_train.py` (validation), `shift_e0s.py`, `eval_model.py` (the quantities
-   above, tested on synthetic errors).
+3. Scripts in `src/train/`, tested in `src/train/tests/`; usage in each header. `split_train.py`
+   (validation); `mace.cli.eval_configs` with the foundation model, then `shift_e0s.py`;
+   `eval_model.py` on the `eval_configs` output of each seed (the quantities and verdict above).
 4. Timing job on the `_dev` GPU partition: memory, time per epoch, starting energy error. It is a
-   benchmark, exempt from the reading rule. Its cost estimate goes to the owner.
+   benchmark, exempt from the reading rule. Its cost estimate goes to the owner. On a subset:
+   `_dev` stops at 20 min and the published training took ~7.7 min per epoch of 2464 frames (one
+   V100, batch 4). At that rate, 3737 frames take ~12 min per epoch, 130 epochs ~25 h.
 5. Three trainings in `runs/train/v1/seed-<n>/`: clean tree, commit recorded, same GPU type,
    `--restart_latest` if the partition limit is shorter than the run.
 6. Evaluation, once. Register in `results/`, fill ID-7.

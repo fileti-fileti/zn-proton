@@ -48,6 +48,22 @@ Data on neumann: `~/zinco-dados-brutos`, `~/zinco-ml` (ADR-0101).
   (signal 9) after 978 evaluations; `PRODUCTION-1.ener` has 5034 rows and ends at
   3000.0 fs. Which frames entered training and test stays open (points 1 and 8).
 
+## Checked on SDumont (agent, 2027-01-01, read-only)
+Paths relative to `/scratch/acmes/eudes.fileti3/projects/zncl2/`.
+- **Model and MLMD.** `mace_sr/training/zncl2_lammps_f64.model` is the model loaded by the
+  production inputs in `mace_sr/md/production/` (300K to 400K, medium). `PROJETO.md` gives its
+  source as `zncl2_epoch127.model`.
+- **Training.** Job 11486370 (`shared/logs/mace-zn-full-11486370.out`) has the SI's settings and
+  522,394 parameters. Batch 4; validation: a random 10 % (273 of 2737 frames). The log ends at
+  epoch 186, not 200. Starting energy RMSE 4.63 eV/atom: the E0s did not match the foundation.
+- **Counts.** `shared/data/processed/train.xyz` 2737 frames (1301 / 969 / 467 at 300 / 400 /
+  500 K), `test.xyz` 576 (195 / 192 / 189); the SI says ~2,800 and 600. Total 3313.
+- **Units.** `shared/scripts/build_dataset.py` uses 27.2114 eV and 0.529177 Å; this project uses
+  27.211386 eV and 51.422067 eV/Å. Energies differ by a constant 0.11 meV/atom, forces by 1e-6
+  (relative). Never mix these xyz files with our datasets.
+- **Not settled.** `PROJETO.md` says the AIMD functional was BLYP-D3; `PRODUCTION.inp` of set-1
+  says PBE-D3 (section above). To check on neumann: the functional in all ten `PRODUCTION.inp`.
+
 ## Open points (agent, 2026-11-30)
 Each matters for phase 0 or for any new training; none is checked yet.
 1. **Mapping.** Which directories hold the ten runs, the 650 Ry labels and the test runs?
@@ -77,11 +93,13 @@ Each matters for phase 0 or for any new training; none is checked yet.
    so the 500 K frames may also hold urea decomposition chemistry.
 7. **Stage two.** If training used `--swa`/`--stage_two`, MACE's default stage-two weights
    (energy 1000, forces 100 on the current `main`) override the stated 1:10 ratio for the
-   last ~25 % of epochs. TODO(owner): was it on, and with which weights?
+   last ~25 % of epochs. Answered 2027-01-01: off (no such key in `config_finetune.yaml`, no
+   stage two in the log of 11486370).
 8. **Mismatch in counts.** "~50,000 generated, ~10,000 selected" (Figure S1) vs "~1,000
    frames per run" (S1.1): check which count the raw directories hold.
    The scout report (Oct 2026) gives 3,313 labelled frames for this campaign; the SI
    gives ~2,800 training + 600 test. TODO(owner): which count the label dirs hold.
+   The 3,313 are the published train and test files (2737 + 576, section above).
 9. **Thermal stability at 400 K.** S1.1 says the elevated AIMD temperatures (read as 400
    and 500 K) lie above the electrolyte's estimated thermal stability range; S1.4 calls
    300–400 K "the physically accessible liquid range". The two disagree at 400 K, where

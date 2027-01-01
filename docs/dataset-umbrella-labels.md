@@ -146,7 +146,8 @@ the owner's ok first.
   checks selection sha256, .out vs .ener energy (1e-8 Ha), one cell and one element order.
   Writes `train.xyz`, `test.xyz` (ASE extxyz), `manifest.tsv`, `export.json`,
   `sha256sums.txt`. eV and eV/Å with the legacy constants (27.211386, 51.422067);
-  keys `energy`/`forces`. TODO(owner): same keys and constants as the legacy MACE files?
+  keys `energy`/`forces`, as the legacy MACE files; their constants differ slightly
+  (`docs/legacy-dataset.md`, Checked on SDumont).
   Dry run 2026-12-29 (scratch, not kept): 1020 frames pass; ASE 3.28 reads 900 + 120;
   27 sampled frames equal the CP2K files within 5e-11 (eV, eV/Å), positions exact.
 - **Merge.** Merged with the legacy training files on SDumont (owner, 2026-12-09).

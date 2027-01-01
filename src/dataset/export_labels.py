@@ -56,7 +56,8 @@ from select_frames import sha256  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # As in the legacy conversion (~/zinco-ml/reftraj/aimd2dataset.py).
-# TODO(owner): the same constants and keys as the legacy MACE training files on SDumont?
+# The legacy MACE files on SDumont have the same keys, but 27.2114 eV and 0.529177 A
+# (docs/legacy-dataset.md): do not mix them with this export.
 HARTREE_EV = 27.211386
 HARTREE_BOHR_EV_A = 51.422067
 DE_MAX = 1e-8  # Ha, REFTRAJ.out vs .ener energy of a frame
