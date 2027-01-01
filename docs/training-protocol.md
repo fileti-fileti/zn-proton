@@ -49,6 +49,8 @@ Checks: 54 sampled frames equal the CP2K files; no run or window in both train a
 - The legacy training frames are 2-3 fs apart, so a random split would put near-copies of training
   frames in validation (`docs/legacy-dataset.md`, point 3).
 - Validation picks the checkpoint and drives the learning rate. Nothing else.
+- MACE applies `config_type_weights` to the validation loss too: the umbrella frames carry 88 % of
+  its weight (405 of 458.1), so they decide most of the checkpoint choice (agent, 2027-01-01).
 
 ### E0s
 - The free H atom is ~1 eV too high in the label basis (journal 2026-12-30). With 230 H in 491
@@ -80,8 +82,8 @@ Checks: 54 sampled frames equal the CP2K files; no run or window in both train a
 | `lr`, `ema_decay`, `clip_grad`, `weight_decay` | 1e-3, 0.999, 1.0, 0 | [G], naive |
 | `ema` | on | `ema_decay` has no effect without it |
 | `batch_size`, `valid_batch_size` | 2, if it fits in the GPU | MACE docs example; timing job. Published training: 10 ran out of memory, 4 ran (V100, 32 GB). `valid_batch_size` defaults to 10 |
-| `scheduler_patience` | 5 | the default, 50, is above `patience`: the training would stop before any learning-rate drop |
-| `max_num_epochs`, `patience` | 130, 20 | 130 x 3737 = the published frame passes (200 x ~2,500) |
+| `scheduler_patience` | 5 | the default, 50, allows at most two learning-rate drops in 130 epochs |
+| `max_num_epochs`, `patience` | 130, 20 | 130 x 3737 = the published frame passes (200 x ~2,500). On one GPU, MACE 0.3.15 logs "Stopping optimization" at `patience` and goes on: every run takes the 130 epochs, and the best checkpoint is kept (source and the owner's `pb` logs, 2027-01-01) |
 | `default_dtype` | float64 | as published |
 | `energy_key`, `forces_key` | energy, forces | must be given: the defaults are REF_energy, REF_forces |
 | `seed` | 1, 2, 3 | seed 1 goes to MLMD, fixed now; 2 and 3 give the spread |
@@ -137,14 +139,18 @@ A change after that is a new model version, a new claim, and needs new test data
 2. Copy `v2`, `atom-refs-v1`, `atom-refs-v1c` and `atom-refs.sha256` from `runs/dataset/` (neumann ->
    laptop -> SDumont); `sha256sum -c` on `v2/sha256sums.txt` and on `atom-refs.sha256`.
 3. Scripts in `src/train/`, tested in `src/train/tests/`; usage in each header. `split_train.py`
-   (validation); `mace.cli.eval_configs` with the foundation model, then `shift_e0s.py`;
-   `eval_model.py` on the `eval_configs` output of each seed (the quantities and verdict above).
-4. Timing job on the `_dev` GPU partition: memory, time per epoch, starting energy error. It is a
-   benchmark, exempt from the reading rule. Its cost estimate goes to the owner. On a subset:
-   `_dev` stops at 20 min and the published training took ~7.7 min per epoch of 2464 frames (one
-   V100, batch 4). At that rate, 3737 frames take ~12 min per epoch, 130 epochs ~25 h.
-5. Three trainings in `runs/train/v1/seed-<n>/`: clean tree, commit recorded, same GPU type,
-   `--restart_latest` if the partition limit is shorter than the run.
+   (validation; done 2027-01-01, `runs/train/v1/data`); `make_train_job.py eval`, the foundation
+   model on both files (GPU job), then `shift_e0s.py` on the login node; `eval_model.py` on the
+   `eval_configs` output of each seed (the quantities and verdict above).
+4. Timing job: `make_train_job.py train --seed 1 --epochs 1`, the seed job itself stopped after one
+   epoch, on `sequana_gpu` (`_dev` stops at 20 min). It gives the memory, the time per epoch and the
+   `Initial:` line, which must equal the one `shift_e0s.py` prints. It is a benchmark, exempt from
+   the reading rule. Its cost estimate goes to the owner. The published training took ~7.7 min per
+   epoch of 2464 frames (one V100, batch 4). At that rate, 3737 frames take ~12 min per epoch, 130
+   epochs ~25 h.
+5. Three trainings in `runs/train/v1/seed-<n>/` (`make_train_job.py train --seed <n>`; options in
+   `configs/train/v1.yaml`): clean tree, commit recorded, same GPU type, one job each within the
+   4-day limit. No `--restart_latest`: MACE restarts from the best checkpoint and forgets its loss.
 6. Evaluation, once. Register in `results/`, fill ID-7.
 
 ## Results

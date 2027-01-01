@@ -29,7 +29,7 @@ modules:
   gromacs: unknown
   lammps: unknown     # TODO(owner): LAMMPS+MACE build
 python:
-  conda_sh: unknown   # TODO(owner)
+  conda_sh: /scratch/acmes/eudes.fileti3/miniconda3/etc/profile.d/conda.sh   # used by the dmim-proton jobs (2026-12-31)
   envs:               # mace_env (checked 2027-01-01): MACE 0.3.15 (editable, shared/source/mace_source
                       # at 667eee4), torch 2.2.0+cu121, ASE 3.28.0
     - /scratch/acmes/eudes.fileti3/projects/shared/envs/mace_env   # owner-reported; untouchable

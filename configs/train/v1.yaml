@@ -1,0 +1,23 @@
+# MACE options of the v1 trainings (docs/training-protocol.md, Model and optimiser; weights and E0s
+# there too). The same for the timing job and the three seeds. src/train/make_train_job.py adds the
+# name, seed, paths and E0s. No test_file here: MACE would print the test errors.
+model: "MACE"
+energy_key: "energy"
+forces_key: "forces"
+multiheads_finetuning: False
+loss: "weighted"
+energy_weight: 10.0
+forces_weight: 10.0
+config_type_weights: "{'legacy_300K': 1.0, 'legacy_400K': 0.8, 'legacy_500K': 0.3, 'umbrella_E1': 3.0, 'umbrella_E2': 3.0, 'umbrella_E3': 3.0}"
+batch_size: 2
+valid_batch_size: 2
+lr: 0.001
+weight_decay: 0.0
+clip_grad: 1.0
+ema: true
+ema_decay: 0.999
+scheduler_patience: 5
+patience: 20
+max_num_epochs: 130
+default_dtype: "float64"
+device: "cuda"
